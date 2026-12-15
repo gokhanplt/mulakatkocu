@@ -1,0 +1,684 @@
+[
+ {
+  "id": "ds1",
+  "cat": "Veri Yapıları",
+  "prio": 3,
+  "q": "Big-O notasyonu nedir? Yaygın karmaşıklık sınıflarını örnekle açıkla.",
+  "a": "Big-O notasyonu, bir algoritmanın girdi boyutu (n) büyüdükçe çalışma süresinin veya bellek kullanımının nasıl arttığını, sabitleri ve düşük dereceli terimleri atarak üst sınır olarak ifade eder. Kesin süreyi değil büyüme hızını ölçer; donanımdan bağımsız olarak algoritmaları karşılaştırmayı sağlar. Genelde en kötü durum (worst case) verilir; ortalama durum (average) ve en iyi durum (best, Big-Omega) ayrıca belirtilebilir. Örneğin 3n² + 5n + 10 adım atan bir algoritma O(n²)'dir.\n\nYaygın sınıflar (hızlıdan yavaşa): O(1) sabit: diziye indeksle erişim, hash tablosunda ortalama arama. O(log n) logaritmik: binary search, dengeli ağaçta arama; her adımda problem yarıya iner (1 milyon elemanda yaklaşık 20 adım). O(n) doğrusal: dizide tek döngüyle arama, toplam bulma. O(n log n): verimli karşılaştırmalı sıralama (merge sort, quick sort ortalaması, heap sort); karşılaştırma tabanlı sıralamanın alt sınırı budur. O(n²) karesel: iç içe iki döngü, bubble/insertion sort, tüm çiftleri karşılaştırma. O(2ⁿ) üstel: tüm alt kümeleri üretmek, memoization olmadan naif özyinelemeli Fibonacci. O(n!) faktöriyel: tüm permütasyonlar, kaba kuvvet gezgin satıcı problemi.\n\nKurallar: Ardışık adımlar toplanır ve baskın olan alınır (O(n) + O(n²) = O(n²)); iç içe döngüler çarpılır; farklı girdiler için farklı değişkenler kullanılır (iki ayrı dizi için O(a + b) veya O(a·b)). Alan karmaşıklığı (space complexity) da aynı şekilde ifade edilir; özyinelemede çağrı yığını (call stack) da alan kullanır. Amortize analiz, bazen pahalı ama çoğunlukla ucuz olan işlemlerin ortalama maliyetidir (dinamik dizinin sonuna ekleme amortize O(1)).",
+  "points": [
+   "Girdi büyüdükçe süre/bellek büyüme hızı; sabitler atılır, genelde en kötü durum",
+   "O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) < O(n!)",
+   "Örnekler: hash erişim O(1), binary search O(log n), merge sort O(n log n), iç içe döngü O(n²)",
+   "Ardışık adımlar toplanır (baskın kalır), iç içe döngüler çarpılır",
+   "Alan karmaşıklığı ve amortize analiz"
+  ],
+  "kw": [
+   "big o",
+   "big-o",
+   "zaman karmaşıklığı",
+   "time complexity",
+   "space complexity",
+   "alan karmaşıklığı",
+   "algoritma karmaşıklığı",
+   "o(n)",
+   "o(log n)"
+  ],
+  "mcq": [
+   {
+    "q": "Aşağıdaki karmaşıklıkların büyük n için hızlıdan yavaşa doğru sıralaması hangisidir?",
+    "o": [
+     "O(1) < O(log n) < O(n) < O(n log n) < O(n²)",
+     "O(log n) < O(1) < O(n) < O(n²) < O(n log n)",
+     "O(1) < O(n) < O(log n) < O(n log n) < O(n²)",
+     "O(n) < O(1) < O(log n) < O(n²) < O(n log n)"
+    ],
+    "e": "Logaritmik büyüme doğrusaldan yavaştır; n log n, n ile n² arasındadır."
+   },
+   {
+    "q": "Bir dizi için dış döngü n kez, iç döngü her seferinde n kez dönüyor; ardından ayrı bir tek döngü n kez dönüyor. Toplam zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n²)",
+     "O(n³)",
+     "O(2n)",
+     "O(n² + n) olarak sadeleştirilemez"
+    ],
+    "e": "O(n²) + O(n) = O(n²); baskın terim kalır, düşük dereceli terim atılır."
+   },
+   {
+    "q": "Sıralı bir dizide binary search'ün zaman karmaşıklığı nedir?",
+    "o": [
+     "O(log n)",
+     "O(n)",
+     "O(1)",
+     "O(n log n)"
+    ],
+    "e": "Her karşılaştırmada arama aralığı yarıya iner."
+   }
+  ],
+  "life": "Big-O, kalabalık büyüdükçe işin nasıl büyüdüğüdür. O(1): Kapı numarasını bilerek direkt gitmek. O(log n): Sözlükte kelimeyi ortadan açıp yarılayarak bulmak. O(n): Sınıftaki herkese tek tek adını sormak. O(n²): Düğünde herkesin herkesle tokalaşması.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "📈",
+    "c": "blue",
+    "t": "Big-O: veri büyüyünce iş ne kadar büyür?"
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "O(1): dizide indeksle erişim."
+   },
+   {
+    "e": "🔎",
+    "c": "green",
+    "t": "O(log n): sözlükte ortadan açarak aramak."
+   },
+   {
+    "e": "🚶",
+    "c": "yellow",
+    "t": "O(n): listeyi baştan sona gezmek."
+   },
+   {
+    "e": "🐌",
+    "c": "red",
+    "t": "O(n²): iç içe iki döngü. 1000 eleman 1 milyon işlem demek."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "En kötü durumu ve büyümeyi ölç, sabitleri at."
+   }
+  ]
+ },
+ {
+  "id": "ds2",
+  "cat": "Veri Yapıları",
+  "prio": 3,
+  "q": "Array ile linked list arasındaki fark nedir?",
+  "a": "Array (dizi), elemanları bellekte ARDIŞIK (contiguous) bir blokta tutar. Bu sayede i. elemanın adresi başlangıç adresi + i × eleman boyutu ile hesaplanır ve indeksle erişim O(1)'dir. Ardışık olması CPU önbelleği (cache locality) açısından çok verimlidir; sırayla dolaşma pratikte çok hızlıdır. Dezavantajları: Statik dizilerin boyutu sabittir; dinamik diziler (List<T>, ArrayList, vector) dolunca daha büyük bir blok ayırıp kopyalar. Ortaya veya başa ekleme/silme, sonraki tüm elemanları kaydırmayı gerektirdiği için O(n)'dir. Sona ekleme dinamik dizide amortize O(1)'dir.\n\nLinked list (bağlı liste), her biri veriyi ve bir sonraki düğümün (node) referansını tutan, bellekte dağınık duran düğümlerden oluşur. Singly linked list'te sadece next, doubly linked list'te hem next hem prev referansı vardır. Avantajı: Referansı bilinen bir düğümün önüne/arkasına ekleme ve silme O(1)'dir (sadece pointer'lar değişir); başa ekleme her zaman O(1)'dir; boyut dinamik olarak büyür ve kopyalama gerekmez. Dezavantajları: İndeksle erişim veya arama O(n)'dir, çünkü baştan itibaren dolaşmak gerekir; her düğüm için ek pointer belleği gerekir; düğümler dağınık olduğu için önbellek dostu değildir ve pratikte array'den yavaştır.\n\nNe zaman hangisi: Rastgele erişim ve sık okuma varsa array/dinamik dizi (pratikte çoğu durum). Listenin ortasında, konumu zaten bilinen yerlere sık ekleme/silme varsa (ör. LRU cache'te hash map + doubly linked list), kuyruk/deque uygulamalarında linked list.",
+  "points": [
+   "Array: ardışık bellek, indeksle O(1) erişim, cache dostu",
+   "Array: ortaya ekleme/silme O(n) (kaydırma); dinamik dizi sona amortize O(1)",
+   "Linked list: dağınık düğümler + pointer; bilinen düğümde ekleme/silme O(1)",
+   "Linked list: erişim/arama O(n), ek pointer belleği, cache dostu değil",
+   "LRU cache: hash map + doubly linked list"
+  ],
+  "kw": [
+   "array",
+   "linked list",
+   "bağlı liste",
+   "dizi",
+   "doubly linked list",
+   "singly linked list"
+  ],
+  "mcq": [
+   {
+    "q": "Bir linked list'te 5000. elemana erişmenin zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n) – baştan itibaren düğümler tek tek dolaşılmalıdır",
+     "O(1) – adres doğrudan hesaplanır",
+     "O(log n) – liste ikiye bölünerek aranır",
+     "O(n²) – her düğüm diğer tüm düğümlerle karşılaştırılır"
+    ],
+    "e": "Düğümler bellekte ardışık olmadığı için adres hesaplanamaz; O(1) erişim dizilerin özelliğidir."
+   },
+   {
+    "q": "Dizilerin pratikte linked list'lere göre sırayla dolaşmada daha hızlı olmasının nedeni nedir?",
+    "o": [
+     "Elemanların ardışık bellekte olması CPU önbelleğini verimli kullanır (cache locality)",
+     "Dizilerin elemanlarının her zaman sıralı tutulması ve aramanın kısalması",
+     "Dizilerin linked list'lerden daha az eleman tutabilmesi ve küçük kalması",
+     "Linked list'lerin sadece string tutabilmesi ve dönüşüm maliyeti olması"
+    ],
+    "e": "Ardışık bellek, CPU'nun bir sonraki elemanları önceden önbelleğe almasını sağlar."
+   }
+  ],
+  "life": "Array bir sinema salonu sırasıdır: koltuk numarasıyla direkt gidersin (O(1)) ama araya birini sıkıştırmak için herkesi kaydırman gerekir. Linked list bir hazine avıdır: her ipucu bir sonrakini gösterir; araya yeni ipucu eklemek kolay ama 10. ipucuya gitmek için ilk 9'unu takip etmelisin.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🏢",
+    "c": "blue",
+    "t": "Array: yan yana numaralı daireler."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "5 numaraya anında gidersin: O(1) erişim."
+   },
+   {
+    "e": "🚂",
+    "c": "blue",
+    "t": "Linked list: her vagon bir sonrakini gösterir."
+   },
+   {
+    "e": "➕",
+    "c": "green",
+    "t": "Araya vagon eklemek kolay: O(1). Ama 5. vagona yürüyerek gidersin: O(n)."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Sık erişim için array, sık ekleme/silme için linked list."
+   }
+  ]
+ },
+ {
+  "id": "ds3",
+  "cat": "Veri Yapıları",
+  "prio": 3,
+  "q": "Hash table nasıl çalışır? Çakışmalar (collision) nasıl çözülür?",
+  "a": "Hash table (hash tablosu), anahtar-değer çiftlerini ortalama O(1) sürede eklemek, aramak ve silmek için kullanılan bir veri yapısıdır. C#'ta Dictionary<TKey,TValue> ve HashSet<T>, Java'da HashMap bu yapıyı kullanır.\n\nÇalışma prensibi: Anahtar bir hash fonksiyonundan geçirilir ve bir tam sayı (hash code) elde edilir. Bu sayı dizi boyutuna göre moduna alınarak (hash % kapasite) bir 'bucket' (kova) indeksine çevrilir ve değer o indekste saklanır. Arama yaparken aynı hesaplama yapılarak doğrudan doğru kovaya gidilir. İyi bir hash fonksiyonu hızlıdır, deterministiktir (aynı anahtar her zaman aynı hash'i verir) ve anahtarları kovalara düzgün dağıtır.\n\nÇakışma (collision): Farklı anahtarların aynı kovaya düşmesidir ve kaçınılmazdır (pigeonhole prensibi). Çözüm yöntemleri: (1) Separate chaining (zincirleme): Her kova, o kovaya düşen elemanların bir listesini (veya çok uzarsa dengeli bir ağacı; Java 8 HashMap) tutar. Arama kovadaki listeyi dolaşır. (2) Open addressing (açık adresleme): Tüm elemanlar dizinin kendisinde tutulur; kova doluysa belirli bir kurala göre başka bir boş kova aranır: linear probing (bir sonraki kova), quadratic probing veya double hashing.\n\nLoad factor ve yeniden boyutlandırma: Doluluk oranı (eleman sayısı / kova sayısı) belirli bir eşiği (ör. 0.75) aşınca tablo genelde iki katına büyütülür ve tüm elemanlar yeni kovalara yeniden dağıtılır (rehashing); bu işlem O(n)'dir ama seyrek olduğu için ekleme amortize O(1) kalır. En kötü durumda (tüm anahtarlar aynı kovaya düşerse) işlemler O(n)'e düşer.\n\nPratik not: Kendi sınıfınızı anahtar olarak kullanacaksanız Equals ve GetHashCode birlikte ve tutarlı şekilde override edilmelidir: Eşit iki nesne aynı hash code'u vermelidir. Anahtar olarak kullanılan nesnenin hash'e katılan alanları sözlükteyken değiştirilmemelidir, aksi halde eleman bulunamaz.",
+  "points": [
+   "Anahtar → hash fonksiyonu → hash % kapasite → bucket; ortalama O(1)",
+   "Collision kaçınılmaz: separate chaining (liste/ağaç) veya open addressing (linear/quadratic probing, double hashing)",
+   "Load factor eşiği aşılınca büyütme + rehashing; ekleme amortize O(1)",
+   "En kötü durum O(n)",
+   "Equals ve GetHashCode birlikte ve tutarlı override edilmeli; anahtar değiştirilmemeli"
+  ],
+  "kw": [
+   "hash table",
+   "hash tablosu",
+   "hashmap",
+   "dictionary",
+   "collision",
+   "çakışma",
+   "chaining",
+   "open addressing",
+   "hash function",
+   "gethashcode",
+   "load factor"
+  ],
+  "mcq": [
+   {
+    "q": "Separate chaining yöntemi hash çakışmasını nasıl çözer?",
+    "o": [
+     "Aynı kovaya düşen elemanları o kovadaki bir liste (veya ağaç) içinde birlikte tutar",
+     "Çakışan elemanı reddedip exception fırlatır",
+     "Yeni elemanı mevcut elemanın üzerine yazar",
+     "Çakışan elemanı dizideki bir sonraki boş kovaya yerleştirir"
+    ],
+    "e": "Son şık open addressing'in (linear probing) tarifidir."
+   },
+   {
+    "q": "Kendi sınıfınızı Dictionary anahtarı olarak kullanırken Equals'ı override edip GetHashCode'u override etmezseniz ne olur?",
+    "o": [
+     "Eşit kabul edilen iki nesne farklı hash code üretebilir ve farklı kovalara düşer; sözlükte aranan anahtar bulunamayabilir",
+     "Derleyici hata verir ve Equals'ı override eden sınıf derlenmez",
+     "Dictionary yalnızca Equals'ı kullandığı için her şey doğru çalışır",
+     "Tüm nesneler aynı kovaya düşer ama aramalar her zaman doğru sonuç verir"
+    ],
+    "e": "Hash tablosu önce GetHashCode ile kovayı bulur, sonra Equals ile karşılaştırır. Kural: a.Equals(b) ise a ve b'nin hash code'ları eşit olmalıdır."
+   },
+   {
+    "q": "Hash tablosunda ortalama O(1) olan arama en kötü durumda neden O(n) olabilir?",
+    "o": [
+     "Tüm anahtarlar aynı kovaya düşerse o kovadaki tüm elemanlar tek tek karşılaştırılmak zorunda kalır",
+     "Hash fonksiyonu her aramada tüm tabloyu baştan oluşturduğu için",
+     "Tablo büyüdükçe hash fonksiyonunun hesaplanması doğrusal olarak yavaşladığı için",
+     "Arama her zaman tablonun ilk kovasından başlayıp sırayla ilerlediği için"
+    ],
+    "e": "Kötü bir hash fonksiyonu veya kasıtlı saldırı (hash flooding) dağılımı bozar."
+   }
+  ],
+  "life": "Hash table bir vestiyerdir: ceketini verirsin, sana numara (hash) verilir; geri alırken tüm askılara bakmadan doğrudan numaralı askıya gidilir. Collision: iki ceket aynı askıya denk gelirse aynı askıya üst üste asarsın (chaining) ya da yandaki boş askıya (open addressing).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🧥",
+    "c": "blue",
+    "t": "Vestiyer: paltonu verirsin, numara alırsın."
+   },
+   {
+    "e": "🔢",
+    "c": "yellow",
+    "t": "Hash fonksiyonu anahtarı bir kutu numarasına çevirir."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Ortalama O(1) ekleme ve arama."
+   },
+   {
+    "e": "💥",
+    "c": "red",
+    "t": "İki anahtar aynı kutuya düşerse: çakışma."
+   },
+   {
+    "e": "🔗",
+    "c": "yellow",
+    "t": "Çözüm: chaining (kutuda liste) ya da open addressing (sonraki boş kutu)."
+   }
+  ]
+ },
+ {
+  "id": "ds4",
+  "cat": "Veri Yapıları",
+  "prio": 3,
+  "q": "Stack ve Queue nedir? Kullanım alanları nelerdir?",
+  "a": "Stack (yığın), LIFO (Last In First Out – son giren ilk çıkar) prensibiyle çalışır. Üst üste konmuş tabaklar gibi: En son konan tabak ilk alınır. Temel işlemler: Push (üste ekle), Pop (üsttekini çıkar), Peek (üsttekine bak, çıkarma); hepsi O(1)'dir. Kullanım alanları: Fonksiyon çağrı yığını (call stack; her çağrı bir frame ekler, özyineleme çok derinleşirse StackOverflow oluşur), geri al/ileri al (undo/redo), tarayıcıda geri tuşu, parantez/etiket eşleştirme kontrolü, ifade değerlendirme (postfix notasyon), derinlik öncelikli arama (DFS) ve özyinelemenin yinelemeli (iterative) versiyonu.\n\nQueue (kuyruk), FIFO (First In First Out – ilk giren ilk çıkar) prensibiyle çalışır. Market kasasındaki sıra gibi. Temel işlemler: Enqueue (sona ekle), Dequeue (baştakini çıkar), Peek; hepsi O(1)'dir (dairesel dizi veya linked list ile). Kullanım alanları: Genişlik öncelikli arama (BFS), iş/görev kuyrukları, yazıcı kuyruğu, işletim sisteminde süreç zamanlama, mesaj kuyrukları (RabbitMQ), rate limiting, üretici-tüketici (producer-consumer) senaryoları.\n\nVaryasyonlar: Deque (double-ended queue), her iki uçtan ekleme ve çıkarma yapılabilen kuyruktur (sliding window maksimum problemi). Priority queue (öncelik kuyruğu), elemanları geliş sırasına göre değil önceliğe göre çıkarır; genelde heap ile uygulanır (Dijkstra, görev zamanlama). C#'ta Stack<T>, Queue<T> ve .NET 6+ PriorityQueue<TElement,TPriority> sınıfları vardır.",
+  "points": [
+   "Stack: LIFO; Push, Pop, Peek O(1)",
+   "Stack kullanımı: call stack, undo, parantez eşleştirme, DFS",
+   "Queue: FIFO; Enqueue, Dequeue O(1)",
+   "Queue kullanımı: BFS, iş kuyrukları, zamanlama, producer-consumer",
+   "Deque ve priority queue (heap ile)"
+  ],
+  "kw": [
+   "stack",
+   "queue",
+   "yığın",
+   "kuyruk",
+   "lifo",
+   "fifo",
+   "deque",
+   "priority queue"
+  ],
+  "code": "// Parantez eşleştirme (stack)\nbool IsValid(string s) {\n  var st = new Stack<char>();\n  var pairs = new Dictionary<char,char> { [')']='(', [']']='[', ['}']='{' };\n  foreach (var c in s) {\n    if (c is '(' or '[' or '{') st.Push(c);\n    else if (pairs.TryGetValue(c, out var open)) {\n      if (st.Count == 0 || st.Pop() != open) return false;\n    }\n  }\n  return st.Count == 0;\n}",
+  "mcq": [
+   {
+    "q": "Bir ifadedeki parantezlerin doğru eşleşip eşleşmediğini kontrol etmek için en uygun veri yapısı hangisidir?",
+    "o": [
+     "Stack – son açılan parantez ilk kapanmalıdır (LIFO)",
+     "Queue – ilk açılan parantez ilk kapanmalıdır (FIFO)",
+     "Hash set – parantezlerin tekrarını engeller",
+     "Binary search tree – parantezleri sıralı tutar"
+    ],
+    "e": "Açılan parantezler stack'e itilir; kapanan parantez stack'in tepesiyle eşleşmelidir."
+   },
+   {
+    "q": "Ağırlıksız bir grafta iki düğüm arasındaki en kısa yolu bulmak için kullanılan BFS algoritması hangi veri yapısını kullanır?",
+    "o": [
+     "Queue",
+     "Stack",
+     "Heap",
+     "Hash table zorunludur, başka yapı kullanılmaz"
+    ],
+    "e": "BFS düğümleri katman katman gezer; bu FIFO kuyruk ile sağlanır. DFS ise stack (veya özyineleme) kullanır."
+   }
+  ],
+  "life": "Stack bir tabak yığınıdır: en son koyduğunu ilk alırsın (LIFO) — tarayıcıda geri tuşu, Ctrl+Z. Queue bir banka sırasıdır: ilk gelen ilk hizmet alır (FIFO) — yazıcı kuyruğu, mesaj kuyruğu.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🍽️",
+    "c": "blue",
+    "t": "Stack: tabak yığını. Son konan ilk alınır (LIFO)."
+   },
+   {
+    "e": "↩️",
+    "c": "yellow",
+    "t": "Örnek: Geri Al (Ctrl+Z), çağrı yığını, parantez kontrolü."
+   },
+   {
+    "e": "🚶‍♂️",
+    "c": "blue",
+    "t": "Queue: market kuyruğu. İlk gelen ilk çıkar (FIFO)."
+   },
+   {
+    "e": "📨",
+    "c": "yellow",
+    "t": "Örnek: yazıcı kuyruğu, BFS, mesaj kuyrukları."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Push/Pop ve Enqueue/Dequeue, hepsi O(1)."
+   }
+  ]
+ },
+ {
+  "id": "ds5",
+  "cat": "Veri Yapıları",
+  "prio": 3,
+  "q": "Binary tree ve binary search tree (BST) nedir? Dengeli ağaç neden önemlidir?",
+  "a": "Tree (ağaç), düğümlerden oluşan hiyerarşik bir veri yapısıdır: en üstte kök (root) bulunur, her düğümün çocukları olabilir, çocuğu olmayan düğümlere yaprak (leaf) denir. Döngü içermez. Binary tree'de her düğümün en fazla iki çocuğu (sol ve sağ) vardır.\n\nBinary Search Tree (ikili arama ağacı), şu kuralı sağlayan binary tree'dir: Her düğüm için sol alt ağaçtaki tüm değerler düğümden küçük, sağ alt ağaçtaki tüm değerler düğümden büyüktür. Bu kural sayesinde arama, ekleme ve silme her adımda bir alt ağacı eleyerek yapılır; ağacın yüksekliği h ise O(h) sürer. BST'yi in-order (sol, kök, sağ) dolaşmak elemanları sıralı verir.\n\nDenge neden önemli: Ağaç dengeli ise yükseklik log n olur ve işlemler O(log n)'dir (1 milyon eleman için yaklaşık 20 adım). Ama elemanlar sıralı olarak eklenirse (1, 2, 3, 4, ...) her eleman sağa eklenir, ağaç bir linked list'e dönüşür ve işlemler O(n)'e düşer. Bu yüzden kendi kendini dengeleyen ağaçlar kullanılır: AVL ağacı (her düğümde sol ve sağ alt ağaç yükseklik farkı en fazla 1; daha sıkı denge, daha hızlı arama), Red-Black ağacı (daha gevşek denge, daha az döndürme, daha hızlı ekleme/silme; C#'ta SortedDictionary/SortedSet, Java TreeMap bunu kullanır). Dengeleme döndürme (rotation) işlemleriyle yapılır.\n\nDolaşma (traversal) türleri: In-order (sıralı çıktı), Pre-order (kök, sol, sağ; ağacı kopyalamak/serileştirmek), Post-order (sol, sağ, kök; ağacı silmek, alt ifadeleri önce hesaplamak) ve Level-order (BFS ile seviye seviye). Veritabanı index'leri ise disk erişimini azaltmak için her düğümde çok sayıda anahtar tutan B-tree/B+ tree kullanır.",
+  "points": [
+   "Tree: kök, çocuk, yaprak; binary tree'de en fazla 2 çocuk",
+   "BST kuralı: sol < düğüm < sağ; işlemler O(h)",
+   "Dengeli: O(log n); sıralı ekleme ile dejenere olur → O(n)",
+   "Self-balancing: AVL (sıkı denge), Red-Black (SortedDictionary, TreeMap); rotation",
+   "Traversal: in-order (sıralı), pre-order, post-order, level-order (BFS); DB'de B+ tree"
+  ],
+  "kw": [
+   "binary tree",
+   "binary search tree",
+   "bst",
+   "ikili arama ağacı",
+   "ağaç",
+   "avl",
+   "red black tree",
+   "dengeli ağaç",
+   "traversal",
+   "in-order"
+  ],
+  "code": "class Node { public int Val; public Node? Left, Right; }\nbool Contains(Node? n, int x) {\n  while (n != null) {\n    if (x == n.Val) return true;\n    n = x < n.Val ? n.Left : n.Right;  // her adımda bir alt ağaç elenir\n  }\n  return false;\n}\nvoid InOrder(Node? n, List<int> o) {\n  if (n == null) return;\n  InOrder(n.Left, o); o.Add(n.Val); InOrder(n.Right, o); // sıralı çıktı\n}",
+  "mcq": [
+   {
+    "q": "Boş bir BST'ye 1, 2, 3, 4, 5 değerleri bu sırayla eklenirse ağacın durumu ve arama karmaşıklığı ne olur?",
+    "o": [
+     "Ağaç tek bir sağ dala dönüşür (linked list gibi) ve arama O(n) olur",
+     "Ağaç otomatik olarak dengelenir ve arama O(log n) olur",
+     "Ağaç tam dengeli olur ve arama O(1) olur",
+     "Ekleme sırası ağacın şeklini etkilemez"
+    ],
+    "e": "Düz BST kendini dengelemez; bu yüzden AVL veya Red-Black gibi dengeli ağaçlar kullanılır."
+   },
+   {
+    "q": "Bir BST'nin elemanlarını küçükten büyüğe sıralı elde etmek için hangi dolaşma kullanılır?",
+    "o": [
+     "In-order (sol, kök, sağ)",
+     "Pre-order (kök, sol, sağ)",
+     "Post-order (sol, sağ, kök)",
+     "Level-order (seviye seviye)"
+    ],
+    "e": "BST kuralı gereği sol alt ağaç küçük, sağ alt ağaç büyük olduğundan in-order sıralı sonuç verir."
+   }
+  ],
+  "life": "BST bir 'sayı tahmin oyunu'dur: 'Daha büyük mü, küçük mü?' sorusuyla her adımda yarıyı elersin. Ama ağaç dengesizse (sayılar sıralı eklenmişse) tek kollu bir merdivene döner ve her basamağı tek tek inersin — bu yüzden dengeli ağaçlar (AVL, Red-Black) önemlidir.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🌳",
+    "c": "blue",
+    "t": "BST: sol çocuk küçük, sağ çocuk büyük."
+   },
+   {
+    "e": "🔎",
+    "c": "green",
+    "t": "Her adımda yarısını eler: O(log n) arama."
+   },
+   {
+    "e": "📏",
+    "c": "red",
+    "t": "Ama sıralı veri eklersen ağaç bir çubuğa döner: O(n)."
+   },
+   {
+    "e": "⚖️",
+    "c": "yellow",
+    "t": "Dengeli ağaçlar (AVL, Red-Black) yüksekliği log n'de tutar."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "SortedDictionary arka planda dengeli ağaç kullanır."
+   }
+  ]
+ },
+ {
+  "id": "ds6",
+  "cat": "Veri Yapıları",
+  "prio": 2,
+  "q": "Heap nedir? Priority queue ile ilişkisi nedir?",
+  "a": "Heap (yığın ağacı), complete binary tree (son seviye hariç tüm seviyeleri dolu, son seviye soldan doldurulmuş) yapısında ve heap özelliğini sağlayan bir ağaçtır. Min-heap'te her ebeveyn çocuklarından küçük veya eşittir, dolayısıyla kökte her zaman en küçük eleman bulunur. Max-heap'te tersi geçerlidir ve kökte en büyük eleman bulunur. BST'den farkı: Heap sadece ebeveyn-çocuk arasında sıralama garanti eder; kardeşler arasında sıra yoktur ve tam sıralı değildir.\n\nComplete tree olduğu için pointer'sız olarak bir dizide verimli tutulur: i indeksindeki düğümün çocukları 2i+1 ve 2i+2, ebeveyni (i-1)/2 indeksindedir.\n\nİşlemler: En küçük/büyük elemana bakmak (peek) O(1). Ekleme (insert) O(log n): eleman sona eklenir ve ebeveyniyle karşılaştırılarak gerekirse yukarı kaydırılır (sift up / bubble up). Kökü çıkarma (extract min/max) O(log n): son eleman köke taşınır ve çocuklarıyla karşılaştırılarak aşağı kaydırılır (sift down). Bir diziden heap oluşturmak (heapify) O(n)'dir.\n\nPriority queue (öncelik kuyruğu), elemanları önceliğe göre çıkaran soyut bir veri tipidir ve en yaygın olarak heap ile uygulanır. C#'ta .NET 6+ PriorityQueue<TElement,TPriority> (min-heap) bulunur. Kullanım alanları: Dijkstra en kısa yol algoritması, işletim sisteminde öncelikli görev zamanlama, 'en büyük/küçük K eleman' problemleri (K boyutlu bir heap ile O(n log k)), birden fazla sıralı listeyi birleştirme (merge k sorted lists), akan veride medyan bulma (iki heap ile) ve heap sort.",
+  "points": [
+   "Complete binary tree + heap özelliği (min-heap: kökte en küçük)",
+   "Dizide tutulur: çocuklar 2i+1, 2i+2; ebeveyn (i-1)/2",
+   "Peek O(1); insert ve extract O(log n) (sift up/down); heapify O(n)",
+   "Priority queue genelde heap ile uygulanır (.NET PriorityQueue)",
+   "Kullanım: Dijkstra, top-K, merge k sorted lists, medyan, heap sort"
+  ],
+  "kw": [
+   "heap",
+   "min heap",
+   "max heap",
+   "priority queue",
+   "öncelik kuyruğu",
+   "heapify",
+   "top k"
+  ],
+  "mcq": [
+   {
+    "q": "Bir min-heap'ten en küçük elemanı çıkarmanın (extract-min) zaman karmaşıklığı nedir?",
+    "o": [
+     "O(log n)",
+     "O(1)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "e": "Kökteki elemana bakmak O(1)'dir ama çıkardıktan sonra heap özelliğini korumak için sift-down yapılır; bu ağacın yüksekliği kadar, yani O(log n) sürer."
+   },
+   {
+    "q": "10 milyon sayılık bir akıştan en büyük 100 sayıyı verimli şekilde bulmak için hangi yaklaşım uygundur?",
+    "o": [
+     "100 elemanlı bir min-heap tutup, kökten büyük gelen her sayıyı kökle değiştirmek – O(n log 100)",
+     "Tüm sayıları bir diziye alıp bubble sort ile sıralayıp son 100'ü almak",
+     "Her yeni sayıyı o ana kadar görülen tüm sayılarla tek tek karşılaştırmak",
+     "Sayıları bir stack'e koyup en üstteki 100 elemanı çıkarmak"
+    ],
+    "e": "Min-heap'in kökü o ana kadarki en büyük 100'ün en küçüğüdür; ondan küçük sayılar doğrudan elenir."
+   }
+  ],
+  "life": "Heap bir acil servis triyajıdır: gelen sırası değil, aciliyet önemlidir. En kritik hasta (min/max) her zaman en üsttedir ve hemen alınır; yeni hasta gelince kendi aciliyetine göre yukarı tırmanır.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🏥",
+    "c": "blue",
+    "t": "Acil servis: gelen sırasına göre değil, aciliyete göre bakılır."
+   },
+   {
+    "e": "⛰️",
+    "c": "yellow",
+    "t": "Heap: ebeveyn hep çocuklarından küçüktür (min-heap). En öncelikli eleman tepededir."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "En küçüğe bakmak O(1), ekleme ve çıkarma O(log n)."
+   },
+   {
+    "e": "🎯",
+    "c": "green",
+    "t": "Priority queue genellikle heap ile gerçeklenir. .NET'te PriorityQueue<T,P>."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Kullanım: Dijkstra, en büyük K eleman, görev zamanlama."
+   }
+  ]
+ },
+ {
+  "id": "ds7",
+  "cat": "Veri Yapıları",
+  "prio": 2,
+  "q": "Graph nedir? Nasıl temsil edilir? BFS ve DFS farkı nedir?",
+  "a": "Graph (çizge), düğümler (vertex/node) ve bu düğümleri bağlayan kenarlardan (edge) oluşan bir veri yapısıdır. Yönlü (directed: Twitter'da takip) veya yönsüz (undirected: Facebook arkadaşlığı), ağırlıklı (weighted: şehirler arası mesafe) veya ağırlıksız olabilir. Ağaç, döngü içermeyen bağlı bir graf türüdür. Kullanım: Sosyal ağlar, haritalar ve navigasyon, ağ yönlendirme, bağımlılık çözümleme (paket yöneticileri, derleme sırası), öneri sistemleri.\n\nTemsil yöntemleri: Adjacency matrix (komşuluk matrisi): V×V boyutunda bir matris; matrix[i][j] = 1 ise i'den j'ye kenar vardır. İki düğüm arasında kenar kontrolü O(1)'dir ama bellek O(V²)'dir; yoğun (dense) graflar için uygundur. Adjacency list (komşuluk listesi): Her düğüm için komşularının listesi (Dictionary<int, List<int>>). Bellek O(V + E)'dir ve gerçek dünyadaki seyrek (sparse) graflar için tercih edilir.\n\nBFS (Breadth-First Search, genişlik öncelikli arama): Başlangıç düğümünden itibaren önce tüm komşuları, sonra komşuların komşularını, yani katman katman gezer. Queue kullanır. Ağırlıksız grafta en kısa yolu (en az kenar sayısı) garanti eder; 'sosyal ağda kaç adım uzaklıkta' veya labirentte en kısa yol için kullanılır. DFS (Depth-First Search, derinlik öncelikli arama): Bir yol boyunca gidebildiği kadar derine gider, çıkmaza girince geri döner (backtracking). Stack veya özyineleme kullanır. Döngü tespiti, topolojik sıralama, bağlı bileşenleri bulma, labirentte herhangi bir çıkış yolu ve tüm olasılıkları gezme (backtracking) için kullanılır. İkisinin de zaman karmaşıklığı adjacency list ile O(V + E)'dir. Her ikisinde de döngülü graflarda sonsuz döngüye girmemek için ziyaret edilen düğümler (visited set) tutulmalıdır.\n\nİleri algoritmalar: Dijkstra (negatif olmayan ağırlıklarda en kısa yol, priority queue ile), Bellman-Ford (negatif ağırlık), A* (sezgisel en kısa yol), topolojik sıralama (Kahn algoritması), minimum spanning tree (Kruskal, Prim).",
+  "points": [
+   "Düğüm + kenar; yönlü/yönsüz, ağırlıklı/ağırlıksız",
+   "Adjacency matrix O(V²) bellek, O(1) kenar kontrolü; adjacency list O(V+E), seyrek graflar",
+   "BFS: katman katman, queue, ağırlıksız en kısa yol",
+   "DFS: derine git, geri dön; stack/özyineleme; döngü tespiti, topolojik sıralama",
+   "İkisi de O(V+E); visited set şart; Dijkstra, topological sort, MST"
+  ],
+  "kw": [
+   "graph",
+   "graf",
+   "çizge",
+   "bfs",
+   "dfs",
+   "breadth first search",
+   "depth first search",
+   "adjacency list",
+   "dijkstra",
+   "topological sort"
+  ],
+  "code": "int ShortestSteps(Dictionary<int, List<int>> g, int start, int target) {\n  var visited = new HashSet<int> { start };\n  var q = new Queue<(int node, int dist)>();\n  q.Enqueue((start, 0));\n  while (q.Count > 0) {\n    var (node, dist) = q.Dequeue();\n    if (node == target) return dist;\n    foreach (var next in g[node])\n      if (visited.Add(next)) q.Enqueue((next, dist + 1));\n  }\n  return -1; // ulaşılamaz\n}",
+  "mcq": [
+   {
+    "q": "Proje modülleri arasındaki bağımlılıklara göre derleme sırasını belirlemek için hangi algoritma kullanılır?",
+    "o": [
+     "Topolojik sıralama",
+     "Binary search",
+     "Dijkstra algoritması",
+     "Bubble sort"
+    ],
+    "e": "Bağımlılık grafı yönlü ve döngüsüz (DAG) olmalıdır; topolojik sıra, her modülün bağımlılıklarından sonra gelmesini sağlar."
+   },
+   {
+    "q": "1 milyon düğüm ve 3 milyon kenarlı seyrek bir sosyal ağ grafı için hangi temsil daha uygundur?",
+    "o": [
+     "Adjacency list – bellek O(V + E)",
+     "Adjacency matrix – bellek O(V²) yani 10¹² hücre",
+     "İki boyutlu dizi içinde tüm düğüm çiftlerini saklamak",
+     "Tüm yolları önceden hesaplayıp saklamak"
+    ],
+    "e": "Matris seyrek graflarda neredeyse tamamen boş hücrelerden oluşur ve devasa bellek harcar."
+   }
+  ],
+  "life": "Graph bir metro haritasıdır: istasyonlar düğüm, hatlar kenar. BFS göle atılan taşın halkaları gibi yakından uzağa yayılır (en az aktarmalı rota). DFS bir labirentte bir koridoru sonuna kadar gidip, çıkmaza girince geri dönmektir.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🗺️",
+    "c": "blue",
+    "t": "Graph: düğümler (şehirler) ve kenarlar (yollar)."
+   },
+   {
+    "e": "📋",
+    "c": "yellow",
+    "t": "Adjacency list: her düğümün komşu listesi. Seyrek graflar için idealdir."
+   },
+   {
+    "e": "🌊",
+    "c": "green",
+    "t": "BFS: dalga gibi katman katman yayılır (queue). Ağırlıksız grafta en kısa yolu bulur."
+   },
+   {
+    "e": "🕳️",
+    "c": "green",
+    "t": "DFS: bir yolda sonuna kadar gider, sonra geri döner (stack/recursion). Döngü ve bağlılık kontrolü."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "İkisi de O(V + E)."
+   }
+  ]
+ },
+ {
+  "id": "ds8",
+  "cat": "Veri Yapıları",
+  "prio": 2,
+  "q": "Trie nedir? Ne için kullanılır?",
+  "a": "Trie (prefix tree, önek ağacı), string'leri karakter karakter saklayan özel bir ağaç yapısıdır. Kökten başlayarak her kenar bir karakteri temsil eder; kökten bir düğüme giden yol bir öneki (prefix) oluşturur. Bir kelimenin bittiği düğüm 'kelime sonu' (isEnd) olarak işaretlenir. Ortak öneki olan kelimeler ('araba', 'arama', 'ara') aynı yolu paylaşır.\n\nKarmaşıklık: Ekleme ve arama, kelime uzunluğu L olmak üzere O(L)'dir; sözlükteki toplam kelime sayısından bağımsızdır. 'Bu önekle başlayan kelime var mı?' sorusu da O(L)'de cevaplanır; hash table bu sorguyu verimli yapamaz.\n\nKullanım alanları: Otomatik tamamlama (arama kutusuna 'mül' yazınca 'mülakat', 'mülk' önerilmesi: önek düğümüne gidip altındaki tüm kelimeleri toplamak), yazım denetimi, IP yönlendirme tablolarında en uzun önek eşleşmesi (longest prefix match), kelime oyunları (Boggle), sözlük uygulamaları.\n\nDezavantajı: Her düğümde çocuk dizisi veya sözlüğü tutulduğu için bellek tüketimi yüksek olabilir. Bunu azaltmak için tek çocuklu düğüm zincirlerini birleştiren radix tree (compressed trie) kullanılır.",
+  "points": [
+   "Karakter karakter saklayan önek ağacı; ortak önekler aynı yolu paylaşır",
+   "Ekleme/arama O(L), kelime sayısından bağımsız",
+   "Önek sorguları verimli (hash table yapamaz)",
+   "Kullanım: autocomplete, yazım denetimi, IP longest prefix match",
+   "Bellek maliyeti yüksek → radix tree"
+  ],
+  "kw": [
+   "trie",
+   "prefix tree",
+   "önek ağacı",
+   "autocomplete",
+   "otomatik tamamlama"
+  ],
+  "mcq": [
+   {
+    "q": "Bir arama kutusunda kullanıcı yazdıkça önekle başlayan kelimeleri önermek için en uygun veri yapısı hangisidir?",
+    "o": [
+     "Trie",
+     "Stack",
+     "Queue",
+     "Min-heap"
+    ],
+    "e": "Trie'de önek düğümüne O(L)'de ulaşılır ve altındaki tüm kelimeler önerilir."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "⌨️",
+    "c": "blue",
+    "t": "Arama kutusuna 'mül' yazdın: mülakat, mülk, mülteci önerileri çıktı."
+   },
+   {
+    "e": "🌳",
+    "c": "yellow",
+    "t": "Trie: her harf bir düğüm; ortak önekler aynı yolu paylaşır."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Önek araması kelime uzunluğu kadar sürer: O(L)."
+   },
+   {
+    "e": "📖",
+    "c": "yellow",
+    "t": "Kullanım: otomatik tamamlama, yazım denetimi, IP yönlendirme."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Bellek tüketimi yüksek olabilir."
+   }
+  ]
+ },
+ {
+  "id": "ds9",
+  "cat": "Veri Yapıları",
+  "prio": 2,
+  "q": "LRU cache nasıl tasarlanır?",
+  "a": "LRU (Least Recently Used) cache, sabit bir kapasitesi olan ve kapasite dolduğunda en uzun süredir kullanılmayan elemanı atan (evict) bir önbellektir. Mülakatlarda sıkça istenen bir tasarım/kodlama sorusudur ve hedef, get ve put işlemlerinin ikisini de O(1)'de yapmaktır.\n\nÇözüm iki veri yapısını birleştirir: (1) Hash map (Dictionary<key, node>): Anahtardan ilgili düğüme O(1)'de ulaşmak için. (2) Doubly linked list: Elemanların kullanım sırasını tutmak için; en son kullanılan başta (head), en uzun süredir kullanılmayan sonda (tail) durur. Çift yönlü olması, düğümün referansı elimizdeyken onu listeden O(1)'de çıkarabilmemizi sağlar.\n\nİşlemler: get(key): Map'te yoksa -1 (veya null) döner. Varsa düğüm listeden çıkarılıp başa taşınır (artık en son kullanılan odur) ve değeri döndürülür. put(key, value): Anahtar varsa değeri güncellenir ve düğüm başa taşınır. Yoksa yeni düğüm oluşturulup başa eklenir ve map'e konur; kapasite aşıldıysa sondaki düğüm (en eski) listeden ve map'ten silinir.\n\nSadece hash map kullanılsaydı en eski elemanı bulmak O(n) olurdu; sadece liste kullanılsaydı arama O(n) olurdu. İkisinin birleşimi her iki işlemi O(1) yapar. Pratik not: Sahte (dummy) head ve tail düğümleri kullanmak kenar durumlarını (boş liste) basitleştirir. Java'da LinkedHashMap, Python'da OrderedDict bu davranışı hazır sunar. Çok thread'li ortamda kilit gerekir. Redis'in allkeys-lru eviction politikası benzer mantıkla (yaklaşık LRU) çalışır.",
+  "points": [
+   "Kapasite dolunca en uzun süredir kullanılmayan atılır",
+   "Hash map (key → node) + doubly linked list (kullanım sırası)",
+   "get: düğümü başa taşı; put: başa ekle, kapasite aşılırsa sondan sil",
+   "Her iki işlem O(1)",
+   "Dummy head/tail; LinkedHashMap; thread-safety için kilit"
+  ],
+  "kw": [
+   "lru cache",
+   "lru",
+   "least recently used",
+   "cache tasarımı",
+   "eviction"
+  ],
+  "code": "public class LruCache {\n  private readonly int _cap;\n  private readonly Dictionary<int, LinkedListNode<(int key, int val)>> _map = new();\n  private readonly LinkedList<(int key, int val)> _list = new();\n  public LruCache(int cap) => _cap = cap;\n  public int Get(int key) {\n    if (!_map.TryGetValue(key, out var node)) return -1;\n    _list.Remove(node); _list.AddFirst(node);   // en son kullanılan başa\n    return node.Value.val;\n  }\n  public void Put(int key, int val) {\n    if (_map.TryGetValue(key, out var node)) _list.Remove(node);\n    else if (_map.Count == _cap) { _map.Remove(_list.Last!.Value.key); _list.RemoveLast(); }\n    _map[key] = _list.AddFirst((key, val));\n  }\n}",
+  "mcq": [
+   {
+    "q": "LRU cache'te hem get hem put işlemlerini O(1) yapmak için hangi veri yapıları birlikte kullanılır?",
+    "o": [
+     "Hash map ve doubly linked list",
+     "Sadece sıralı bir dizi",
+     "Binary search tree ve stack",
+     "Min-heap ve queue"
+    ],
+    "e": "Hash map hızlı erişim, doubly linked list ise kullanım sırasının O(1)'de güncellenmesini sağlar."
+   }
+  ],
+  "life": "LRU cache masanın üstündeki sınırlı yerdir: en son kullandığın kitaplar masada durur, yer dolunca en uzun süre dokunmadığın kitap rafa kalkar. Hash map 'kitap nerede' sorusunu O(1) cevaplar, doubly linked list 'kullanım sırasını' tutar.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📚",
+    "c": "blue",
+    "t": "Masanda 3 kitaplık yer var. Yeni kitap geldi."
+   },
+   {
+    "e": "🗑️",
+    "c": "yellow",
+    "t": "LRU: en uzun süredir dokunulmayan kitabı kaldır."
+   },
+   {
+    "e": "📖",
+    "c": "yellow",
+    "t": "Dictionary ile anahtardan düğüme O(1) erişim."
+   },
+   {
+    "e": "🔗",
+    "c": "yellow",
+    "t": "Çift yönlü bağlı liste: kullanılan öğe başa alınır, sondaki atılır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "İkisi birlikte get ve put işlemlerini O(1) yapar."
+   }
+  ]
+ }
+]

@@ -1,0 +1,849 @@
+[
+ {
+  "id": "pat1",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "SOLID prensiplerini anlat.",
+  "a": "SOLID, Robert C. Martin'in derlediği, bakımı kolay ve değişime açık nesne yönelimli tasarım için beş prensiptir.\n\nS – Single Responsibility: Bir sınıfın değişmek için tek bir nedeni olmalıdır. Örneğin sipariş kaydeden sınıf aynı zamanda e-posta göndermemeli ve PDF üretmemelidir.\n\nO – Open/Closed: Sınıflar genişlemeye açık, değişikliğe kapalı olmalıdır. Yeni bir ödeme yöntemi eklemek için mevcut if/switch'i değiştirmek yerine IPaymentMethod'u uygulayan yeni bir sınıf eklenir.\n\nL – Liskov Substitution: Alt sınıf, üst sınıfın yerine kullanıldığında programın doğruluğu bozulmamalıdır. Klasik ihlal: Square'in Rectangle'dan türetilmesi; genişliği değiştirmek yüksekliği de değiştirir ve Rectangle'a güvenen kod bozulur. NotImplementedException fırlatan override'lar da bir ihlal işaretidir.\n\nI – Interface Segregation: İstemciler kullanmadıkları metotlara bağımlı olmaya zorlanmamalıdır. Şişman bir IWorker yerine IWorkable, IFeedable gibi küçük interface'ler tanımlanır.\n\nD – Dependency Inversion: Üst seviye modüller alt seviye modüllere değil, ikisi de soyutlamalara bağımlı olmalıdır. OrderService doğrudan SqlOrderRepository'yi new'lemek yerine IOrderRepository'ye bağımlı olur; somut sınıf Dependency Injection ile verilir. Bu sayede test için mock kullanılabilir ve altyapı değiştirilebilir.",
+  "points": [
+   "S: tek sorumluluk, değişmek için tek neden",
+   "O: genişlemeye açık, değişikliğe kapalı (yeni sınıf ekle, if'i değiştirme)",
+   "L: alt sınıf üst sınıfın yerine sorunsuz geçebilmeli (Square/Rectangle)",
+   "I: küçük, amaca özel interface'ler",
+   "D: soyutlamaya bağımlı ol, somut sınıfı DI ile ver"
+  ],
+  "kw": [
+   "solid",
+   "single responsibility",
+   "open closed",
+   "liskov",
+   "interface segregation",
+   "dependency inversion"
+  ],
+  "code": "public interface IPaymentMethod { Task PayAsync(decimal amount); }\npublic class CreditCardPayment : IPaymentMethod { /* ... */ }\npublic class PaypalPayment : IPaymentMethod { /* ... */ }  // OCP: yeni yöntem = yeni sınıf\n\npublic class CheckoutService {\n  private readonly IPaymentMethod _payment;                // DIP\n  public CheckoutService(IPaymentMethod payment) => _payment = payment;\n}",
+  "fu": "Dependency Inversion ile Dependency Injection aynı şey mi?",
+  "fa": "Hayır. Dependency Inversion bir tasarım PRENSİBİDİR: üst seviye kod somut sınıflara değil soyutlamalara bağımlı olmalıdır. Dependency Injection ise bu prensibi uygulamanın bir TEKNİĞİDİR: bağımlılıkları sınıfın içinde oluşturmak yerine dışarıdan (genelde constructor ile) vermek. IoC container (ASP.NET Core'un yerleşik DI'ı) da bu enjeksiyonu otomatikleştiren araçtır.",
+  "mcq": [
+   {
+    "q": "Square sınıfının Rectangle'dan türetilip SetWidth çağrısında yüksekliği de değiştirmesi hangi prensibi ihlal eder?",
+    "o": [
+     "Liskov Substitution",
+     "Single Responsibility",
+     "Interface Segregation",
+     "Open/Closed"
+    ],
+    "e": "Rectangle bekleyen kod, genişlik değişince yüksekliğin sabit kalacağını varsayar; Square bu beklentiyi bozar."
+   },
+   {
+    "q": "Yeni bir kargo firması eklemek için mevcut ShippingService içindeki switch-case'e yeni bir case eklemek zorunda kalıyorsanız hangi prensip ihlal ediliyordur?",
+    "o": [
+     "Open/Closed",
+     "Liskov Substitution",
+     "Interface Segregation",
+     "Dependency Inversion"
+    ],
+    "e": "Sınıf her yeni gereksinimde değiştiriliyor. Çözüm: IShippingProvider soyutlaması ve her firma için yeni sınıf."
+   },
+   {
+    "q": "Bir interface'i uygulayan sınıfın, ihtiyaç duymadığı beş metodu NotImplementedException ile doldurması hangi prensibe aykırıdır?",
+    "o": [
+     "Interface Segregation",
+     "Single Responsibility",
+     "Open/Closed",
+     "Dependency Inversion"
+    ],
+    "e": "Interface fazla büyük; küçük ve amaca özel interface'lere bölünmelidir. (Liskov'u da zedeler.)"
+   }
+  ],
+  "life": "Bir restoran mutfağı: S — Her aşçının tek işi vardır (tatlıcı tatlı yapar). O — Menüye yeni yemek eklemek için mutfağı yıkmazsın, yeni tarif eklersin. L — Yedek aşçı asıl aşçının yerine geçince aynı kalitede yemek çıkarmalı. I — Garsona 'aşçılık kursu' dayatmazsın; herkese sadece ihtiyacı olan sözleşme. D — Şef belirli bir markanın fırınına değil 'fırın' kavramına bağlıdır; fırın değişse menü değişmez.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🧱",
+    "c": "blue",
+    "t": "SOLID: değişime dayanıklı kodun 5 kuralı."
+   },
+   {
+    "e": "S",
+    "c": "yellow",
+    "t": "Single Responsibility: bir sınıfın değişmek için tek sebebi olmalı."
+   },
+   {
+    "e": "O",
+    "c": "yellow",
+    "t": "Open/Closed: yeni özellik için mevcut kodu değiştirme, genişlet."
+   },
+   {
+    "e": "L",
+    "c": "yellow",
+    "t": "Liskov: alt sınıf, üst sınıfın yerine sorunsuz geçebilmeli."
+   },
+   {
+    "e": "I",
+    "c": "yellow",
+    "t": "Interface Segregation: dev arayüz yerine küçük ve odaklı arayüzler."
+   },
+   {
+    "e": "D",
+    "c": "green",
+    "t": "Dependency Inversion: somut sınıfa değil, soyutlamaya bağlan."
+   }
+  ]
+ },
+ {
+  "id": "pat2",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Dependency Injection ve IoC nedir? Neden kullanılır?",
+  "a": "Inversion of Control (IoC), nesnelerin oluşturulması ve yaşam döngüsünün kontrolünün sınıfın kendisinden alınıp bir dış mekanizmaya (framework/container) devredilmesidir. 'Bizi çağırmayın, biz sizi çağırırız' (Hollywood prensibi) diye özetlenir.\n\nDependency Injection (DI), IoC'nin en yaygın uygulamasıdır: Bir sınıfın ihtiyaç duyduğu bağımlılıklar (repository, logger, http client) sınıfın içinde new ile oluşturulmaz; dışarıdan, genelde constructor üzerinden verilir. Üç türü vardır: constructor injection (en yaygın ve önerilen), property injection ve method injection.\n\nNeden: (1) Gevşek bağlılık: Sınıf somut tipe değil interface'e bağımlıdır. (2) Test edilebilirlik: Birim testte gerçek veritabanı yerine mock/fake verilebilir. (3) Değiştirilebilirlik: SMS sağlayıcısını değiştirmek tek satırlık kayıt değişikliğidir. (4) Yaşam döngüsü yönetimi merkezi olur.\n\nASP.NET Core'da yerleşik bir DI container vardır: Program.cs'te builder.Services.AddScoped<IOrderRepository, OrderRepository>() ile kayıt yapılır; controller veya servis constructor'ında IOrderRepository istendiğinde container uygun nesneyi oluşturup verir. Service Locator (IServiceProvider'dan elle GetService çağırmak) bağımlılıkları gizlediği için anti-pattern sayılır.",
+  "points": [
+   "IoC: nesne oluşturma kontrolünü dış mekanizmaya devretmek",
+   "DI: bağımlılıkları dışarıdan (constructor) vermek",
+   "Gevşek bağlılık, test edilebilirlik (mock), kolay değiştirme",
+   "ASP.NET Core yerleşik container: AddScoped/AddSingleton/AddTransient",
+   "Service Locator anti-pattern'dir"
+  ],
+  "kw": [
+   "dependency injection",
+   "di",
+   "ioc",
+   "inversion of control",
+   "constructor injection",
+   "bağımlılık enjeksiyonu"
+  ],
+  "code": "// Program.cs\nbuilder.Services.AddScoped<IOrderRepository, OrderRepository>();\nbuilder.Services.AddScoped<OrderService>();\n\npublic class OrderService {\n  private readonly IOrderRepository _repo;\n  public OrderService(IOrderRepository repo) => _repo = repo; // constructor injection\n}",
+  "mcq": [
+   {
+    "q": "Dependency Injection'ın birim testlere sağladığı temel fayda nedir?",
+    "o": [
+     "Gerçek bağımlılıklar yerine mock veya fake nesnelerin kolayca verilebilmesi",
+     "Testlerin otomatik olarak yazılması",
+     "Kodun daha hızlı derlenmesi",
+     "Testlerde veritabanı bağlantısının zorunlu hale gelmesi"
+    ],
+    "e": "Sınıf bağımlılığını interface üzerinden aldığı için test sırasında sahte bir uygulama enjekte edilebilir."
+   }
+  ],
+  "life": "DI bir otel odasıdır: Odaya girince havlu, sabun, şampuan hazır gelir (bağımlılıklar dışarıdan verilir). Sen kendi şampuanını üretmezsin (new). IoC: Kontrol sende değil, otel yönetiminde (container). Test ederken otel başka marka şampuan koyabilir (mock), sen fark etmezsin.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🔌",
+    "c": "blue",
+    "t": "SiparisServisi içinde new SqlRepo() yazılmış."
+   },
+   {
+    "e": "😣",
+    "c": "red",
+    "t": "Test etmek ya da başka DB'ye geçmek imkânsız; sıkı bağımlılık."
+   },
+   {
+    "e": "📥",
+    "c": "yellow",
+    "t": "DI: bağımlılık constructor'dan IRepo olarak verilir."
+   },
+   {
+    "e": "🏭",
+    "c": "yellow",
+    "t": "IoC container nesneyi kimin üreteceğini yönetir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Gevşek bağlılık: kolay test, kolay değişim."
+   }
+  ]
+ },
+ {
+  "id": "pat3",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Singleton, Scoped ve Transient yaşam süreleri nedir? Captive dependency nedir?",
+  "a": "ASP.NET Core DI container'ında üç yaşam süresi vardır.\n\nTransient: Her istendiğinde (her enjeksiyonda) yeni bir örnek oluşturulur. Hafif, durumsuz servisler için uygundur. Aynı HTTP isteği içinde iki farklı sınıf aynı servisi isterse iki farklı nesne alır.\n\nScoped: Her scope için bir örnek oluşturulur; web uygulamasında scope = bir HTTP isteğidir. İstek boyunca aynı nesne paylaşılır, istek bitince dispose edilir. DbContext varsayılan olarak Scoped kaydedilir; bu sayede aynı istekteki tüm repository'ler aynı context'i ve transaction'ı paylaşır.\n\nSingleton: Uygulama ömrü boyunca tek bir örnek oluşturulur ve tüm istekler/thread'ler tarafından paylaşılır. Konfigürasyon, in-memory cache, HttpClient fabrikası gibi şeyler için kullanılır. Thread-safe olması ZORUNLUDUR.\n\nCaptive dependency: Uzun ömürlü bir servisin daha kısa ömürlü bir servisi enjekte alıp 'esir tutmasıdır'. En tehlikeli örnek, Singleton içine Scoped bir DbContext enjekte etmektir: DbContext artık tüm uygulama boyunca yaşar, thread-safe olmadığı için eşzamanlı isteklerde hata verir ve change tracker sürekli büyür. ASP.NET Core Development ortamında scope validation bunu yakalayıp exception fırlatır. Çözüm: Singleton içinde IServiceScopeFactory ile bir scope oluşturup Scoped servisi o scope'tan almak (BackgroundService'lerde de bu şekilde yapılır).",
+  "points": [
+   "Transient: her enjeksiyonda yeni örnek",
+   "Scoped: istek (scope) başına bir örnek; DbContext",
+   "Singleton: uygulama boyunca tek örnek, thread-safe olmalı",
+   "Captive dependency: Singleton içine Scoped enjekte etmek",
+   "Çözüm: IServiceScopeFactory.CreateScope()"
+  ],
+  "kw": [
+   "singleton",
+   "scoped",
+   "transient",
+   "lifetime",
+   "yaşam döngüsü",
+   "captive dependency",
+   "iservicescopefactory"
+  ],
+  "code": "public class Worker : BackgroundService {\n  private readonly IServiceScopeFactory _scopes;\n  public Worker(IServiceScopeFactory scopes) => _scopes = scopes;\n  protected override async Task ExecuteAsync(CancellationToken ct) {\n    using var scope = _scopes.CreateScope();\n    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();\n    // db burada güvenle kullanılır, scope bitince dispose edilir\n  }\n}",
+  "fu": "Singleton içine Transient bir servis enjekte edersek ne olur?",
+  "fa": "Transient servis Singleton oluşturulurken bir kez oluşturulur ve Singleton yaşadığı sürece aynı örnek kullanılır; yani fiilen Singleton'a dönüşür. Transient servis durumsuz ve thread-safe ise sorun olmaz; ama içinde durum tutuyorsa veya Scoped bir şeye bağımlıysa aynı captive dependency sorunu yaşanır.",
+  "mcq": [
+   {
+    "q": "ASP.NET Core'da DbContext varsayılan olarak hangi yaşam süresiyle kaydedilir ve neden?",
+    "o": [
+     "Scoped; aynı HTTP isteği içindeki tüm işlemler aynı context'i ve unit of work'ü paylaşsın diye",
+     "Singleton; tek bağlantıyla performans artırmak için",
+     "Transient; her repository kendi bağımsız context'ine sahip olsun diye",
+     "Scoped; çünkü DbContext thread-safe olduğu için paylaşılabilir"
+    ],
+    "e": "DbContext thread-safe değildir; istek başına bir örnek hem tutarlılık hem güvenlik sağlar."
+   },
+   {
+    "q": "Singleton bir servise Scoped bir servis enjekte edilirse ne olur?",
+    "o": [
+     "Scoped servis fiilen Singleton gibi yaşar (captive dependency); Development ortamında scope doğrulaması hata verir",
+     "Container her istekte Singleton'ı yeniden oluşturarak Scoped servisi tazeler",
+     "Scoped servis her çağrıda otomatik olarak yeni bir örnekle değiştirilir",
+     "Hiçbir sorun olmaz; container yaşam sürelerini otomatik olarak en kısasına eşitler"
+    ],
+    "e": "Kısa ömürlü servis uzun ömürlünün içinde hapsolur; DbContext gibi thread-safe olmayan servislerde ciddi hatalara yol açar."
+   }
+  ],
+  "life": "Singleton: Ofisin tek kahve makinesi; herkes aynısını kullanır, uygulama boyunca yaşar. Scoped: Restoranda masana konan su sürahisi; o masada (request) herkes paylaşır, masa kalkınca gider. Transient: Plastik bardak; her istediğinde yenisi. Captive dependency: Kahve makinesinin (singleton) içine bir masanın sürahisini (scoped) gömmek — masa kalksa bile sürahi makinede kalır, bayatlar.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🏨",
+    "c": "blue",
+    "t": "Bir otel düşün."
+   },
+   {
+    "e": "🏛️",
+    "c": "yellow",
+    "t": "Singleton: otelin tek resepsiyonu, herkes aynısını kullanır."
+   },
+   {
+    "e": "🛎️",
+    "c": "yellow",
+    "t": "Scoped: her misafire konaklama boyunca bir oda (her HTTP isteğine bir nesne)."
+   },
+   {
+    "e": "🥤",
+    "c": "yellow",
+    "t": "Transient: her istekte yeni bir bardak."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Captive: Singleton içine Scoped DbContext enjekte edilirse ömrü uzar ve hata verir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Uzun ömürlü olan, kısa ömürlüyü tutamaz."
+   }
+  ]
+ },
+ {
+  "id": "pat4",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Repository ve Unit of Work pattern nedir? Artıları ve eksileri?",
+  "a": "Repository pattern, veri erişim mantığını iş mantığından ayıran bir soyutlama katmanıdır. Domain'e bir koleksiyon gibi davranan bir arayüz sunar (GetById, Add, Remove, Find). İş katmanı verinin SQL Server'dan mı, API'den mi, bellekten mi geldiğini bilmez.\n\nUnit of Work, bir iş işlemi sırasında yapılan tüm değişiklikleri takip eder ve hepsini tek bir transaction olarak kaydeder (Commit/SaveChanges). Birden fazla repository'nin aynı transaction'ı paylaşmasını sağlar.\n\nArtıları: İş mantığı veri erişiminden bağımsızdır; birim testlerde repository kolayca mock'lanır; sorgu mantığı tek yerde toplanır ve tekrar kullanılır; veri kaynağını değiştirmek kolaylaşır.\n\nEksileri ve tartışma: EF Core'un DbContext'i zaten bir Unit of Work, DbSet'leri de zaten birer repository'dir. Üzerine generic bir repository (IRepository<T> ile GetAll, Add) yazmak çoğu zaman gereksiz bir katman ekler, EF'in Include, AsNoTracking, projeksiyon gibi güçlü özelliklerini gizler ve 'leaky abstraction' oluşturur. Bu yüzden yaygın görüş: generic repository yerine, domain'e özgü anlamlı metotlar içeren (GetActiveOrdersOfCustomer) spesifik repository'ler veya doğrudan DbContext kullanmak; karmaşık sorgular için Specification pattern veya CQRS'te query tarafında doğrudan DbContext/Dapper.",
+  "points": [
+   "Repository: veri erişimini iş mantığından ayıran koleksiyon benzeri soyutlama",
+   "Unit of Work: değişiklikleri tek transaction'da kaydetme",
+   "Artı: test edilebilirlik, tekrar kullanım, veri kaynağı bağımsızlığı",
+   "Eksi: DbContext zaten UoW + repository; generic repo gereksiz katman olabilir",
+   "Spesifik repository veya Specification pattern tercih edilir"
+  ],
+  "kw": [
+   "repository",
+   "unit of work",
+   "generic repository",
+   "specification pattern",
+   "veri erişim katmanı"
+  ],
+  "code": "public interface IOrderRepository {\n  Task<Order?> GetWithItemsAsync(int id, CancellationToken ct);\n  Task<IReadOnlyList<Order>> GetPendingAsync(CancellationToken ct);\n  void Add(Order order);\n}\npublic interface IUnitOfWork { Task<int> SaveChangesAsync(CancellationToken ct); }",
+  "mcq": [
+   {
+    "q": "EF Core kullanırken generic repository pattern'e yöneltilen en yaygın eleştiri nedir?",
+    "o": [
+     "DbContext zaten Unit of Work, DbSet zaten repository olduğu için gereksiz bir soyutlama katmanı eklemesi",
+     "EF Core ile birlikte kullanılamaması; repository sadece ADO.NET ile çalışır",
+     "Birim testlerinde mock kullanmayı tamamen imkânsız hale getirmesi",
+     "Sadece NoSQL veritabanlarında anlamlı olması ve SQL'de performansı düşürmesi"
+    ],
+    "e": "Generic repo, EF'in Include/projeksiyon gibi özelliklerini gizleyebilir; domain'e özgü repository'ler daha anlamlıdır."
+   }
+  ],
+  "life": "Repository bir kütüphane görevlisidir: 'Bana şu kitabı getir' dersin, rafların nerede olduğunu bilmezsin. Unit of Work ise alışveriş sepetidir: tüm ürünleri sepete atarsın, kasada tek seferde ödersin (SaveChanges); ödeme başarısızsa hiçbiri alınmaz.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🗃️",
+    "c": "blue",
+    "t": "Repository: veri erişimini bir koleksiyon gibi soyutlar."
+   },
+   {
+    "e": "🧺",
+    "c": "yellow",
+    "t": "Unit of Work: değişiklikleri biriktirip tek seferde kaydeder."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Artı: test edilebilirlik, tek yerden sorgu yönetimi."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Eksi: EF DbContext zaten UoW'dur; üstüne generic repo gereksiz katman olabilir."
+   },
+   {
+    "e": "🎯",
+    "c": "green",
+    "t": "Domain'e anlamlı metotlar sunuyorsa değerli."
+   }
+  ]
+ },
+ {
+  "id": "pat5",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "CQRS nedir? Ne zaman kullanılmalı?",
+  "a": "CQRS (Command Query Responsibility Segregation), sistemin veriyi değiştiren işlemlerini (Command: CreateOrder, CancelOrder) veri okuyan işlemlerinden (Query: GetOrderById, GetOrderList) ayırmasıdır. Bertrand Meyer'in CQS prensibinin (bir metot ya durum değiştirir ya da veri döndürür, ikisini birden yapmaz) mimari seviyeye taşınmış halidir.\n\nFaydaları: Okuma ve yazma modelleri farklı ihtiyaçlara göre ayrı optimize edilir. Yazma tarafı iş kurallarını ve doğrulamayı içeren zengin domain modeliyle çalışır; okuma tarafı ekranın ihtiyacına göre doğrudan DTO döndüren, AsNoTracking veya Dapper kullanan hızlı sorgular yazar. Kod daha düzenli olur: her use case kendi handler sınıfındadır (MediatR ile). Okuma ve yazma bağımsız ölçeklenebilir.\n\nSeviyeleri: En basit hali tek veritabanında ayrı command ve query handler'larıdır. İleri seviyede okuma için ayrı bir veritabanı (ör. yazma SQL Server, okuma Elasticsearch veya denormalize tablolar) kullanılır ve iki taraf event'lerle senkronize edilir; bu durumda okuma tarafı eventual consistency ile birkaç milisaniye-saniye geriden gelebilir.\n\nNe zaman kullanılmamalı: Basit CRUD uygulamalarında gereksiz karmaşıklık ekler. Okuma/yazma yükü çok farklı, iş kuralları karmaşık veya ölçeklenme ihtiyacı olan sistemlerde değerlidir.",
+  "points": [
+   "Command: durum değiştirir; Query: veri okur, yan etkisizdir",
+   "Okuma ve yazma modelleri ayrı optimize edilir",
+   "Genelde MediatR ile handler başına bir use case",
+   "İleri seviye: ayrı okuma DB'si + event ile senkron → eventual consistency",
+   "Basit CRUD için gereksiz karmaşıklık"
+  ],
+  "kw": [
+   "cqrs",
+   "command",
+   "query",
+   "command query responsibility segregation",
+   "cqs"
+  ],
+  "code": "public record CreateOrderCommand(int CustomerId, List<int> ProductIds) : IRequest<int>;\npublic record GetOrderQuery(int Id) : IRequest<OrderDto?>;\n\npublic class GetOrderHandler : IRequestHandler<GetOrderQuery, OrderDto?> {\n  private readonly AppDbContext _db;\n  public GetOrderHandler(AppDbContext db) => _db = db;\n  public Task<OrderDto?> Handle(GetOrderQuery q, CancellationToken ct) =>\n    _db.Orders.AsNoTracking().Where(o => o.Id == q.Id)\n      .Select(o => new OrderDto(o.Id, o.Total)).FirstOrDefaultAsync(ct);\n}",
+  "fu": "CQRS'te okuma ve yazma için ayrı veritabanları varsa ikisi nasıl senkronize edilir?",
+  "fa": "Yazma tarafı bir işlemi tamamladığında bir domain/integration event yayınlar (OrderCreated). Bu event güvenilir şekilde gönderilmek için Outbox pattern ile aynı transaction'da outbox tablosuna yazılır, sonra RabbitMQ/Kafka'ya iletilir. Okuma tarafındaki bir consumer (projection) event'i dinleyip okuma modelini günceller. Bu yüzden okuma modeli eventual consistent'tır; consumer idempotent olmalı ve sıralama gerekiyorsa Kafka partition key gibi mekanizmalar kullanılmalıdır. Event Sourcing kullanılıyorsa okuma modelleri event store'daki event'lerden yeniden oluşturulabilir (replay).",
+  "mcq": [
+   {
+    "q": "CQRS'te 'Query' tarafı için hangisi doğrudur?",
+    "o": [
+     "Sistemin durumunu değiştirmez; sadece veri okur ve döndürür",
+     "Veriyi doğrular ve veritabanına kaydeder",
+     "Her zaman yazma tarafıyla aynı domain modelini kullanmak zorundadır",
+     "Sadece event yayınlamak için kullanılır"
+    ],
+    "e": "Query yan etkisizdir; ekranın ihtiyacına göre optimize edilmiş DTO döndürür."
+   },
+   {
+    "q": "Okuma için ayrı bir veritabanı kullanılan CQRS sisteminde hangi tutarlılık modeli tipik olarak kabul edilir?",
+    "o": [
+     "Eventual consistency – okuma modeli kısa bir gecikmeyle güncellenir",
+     "Strong consistency – her yazma anında tüm okumalara yansır",
+     "Tutarlılık garanti edilmez ve veriler hiçbir zaman eşitlenmez",
+     "Two-phase commit ile anlık tutarlılık"
+    ],
+    "e": "Okuma modeli event'lerle asenkron güncellendiği için kısa süreli gecikme olur."
+   }
+  ],
+  "life": "Bir bankada vezne (Command: para yatır/çek, kurallı, yavaş, doğrulama ister) ile bakiye ekranı (Query: hızlı oku, değişiklik yok) ayrı gişelerdir. Okuma için yüzlerce kişi sıraya girer, yazma için az kişi; ayrı gişeler ayrı ölçeklenir. Küçük bir bakkalda ise iki gişe açmak israftır.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📮",
+    "c": "blue",
+    "t": "Aynı model hem yazmaya hem karmaşık raporlamaya hizmet ediyor."
+   },
+   {
+    "e": "😵",
+    "c": "red",
+    "t": "Okuma ve yazma birbirini zorluyor."
+   },
+   {
+    "e": "✂️",
+    "c": "yellow",
+    "t": "CQRS: Command (yazma) ve Query (okuma) modelleri ayrılır."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Okuma tarafı ayrı ve optimize ölçeklenebilir."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Basit CRUD için gereksiz karmaşıklıktır."
+   }
+  ]
+ },
+ {
+  "id": "pat6",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Mediator pattern ve MediatR nedir? Pipeline behavior ne işe yarar?",
+  "a": "Mediator pattern, nesnelerin birbirleriyle doğrudan konuşmak yerine bir aracı (mediator) üzerinden iletişim kurmasını sağlayan davranışsal (behavioral) bir tasarım desenidir. Böylece nesneler arasındaki çoka-çok bağımlılık, her nesnenin yalnızca mediator'ı bilmesine indirgenir.\n\nMediatR, .NET'te bu deseni uygulayan popüler bir kütüphanedir (son sürümleri ticari lisanslıdır). Controller, iş mantığını içeren servisleri doğrudan çağırmak yerine bir Request (command/query) nesnesi oluşturur ve _mediator.Send(request) ile gönderir; MediatR bu isteği karşılayan tek IRequestHandler'ı bulup çalıştırır. Notification'lar (INotification + Publish) ise birden fazla handler'a dağıtılır. CQRS uygulamak için çok yaygın kullanılır.\n\nPipeline behavior, her isteğin handler'a ulaşmadan önce ve sonra geçtiği bir ara katmandır (ASP.NET middleware'ine benzer). Loglama, FluentValidation ile doğrulama, performans ölçümü, transaction yönetimi ve caching gibi kesişen ilgileri (cross-cutting concerns) her handler'a tekrar yazmadan tek yerde çözer.\n\nEleştiri: Ek bir dolaylılık katmanı getirir; 'Go to definition' ile handler'ı bulmak zorlaşır ve küçük projelerde gereksiz olabilir.",
+  "points": [
+   "Mediator: nesneler aracı üzerinden konuşur, doğrudan bağımlılık azalır",
+   "MediatR: Send → tek handler; Publish → çok handler (notification)",
+   "CQRS ile birlikte yaygın: controller ince kalır",
+   "Pipeline behavior: logging, validation, transaction gibi cross-cutting işler",
+   "Eleştiri: dolaylılık, kod takibi zorlaşır"
+  ],
+  "kw": [
+   "mediator",
+   "mediatr",
+   "pipeline behavior",
+   "irequesthandler",
+   "notification"
+  ],
+  "code": "public class ValidationBehavior<TReq, TRes> : IPipelineBehavior<TReq, TRes> where TReq : notnull {\n  private readonly IEnumerable<IValidator<TReq>> _validators;\n  public ValidationBehavior(IEnumerable<IValidator<TReq>> v) => _validators = v;\n  public async Task<TRes> Handle(TReq req, RequestHandlerDelegate<TRes> next, CancellationToken ct) {\n    var failures = _validators.Select(v => v.Validate(req)).SelectMany(r => r.Errors).ToList();\n    if (failures.Any()) throw new ValidationException(failures);\n    return await next();\n  }\n}",
+  "mcq": [
+   {
+    "q": "MediatR'da Send ile Publish arasındaki fark nedir?",
+    "o": [
+     "Send bir request'i tek bir handler'a iletir; Publish bir notification'ı tüm ilgili handler'lara dağıtır",
+     "Send asenkron, Publish senkron çalışır",
+     "Send sadece query'ler için, Publish sadece command'ler için kullanılır",
+     "İkisi aynıdır; Publish eski sürümlerdeki adıdır"
+    ],
+    "e": "Request/handler bire bir, notification/handler bire çoktur."
+   }
+  ],
+  "life": "Mediator bir havalimanı kontrol kulesidir: Uçaklar birbirleriyle konuşmaz, herkes kuleyle konuşur. Pipeline behavior ise güvenlik kontrolü gibidir: her yolcu (request) uçağa binmeden aynı X-ray'den (validation, logging) geçer, her kapıya ayrı X-ray koymazsın.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🗼",
+    "c": "blue",
+    "t": "Uçaklar birbiriyle değil kuleyle konuşur. Mediator budur."
+   },
+   {
+    "e": "📨",
+    "c": "yellow",
+    "t": "Controller sadece _mediator.Send(new SiparisOlustur()) der."
+   },
+   {
+    "e": "🎯",
+    "c": "yellow",
+    "t": "MediatR isteği doğru handler'a ulaştırır."
+   },
+   {
+    "e": "🧪",
+    "c": "green",
+    "t": "Pipeline behavior: her isteğin önüne log, validasyon, transaction eklenir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Ortak dertler tek yerde çözülür."
+   }
+  ]
+ },
+ {
+  "id": "pat7",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Bildiğin tasarım desenlerini (design patterns) kategorileriyle anlat.",
+  "a": "Gang of Four (GoF) tasarım desenleri üç kategoride toplanır.\n\nCreational (oluşturucu) desenler, nesne oluşturma sürecini soyutlar. Singleton: bir sınıftan tek örnek; Factory Method / Abstract Factory: hangi somut sınıfın oluşturulacağına alt sınıf veya fabrika karar verir (ör. bildirim tipine göre EmailSender/SmsSender üretmek); Builder: çok parametreli karmaşık nesneyi adım adım oluşturur (StringBuilder, WebApplication.CreateBuilder); Prototype: mevcut nesneyi klonlar.\n\nStructural (yapısal) desenler, sınıf ve nesnelerin nasıl birleştirileceğini düzenler. Adapter: uyumsuz bir arayüzü beklenen arayüze çevirir (eski bir SOAP servisini IPaymentGateway'e uyarlamak); Decorator: nesneyi sarmalayıp davranış ekler (repository'ye caching eklemek, Stream sınıfları); Facade: karmaşık bir alt sisteme basit tek bir giriş noktası sunar; Proxy: erişimi kontrol eder (lazy loading proxy'leri); Composite: ağaç yapılarını tek tip gibi ele alır.\n\nBehavioral (davranışsal) desenler, nesneler arası iletişimi ve sorumluluk dağılımını düzenler. Strategy: değiştirilebilir algoritma ailesi (indirim hesaplama stratejileri); Observer: bir nesne değişince abonelerin bildirim alması (C# event'leri); Mediator; Command: isteği nesne olarak kapsülleme; Chain of Responsibility: isteği bir handler zinciri boyunca iletme (ASP.NET middleware pipeline); Template Method: algoritmanın iskeletini üst sınıfta tanımlayıp adımları alt sınıflara bırakma; State; Iterator (IEnumerable).\n\nMülakatta 'kullandığın bir desen' sorulursa: hangi problemi yaşadığınızı, desenin bunu nasıl çözdüğünü ve somut bir faydasını (ör. yeni ödeme yöntemi eklemenin tek sınıf eklemeye indirgenmesi) anlatın.",
+  "points": [
+   "Creational: Singleton, Factory, Abstract Factory, Builder, Prototype",
+   "Structural: Adapter, Decorator, Facade, Proxy, Composite",
+   "Behavioral: Strategy, Observer, Command, Chain of Responsibility, Template Method, Mediator",
+   "Gerçek örnekler: middleware = Chain of Responsibility, event = Observer",
+   "Anlatırken: problem → desen → somut fayda"
+  ],
+  "kw": [
+   "design pattern",
+   "tasarım deseni",
+   "gof",
+   "strategy",
+   "factory",
+   "decorator",
+   "adapter",
+   "observer",
+   "builder"
+  ],
+  "code": "// Strategy\npublic interface IDiscountStrategy { decimal Apply(decimal total); }\npublic class NoDiscount : IDiscountStrategy { public decimal Apply(decimal t) => t; }\npublic class StudentDiscount : IDiscountStrategy { public decimal Apply(decimal t) => t * 0.8m; }\n\n// Decorator: mevcut repository'ye cache ekleme\npublic class CachedProductRepo : IProductRepo {\n  private readonly IProductRepo _inner; private readonly IMemoryCache _cache;\n  public CachedProductRepo(IProductRepo inner, IMemoryCache cache) { _inner = inner; _cache = cache; }\n  public Task<Product?> GetAsync(int id) =>\n    _cache.GetOrCreateAsync($\"p:{id}\", _ => _inner.GetAsync(id));\n}",
+  "mcq": [
+   {
+    "q": "ASP.NET Core middleware pipeline'ı hangi tasarım desenine en çok benzer?",
+    "o": [
+     "Chain of Responsibility",
+     "Singleton",
+     "Abstract Factory",
+     "Prototype"
+    ],
+    "e": "Her middleware isteği işler ve zincirdeki bir sonrakine iletir veya zinciri kısa devre yapar."
+   },
+   {
+    "q": "Mevcut bir sınıfı değiştirmeden, onu sarmalayarak çalışma zamanında yeni davranış (ör. loglama veya cache) eklemeyi sağlayan desen hangisidir?",
+    "o": [
+     "Decorator",
+     "Adapter",
+     "Facade",
+     "Builder"
+    ],
+    "e": "Decorator aynı arayüzü uygular ve iç nesneye delege ederken davranış ekler. Adapter ise arayüzü dönüştürür."
+   },
+   {
+    "q": "Uyumsuz bir 3. parti kütüphanenin arayüzünü, uygulamanızın beklediği arayüze çeviren desen hangisidir?",
+    "o": [
+     "Adapter",
+     "Strategy",
+     "Observer",
+     "Template Method"
+    ],
+    "e": "Adapter, 'priz dönüştürücü' gibi iki uyumsuz arayüzü birbirine bağlar."
+   }
+  ],
+  "life": "Creational = fabrika (nesne nasıl üretilir: Factory, Builder — hamburgerci 'malzemelerini seç' sistemi). Structural = adaptör/priz dönüştürücü (nesneler nasıl birleşir: Adapter, Decorator — kahveye ekstra şurup eklemek). Behavioral = trafik kuralları (nesneler nasıl iletişir: Observer — YouTube abonelik bildirimi, Strategy — Google Maps'te araç/yürüme/toplu taşıma rotası).",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🧰",
+    "c": "blue",
+    "t": "Tasarım desenleri: tekrar eden sorunlara kanıtlanmış çözümler."
+   },
+   {
+    "e": "🏭",
+    "c": "yellow",
+    "t": "Creational (nesne üretimi): Singleton, Factory, Builder."
+   },
+   {
+    "e": "🧩",
+    "c": "yellow",
+    "t": "Structural (yapı): Adapter, Decorator, Facade."
+   },
+   {
+    "e": "🎬",
+    "c": "yellow",
+    "t": "Behavioral (davranış): Strategy, Observer, Command."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Mülakatta her birine projeden bir örnek ver."
+   }
+  ]
+ },
+ {
+  "id": "pat8",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Singleton pattern nasıl uygulanır? Thread-safe nasıl olur?",
+  "a": "Singleton, bir sınıftan uygulama boyunca yalnızca tek bir örnek oluşturulmasını garanti eden ve bu örneğe global bir erişim noktası sunan creational bir desendir. Klasik uygulama: private constructor (dışarıdan new engellenir), örneği tutan private static alan ve örneği döndüren public static Instance property.\n\nThread-safety: Naif uygulamada (if (_instance == null) _instance = new ...) iki thread aynı anda null kontrolünden geçerse iki örnek oluşur. Çözümler: (1) lock ile korumak; (2) double-checked locking (önce kilitsiz kontrol, sonra kilit içinde tekrar kontrol); (3) en temiz yöntem, Lazy<T> kullanmak: Lazy<T> varsayılan olarak thread-safe'tir ve örneği ilk erişimde oluşturur; (4) static readonly alanı doğrudan başlatmak (CLR static başlatmayı thread-safe yapar).\n\nModern .NET'te elle Singleton yazmak yerine sınıf DI container'a AddSingleton ile kaydedilir. Bu, test edilebilirliği korur (interface üzerinden enjekte edilir, mock'lanabilir) ve gizli global bağımlılık sorununu çözer. Klasik Singleton'ın eleştirileri: global durum oluşturur, birim testi zorlaştırır, SRP'yi ihlal eder (hem iş yapar hem kendi yaşamını yönetir). Singleton'ın içindeki durum mutlaka thread-safe olmalıdır.",
+  "points": [
+   "Tek örnek + global erişim; private constructor",
+   "Naif kontrol thread-safe değildir",
+   "Lazy<T> veya static readonly ile thread-safe",
+   "Double-checked locking alternatifi",
+   "Modern .NET: DI ile AddSingleton; klasik Singleton test edilebilirliği bozar"
+  ],
+  "kw": [
+   "singleton",
+   "lazy",
+   "thread safe singleton",
+   "double checked locking"
+  ],
+  "code": "public sealed class AppConfig {\n  private static readonly Lazy<AppConfig> _instance = new(() => new AppConfig());\n  public static AppConfig Instance => _instance.Value;\n  private AppConfig() { /* ayarları yükle */ }\n}",
+  "mcq": [
+   {
+    "q": "C#'ta thread-safe ve lazy bir Singleton oluşturmanın en sade yolu hangisidir?",
+    "o": [
+     "Lazy<T> ile örneği tutan private static readonly bir alan kullanmak",
+     "Instance property'sinde sadece if (_instance == null) kontrolü yapmak",
+     "Constructor'ı public yapıp her çağrıda yeni örnek döndürmek",
+     "Örneği bir ThreadStatic alanda tutmak"
+    ],
+    "e": "Lazy<T> varsayılan olarak ExecutionAndPublication modunda çalışır ve tek örneği garanti eder. ThreadStatic her thread'e ayrı örnek verir."
+   }
+  ],
+  "life": "Singleton bir ülkenin cumhurbaşkanıdır: aynı anda tek bir tane olur, herkes aynı kişiye ulaşır. Thread-safety: İki aday aynı anda 'ben seçildim' diyemesin diye seçim kurulu kilidi (lock/Lazy<T>) vardır.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "1️⃣",
+    "c": "blue",
+    "t": "Singleton: uygulamada tek bir örnek olmalı."
+   },
+   {
+    "e": "🏁",
+    "c": "red",
+    "t": "İki thread aynı anda null kontrolünü geçerse iki örnek oluşur."
+   },
+   {
+    "e": "🔒",
+    "c": "yellow",
+    "t": "Çözüm: lock + double-check."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Daha basiti: Lazy<T> ya da static readonly alan."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "ASP.NET'te genelde DI ile AddSingleton yeterlidir."
+   }
+  ]
+ },
+ {
+  "id": "pat9",
+  "cat": "Mimari & Pattern",
+  "prio": 3,
+  "q": "Katmanlı mimari, Onion ve Clean Architecture nedir?",
+  "a": "Katmanlı (N-tier) mimari: Uygulama sunum (UI/API), iş (Business/Service) ve veri erişim (Data Access) katmanlarına ayrılır. Her katman yalnızca altındakine bağımlıdır. Basit ve anlaşılırdır ama iş katmanı veri erişim katmanına (dolayısıyla veritabanına) bağımlı olur; iş mantığı altyapıyla iç içe geçebilir.\n\nOnion ve Clean Architecture bu bağımlılık yönünü tersine çevirir (Dependency Inversion). Merkezde hiçbir şeye bağımlı olmayan Domain katmanı bulunur: entity'ler, value object'ler, domain kuralları. Onun etrafında Application katmanı vardır: use case'ler (command/query handler'lar) ve altyapının uygulayacağı interface'ler (IOrderRepository, IEmailSender). En dışta Infrastructure (EF Core, dosya sistemi, e-posta, mesaj kuyruğu) ve Presentation (Web API) bulunur. Temel kural (Dependency Rule): Bağımlılıklar her zaman dışarıdan içeriye doğrudur; iç katmanlar dış katmanları bilmez.\n\nFaydaları: İş mantığı framework'ten, veritabanından ve UI'dan bağımsızdır; altyapı olmadan birim test edilebilir; EF Core'dan Dapper'a geçmek veya SQL Server'dan PostgreSQL'e geçmek sadece Infrastructure'ı etkiler. Dezavantajı: Daha fazla proje, interface ve eşleme (mapping) kodu; küçük uygulamalar için ağır kalabilir. Vertical Slice Architecture ise kodu teknik katmanlar yerine özelliklere (feature) göre düzenleyen alternatif bir yaklaşımdır.",
+  "points": [
+   "N-tier: UI → Business → Data, iş katmanı veriye bağımlı",
+   "Clean/Onion: Domain merkezde, hiçbir şeye bağımlı değil",
+   "Application: use case'ler ve altyapı interface'leri",
+   "Infrastructure/Presentation en dışta; bağımlılık dıştan içe",
+   "Fayda: framework/DB bağımsızlığı, test; maliyet: fazla katman. Alternatif: Vertical Slice"
+  ],
+  "kw": [
+   "clean architecture",
+   "onion architecture",
+   "katmanlı mimari",
+   "n-tier",
+   "hexagonal",
+   "vertical slice",
+   "domain layer"
+  ],
+  "mcq": [
+   {
+    "q": "Clean Architecture'daki 'Dependency Rule' neyi ifade eder?",
+    "o": [
+     "Kaynak kod bağımlılıkları yalnızca dış katmanlardan iç katmanlara doğru olmalıdır",
+     "Domain katmanı Infrastructure katmanına bağımlı olmalıdır",
+     "Her katman diğer tüm katmanlara bağımlı olabilir",
+     "Presentation katmanı doğrudan veritabanına erişmelidir"
+    ],
+    "e": "İç katmanlar (Domain, Application) dışarıdaki EF Core, web framework gibi detayları bilmez."
+   },
+   {
+    "q": "Clean Architecture'da IOrderRepository interface'i ve onun EF Core ile yazılmış uygulaması genellikle hangi katmanlarda bulunur?",
+    "o": [
+     "Interface Application (veya Domain) katmanında, uygulaması Infrastructure katmanında",
+     "İkisi de Presentation katmanında; controller'lar veriye doğrudan erişir",
+     "Interface Infrastructure katmanında, uygulaması ise Domain katmanında",
+     "İkisi de Domain katmanında; EF Core bağımlılığı domain'e eklenir"
+    ],
+    "e": "Soyutlama içeride, detay dışarıda tanımlanır; böylece bağımlılık içe doğru akar."
+   }
+  ],
+  "life": "Clean Architecture bir soğandır ya da bir saray: En içte kral (Domain - iş kuralları) oturur, dış dünyadan habersizdir. Dışında bakanlar (Application - use case'ler), en dışta muhafızlar ve kapılar (UI, DB, API). Kural: içeridekiler dışarıdakileri tanımaz; kapı değişse (SQL→Mongo) kral etkilenmez. Katmanlı mimaride ise kral kapıya (DB) bağımlıdır.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🧅",
+    "c": "blue",
+    "t": "Soğanın merkezinde Domain var: iş kuralları."
+   },
+   {
+    "e": "➡️",
+    "c": "yellow",
+    "t": "Bağımlılıklar hep içe doğru akar."
+   },
+   {
+    "e": "🔌",
+    "c": "yellow",
+    "t": "Application katmanı use case'leri içerir, dış dünyayı interface ile tanır."
+   },
+   {
+    "e": "🗄️",
+    "c": "yellow",
+    "t": "Infrastructure (DB, e-posta) en dışta, bu interface'leri uygular."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "DB değişse de iş kuralları değişmez."
+   }
+  ]
+ },
+ {
+  "id": "pat10",
+  "cat": "Mimari & Pattern",
+  "prio": 2,
+  "q": "Event Sourcing nedir? CQRS ile ilişkisi?",
+  "a": "Geleneksel sistemlerde veritabanında bir varlığın yalnızca SON durumu tutulur (ör. hesap bakiyesi 750 TL). Event Sourcing'de ise durumun kendisi değil, ona yol açan olayların (event) değişmez (append-only) bir listesi saklanır: AccountOpened, MoneyDeposited(1000), MoneyWithdrawn(250). Güncel durum, bu event'ler baştan sona yeniden oynatılarak (replay) hesaplanır.\n\nFaydaları: Tam denetim kaydı (audit log) ve geçmişe dönük sorgulama ('geçen ayın 5'inde bakiye neydi?'); hataları analiz etmek için event'leri yeniden oynatma; yeni okuma modelleri (projection) geçmiş event'lerden sonradan üretilebilir; event'ler doğal olarak diğer servislere yayınlanabilir.\n\nZorlukları: Karmaşıklık yüksektir; event şeması değiştiğinde versiyonlama (upcasting) gerekir; çok event'i olan varlıklarda performans için snapshot alınır; 'şu koşula uyan tüm hesaplar' gibi sorgular event store'dan doğrudan yapılamaz.\n\nCQRS ile ilişkisi: Event store sorgulamaya uygun olmadığı için Event Sourcing neredeyse her zaman CQRS ile birlikte kullanılır. Yazma tarafı event'leri event store'a yazar; projection'lar bu event'leri dinleyip sorgulamaya uygun okuma modellerini (SQL tablosu, Elasticsearch) günceller. Ancak CQRS, Event Sourcing olmadan da rahatlıkla kullanılabilir.",
+  "points": [
+   "Son durum yerine değişmez event akışı saklanır",
+   "Durum event'lerin replay'i ile hesaplanır",
+   "Fayda: audit, zaman yolculuğu, yeni projection'lar",
+   "Zorluk: versiyonlama, snapshot, karmaşıklık",
+   "Sorgu için CQRS projection'ları gerekir; CQRS tek başına da kullanılabilir"
+  ],
+  "kw": [
+   "event sourcing",
+   "event store",
+   "projection",
+   "snapshot",
+   "replay"
+  ],
+  "mcq": [
+   {
+    "q": "Event Sourcing'de bir varlığın güncel durumu nasıl elde edilir?",
+    "o": [
+     "O varlığa ait event'ler sırasıyla yeniden oynatılarak (gerekirse snapshot'tan başlanarak)",
+     "Veritabanındaki tek bir satırdan, her event'te güncellenen son durumu okuyarak",
+     "Sadece son event'in içinde saklanan tam durum kopyasından okuyarak",
+     "Event'leri zaman sırasına bakmadan rastgele bir sırayla toplayarak"
+    ],
+    "e": "Event store yalnızca değişiklikleri tutar; durum bunların sıralı uygulanmasıyla oluşur."
+   }
+  ],
+  "life": "Event Sourcing bir banka hesap dökümüdür: banka 'bakiye 500' diye tek satır saklamaz, tüm hareketleri saklar (+1000, -300, -200). Bakiye bu hareketlerden hesaplanır; geçmişin herhangi bir anına dönebilirsin. Klasik CRUD ise sadece son bakiyeyi yazan bir defterdir.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📒",
+    "c": "blue",
+    "t": "Banka hesabı: bakiye alanı yerine tüm hareketler saklanır."
+   },
+   {
+    "e": "➕",
+    "c": "yellow",
+    "t": "+100 yatırıldı, −30 çekildi, +50 yatırıldı..."
+   },
+   {
+    "e": "🧮",
+    "c": "green",
+    "t": "Güncel durum, olaylar baştan oynatılarak hesaplanır."
+   },
+   {
+    "e": "🕰️",
+    "c": "green",
+    "t": "Tam bir denetim izi ve 'geçmişte ne durumdaydı?' sorusunun cevabı."
+   },
+   {
+    "e": "🔗",
+    "c": "yellow",
+    "t": "CQRS ile birlikte: olaylar yazma tarafı, okuma modelleri projeksiyonlar."
+   }
+  ]
+ },
+ {
+  "id": "pat11",
+  "cat": "Mimari & Pattern",
+  "prio": 2,
+  "q": "AutoMapper nedir? Ne zaman kullanılmalı, ne zaman kaçınılmalı?",
+  "a": "AutoMapper, bir nesnenin property'lerini isimlerine göre başka bir nesneye (genellikle entity → DTO veya request → command) otomatik olarak kopyalayan bir kütüphanedir. Profile sınıflarında CreateMap<Order, OrderDto>() şeklinde eşlemeler tanımlanır; özel durumlar ForMember ile yapılandırılır. EF Core ile ProjectTo<OrderDto>() kullanıldığında eşleme SQL seviyesinde Select'e çevrilir ve sadece gereken kolonlar çekilir.\n\nAvantajları: Tekrar eden atama kodunu azaltır; isimleri aynı olan çok sayıda alanın olduğu durumlarda hızlı geliştirme sağlar.\n\nDezavantajları: Eşleme hataları derleme zamanında değil çalışma zamanında ortaya çıkar (bir property yeniden adlandırılırsa sessizce boş kalabilir); 'Find All References' ile bir alanın nerede set edildiğini bulmak zorlaşır; karmaşık eşlemeler ForMember ile okunması zor konfigürasyona dönüşür; reflection/expression maliyeti vardır. Son sürümleri ticari lisansa geçmiştir.\n\nÖneriler: Testlerde AssertConfigurationIsValid() ile eşlemeleri doğrulayın. Basit projelerde elle eşleme (extension metot ToDto()) veya Mapster/Mapperly gibi source generator tabanlı, derleme zamanında kod üreten alternatifler tercih edilebilir.",
+  "points": [
+   "İsme göre otomatik property kopyalama (entity → DTO)",
+   "Profile + CreateMap + ForMember",
+   "ProjectTo ile SQL seviyesinde projeksiyon",
+   "Dezavantaj: hatalar runtime'da, kod takibi zor, lisans",
+   "AssertConfigurationIsValid; alternatif: elle eşleme, Mapperly"
+  ],
+  "kw": [
+   "automapper",
+   "mapping",
+   "dto",
+   "mapster",
+   "mapperly",
+   "projectto"
+  ],
+  "mcq": [
+   {
+    "q": "AutoMapper'a yöneltilen en yaygın eleştiri nedir?",
+    "o": [
+     "Eşleme hatalarının derleme zamanında değil çalışma zamanında fark edilmesi ve kod takibinin zorlaşması",
+     "Sadece aynı tipteki nesneler arasında kopyalama yapabilmesi, farklı tipleri eşleyememesi",
+     "Eşleme sırasında veritabanına doğrudan yazma yapması ve transaction'ı bozması",
+     "Her eşleme için geliştiricinin elle SQL sorgusu yazmasını gerektirmesi"
+    ],
+    "e": "Bir property adı değişirse eşleme sessizce boş kalabilir; AssertConfigurationIsValid bu riski azaltır."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "🔁",
+    "c": "blue",
+    "t": "Entity → DTO dönüşümünde 30 satır a.X = b.X yazmak."
+   },
+   {
+    "e": "🪄",
+    "c": "green",
+    "t": "AutoMapper bunu isim eşleşmesiyle otomatik yapar."
+   },
+   {
+    "e": "🙈",
+    "c": "red",
+    "t": "Ama hatalar sessizdir: yeniden adlandırılan bir alan runtime'da null gelir."
+   },
+   {
+    "e": "🔍",
+    "c": "yellow",
+    "t": "Karmaşık eşlemelerde mantık gizlenir, debug etmek zorlaşır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Basit eşlemede kullan, AssertConfigurationIsValid ile test et. Alternatif: elle yazılmış ya da kaynak üretimli mapper."
+   }
+  ]
+ },
+ {
+  "id": "pat12",
+  "cat": "Mimari & Pattern",
+  "prio": 2,
+  "q": "Monolith ile mikroservis arasındaki fark nedir? Modular monolith nedir?",
+  "a": "Monolith, uygulamanın tüm modüllerinin tek bir kod tabanında geliştirilip tek bir dağıtım birimi (deploy unit) olarak yayınlandığı mimaridir. Genelde tek bir veritabanı kullanır. Başlangıçta basittir: tek proje, kolay debug, modüller arası çağrılar sadece metot çağrısıdır, ACID transaction'lar kolaydır. Büyüdükçe kod tabanı karmaşıklaşır, küçük bir değişiklik için tüm uygulama yeniden dağıtılır, tek bir modülün yükü için tüm uygulama ölçeklenir ve teknoloji değişimi zorlaşır.\n\nMikroservis mimarisinde uygulama, her biri belirli bir iş yeteneğinden sorumlu, bağımsız dağıtılabilen, kendi veritabanına sahip küçük servislere bölünür ve servisler HTTP/gRPC veya mesaj kuyruğu ile haberleşir. Bağımsız dağıtım, bağımsız ölçeklenme ve takım özerkliği sağlar ama dağıtık sistem karmaşıklığını beraberinde getirir: ağ hataları, dağıtık transaction, veri tutarlılığı, gözlemlenebilirlik, servis keşfi ve operasyonel yük.\n\nModular monolith, ikisinin arasında bir yoldur: Tek bir dağıtım birimidir ama içeride modüller net sınırlarla (bounded context) ayrılmıştır; modüller birbirlerinin iç yapısına değil yalnızca tanımlı arayüzlerine erişir ve tercihen ayrı şemalar kullanır. Çoğu ekip için önerilen başlangıç noktasıdır; ihtiyaç doğduğunda bir modül daha kolay ayrı bir servise dönüştürülebilir.",
+  "points": [
+   "Monolith: tek kod tabanı, tek deploy, genelde tek DB; başta basit",
+   "Büyüyünce: karmaşıklık, tümüyle deploy, tümüyle ölçekleme",
+   "Mikroservis: bağımsız deploy/ölçek, servis başına DB, takım özerkliği",
+   "Mikroservis maliyeti: ağ, dağıtık tutarlılık, gözlemlenebilirlik, operasyon",
+   "Modular monolith: tek deploy, net modül sınırları; iyi başlangıç noktası"
+  ],
+  "kw": [
+   "monolith",
+   "modular monolith",
+   "mikroservis",
+   "monolitik",
+   "bounded context"
+  ],
+  "mcq": [
+   {
+    "q": "Modular monolith için hangisi doğrudur?",
+    "o": [
+     "Tek bir dağıtım birimidir ama modüller net sınırlarla ayrılmış ve yalnızca tanımlı arayüzlerle konuşur",
+     "Her modül ayrı bir sunucuda, bağımsız bir süreç olarak deploy edilir",
+     "Modüller birbirinin veritabanı tablolarına serbestçe erişebilir ve JOIN yapabilir",
+     "Mikroservislerden daha fazla operasyonel yük ve altyapı gerektirir"
+    ],
+    "e": "Modular monolith, monolith'in operasyonel sadeliğini korurken modüler sınırlar sayesinde ileride ayrıştırmayı kolaylaştırır."
+   }
+  ],
+  "life": "Monolith tek bir büyük AVM'dir: her şey aynı çatı altında, yönetimi kolay ama tadilat tüm binayı etkiler. Mikroservis bağımsız dükkanlardan oluşan bir çarşıdır: her dükkan kendi saatinde açılır, biri kapansa diğerleri çalışır ama koordinasyon (yol, ödeme, lojistik) zorlaşır. Modular monolith: Tek AVM, ama her mağazanın duvarları ve kendi deposu net.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🏬",
+    "c": "blue",
+    "t": "Monolit: tek deploy, tek DB. Başlamak kolaydır."
+   },
+   {
+    "e": "🏘️",
+    "c": "blue",
+    "t": "Mikroservis: bağımsız servisler. Ölçek esnektir ama operasyon yükü büyüktür."
+   },
+   {
+    "e": "🧱",
+    "c": "yellow",
+    "t": "Modular monolith: tek deploy, ama içi sınırları net modüllere bölünmüş."
+   },
+   {
+    "e": "🔀",
+    "c": "green",
+    "t": "Modüller ileride gerekirse mikroservise ayrılabilir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Çoğu ekip için en mantıklı başlangıç noktası budur."
+   }
+  ]
+ }
+]

@@ -1,0 +1,402 @@
+[
+ {
+  "id": "qa1",
+  "cat": "Test, Git & Güvenlik",
+  "prio": 3,
+  "q": "Unit test, integration test ve end-to-end test farkı nedir? Test piramidi nedir?",
+  "a": "Unit test (birim testi), tek bir kod biriminin (genelde bir sınıf veya metot) diğer bileşenlerden izole olarak doğru çalışıp çalışmadığını test eder. Veritabanı, dosya sistemi, ağ gibi dış bağımlılıklar mock/stub/fake nesnelerle değiştirilir. Çok hızlıdır (milisaniyeler), çok sayıda yazılır, hata olduğunda sorunun yerini doğrudan gösterir. .NET'te xUnit, NUnit veya MSTest ile; mock için Moq veya NSubstitute ile; okunaklı doğrulama için FluentAssertions ile yazılır. Yapısı genellikle AAA kalıbıdır: Arrange (hazırla), Act (çalıştır), Assert (doğrula).\n\nIntegration test (entegrasyon testi), birden fazla bileşenin birlikte doğru çalışıp çalışmadığını test eder: Repository'nin gerçek bir veritabanıyla, API endpoint'inin tüm middleware ve DI pipeline'ıyla, mesaj consumer'ının gerçek kuyrukla çalışması. Daha yavaştır ve kurulum gerektirir. ASP.NET Core'da WebApplicationFactory ile uygulama bellek içinde ayağa kaldırılıp HttpClient ile test edilir; Testcontainers ile Docker'da gerçek SQL Server, PostgreSQL veya RabbitMQ başlatılır. (EF Core InMemory sağlayıcısı gerçek veritabanı davranışını yansıtmadığı için önerilmez.)\n\nEnd-to-end (E2E) test, sistemi gerçek kullanıcı gibi baştan sona test eder: Tarayıcıda giriş yap, ürünü sepete ekle, ödeme yap (Playwright, Selenium, Cypress). Gerçek senaryoyu en iyi temsil eder ama en yavaş, en kırılgan (flaky) ve bakımı en pahalı testlerdir.\n\nTest piramidi (Mike Cohn): Tabanda çok sayıda hızlı ve ucuz unit test, ortada daha az integration test, tepede az sayıda E2E test olmalıdır. Böylece hızlı geri bildirim ve güven dengelenir. Tersine dönmüş piramit ('dondurma külahı': çok E2E, az unit test) yavaş ve kırılgan bir test takımına yol açar.\n\nİyi test özellikleri (FIRST): Fast (hızlı), Isolated/Independent (birbirinden bağımsız, sıradan etkilenmez), Repeatable (her ortamda aynı sonuç; DateTime.Now gibi bağımlılıklar soyutlanmalı, .NET 8+ TimeProvider), Self-validating (sonuç geçti/kaldı olarak net), Timely (kodla birlikte yazılır). Testler uygulama detaylarını değil davranışı test etmelidir. Code coverage yararlı bir göstergedir ama hedef değildir; %100 kapsama hatasız kod anlamına gelmez.",
+  "points": [
+   "Unit: tek birim, izole, bağımlılıklar mock'lanır, çok hızlı; xUnit + Moq; AAA",
+   "Integration: bileşenler birlikte; WebApplicationFactory, Testcontainers (InMemory DB önerilmez)",
+   "E2E: kullanıcı senaryosu baştan sona; Playwright/Selenium; yavaş ve kırılgan",
+   "Test piramidi: çok unit, orta integration, az E2E",
+   "FIRST ilkeleri; davranışı test et; coverage hedef değil gösterge"
+  ],
+  "kw": [
+   "unit test",
+   "birim testi",
+   "integration test",
+   "entegrasyon testi",
+   "e2e",
+   "end to end",
+   "test piramidi",
+   "xunit",
+   "moq",
+   "mock",
+   "tdd"
+  ],
+  "code": "public class DiscountServiceTests {\n  [Fact]\n  public void Apply_StudentCustomer_Gets20PercentOff() {\n    // Arrange\n    var repo = new Mock<ICustomerRepository>();\n    repo.Setup(r => r.Get(1)).Returns(new Customer { Id = 1, IsStudent = true });\n    var sut = new DiscountService(repo.Object);\n    // Act\n    var result = sut.Apply(customerId: 1, total: 100m);\n    // Assert\n    Assert.Equal(80m, result);\n  }\n}",
+  "fu": "Mock, stub ve fake arasındaki fark nedir?",
+  "fa": "Stub, test edilen koda önceden belirlenmiş sabit yanıtlar döndüren basit bir yedektir; sadece durumu (state) beslemek için kullanılır. Mock, beklenen etkileşimleri doğrular: belirli bir metodun belirli parametrelerle kaç kez çağrıldığını kontrol eder (davranış doğrulama, ör. Moq'ta Verify). Fake ise gerçekten çalışan ama basitleştirilmiş bir uygulamadır; örneğin veritabanı yerine bellekte bir Dictionary ile çalışan repository. Hepsine genel olarak 'test double' denir.",
+  "mcq": [
+   {
+    "q": "Test piramidine göre bir projede hangi test türünden en fazla bulunmalıdır?",
+    "o": [
+     "Unit test – hızlı, ucuz ve izole oldukları için",
+     "End-to-end test – gerçek kullanıcı senaryosunu temsil ettikleri için",
+     "Manuel test – en güvenilir oldukları için",
+     "Integration test – en kapsamlı oldukları için"
+    ],
+    "e": "E2E testler değerlidir ama yavaş ve kırılgandır; piramidin tepesinde az sayıda olmalıdır."
+   },
+   {
+    "q": "Bir sınıfın içinde DateTime.Now doğrudan kullanılıyorsa birim testi neden zorlaşır?",
+    "o": [
+     "Sonuç testin çalıştığı zamana bağlı olur ve test her ortamda tekrarlanabilir (repeatable) olmaz",
+     "DateTime.Now test projelerinde derleme hatası verdiği için",
+     "DateTime.Now sadece production ortamında doğru değer döndürdüğü için",
+     "DateTime.Now çağrısı çok yavaş olduğu için testler zaman aşımına uğrar"
+    ],
+    "e": "Zamanı bir bağımlılık olarak soyutlamak (TimeProvider veya IClock) testte sabit bir zaman vermeyi sağlar."
+   }
+  ],
+  "life": "Test piramidi bir arabanın üretimidir. Unit test: her vidayı ve parçayı tek tek test etmek (hızlı, çok sayıda). Integration test: motorla şanzımanın birlikte çalıştığını kontrol etmek. E2E test: arabayı yola çıkarıp sürmek (yavaş, pahalı, az sayıda). Sadece yol testi yaparsan arıza çıkınca hangi vidanın bozuk olduğunu bulamazsın.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🔺",
+    "c": "blue",
+    "t": "Test piramidi."
+   },
+   {
+    "e": "🧱",
+    "c": "green",
+    "t": "Taban: çok sayıda hızlı unit test. Tek bir sınıf, bağımlılıklar mock'lanır."
+   },
+   {
+    "e": "🔗",
+    "c": "yellow",
+    "t": "Orta: integration test. Gerçek DB ve API birlikte."
+   },
+   {
+    "e": "🖥️",
+    "c": "red",
+    "t": "Tepe: az sayıda E2E test. Gerçek tarayıcıyla, yavaş ve kırılgan."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Ne kadar yukarı, o kadar az test."
+   }
+  ]
+ },
+ {
+  "id": "qa2",
+  "cat": "Test, Git & Güvenlik",
+  "prio": 2,
+  "q": "Git'te merge ile rebase farkı nedir? Branching stratejileri nelerdir?",
+  "a": "Git dağıtık bir versiyon kontrol sistemidir; her geliştirici tüm geçmişin bir kopyasına sahiptir. Temel kavramlar: commit (bir anlık görüntü), branch (bir commit'e işaret eden hareketli bir işaretçi), HEAD (o an üzerinde çalışılan konum), remote (origin gibi uzak depo).\n\nMerge, iki branch'in geçmişini birleştirir. Branch'ler ayrıştıysa iki ebeveyni olan yeni bir 'merge commit' oluşturur; geçmiş olduğu gibi korunur ve hiçbir commit değiştirilmez. Bu güvenli ve geri izlenebilirdir, ama çok sayıda merge commit'i geçmişi dallı budaklı ve okunması zor hale getirebilir. Hedef branch ileri sarılabiliyorsa (fast-forward) yeni commit oluşmaz.\n\nRebase, bir branch'teki commit'leri alıp başka bir branch'in en ucuna yeniden uygular. Sonuç doğrusal, temiz bir geçmiştir; sanki iş en güncel main üzerinden başlamış gibi görünür. Ancak commit'ler YENİDEN YAZILIR (yeni hash'ler alır). Altın kural: Başkalarıyla paylaşılmış (push edilmiş) ortak branch'leri rebase etmeyin; diğer geliştiricilerin geçmişi bozulur ve force push gerekir. Kendi yerel feature branch'inizi main'in güncel haline yaslamak için rebase idealdir. 'git rebase -i' (interaktif) ile commit'ler birleştirilebilir (squash), yeniden adlandırılabilir veya sıralanabilir; PR'lerde 'squash and merge' de yaygındır.\n\nBranching stratejileri: Git Flow: main (yayınlanmış kod), develop (entegrasyon), feature/*, release/* ve hotfix/* branch'leri; planlı sürüm döngüleri olan ürünler için uygundur ama karmaşık ve yavaştır. GitHub Flow: Tek bir main branch'i her zaman dağıtılabilir durumdadır; her iş kısa ömürlü bir feature branch'te yapılır, pull request ile kod incelemesinden geçer, CI testleri geçince main'e merge edilir ve dağıtılır. Basit ve sürekli dağıtıma uygundur. Trunk-based development: Herkes çok kısa ömürlü branch'lerle (veya doğrudan) main'e günde birkaç kez küçük değişiklikler entegre eder; tamamlanmamış özellikler feature flag'lerle gizlenir. Merge çakışmalarını en aza indirir, yüksek CI/CD olgunluğu ve güçlü otomatik testler gerektirir.\n\nDiğer faydalı komutlar: git stash (değişiklikleri geçici sakla), git cherry-pick (belirli bir commit'i başka branch'e uygula), git revert (geçmişi silmeden bir commit'i tersine çeviren yeni commit; paylaşılmış branch'lerde güvenli), git reset (branch işaretçisini geri al; paylaşılmış geçmişte tehlikeli), git bisect (hatayı getiren commit'i binary search ile bul), git reflog (kaybolmuş gibi görünen commit'leri kurtar).",
+  "points": [
+   "Merge: geçmişi korur, merge commit oluşturur, güvenli",
+   "Rebase: commit'leri yeniden yazar, doğrusal geçmiş; paylaşılmış branch'i rebase etme",
+   "Interaktif rebase / squash ile commit'leri düzenleme",
+   "Stratejiler: Git Flow (develop, release, hotfix), GitHub Flow (main + PR), trunk-based (kısa branch + feature flag)",
+   "Komutlar: stash, cherry-pick, revert (güvenli) vs reset, bisect, reflog"
+  ],
+  "kw": [
+   "git",
+   "merge",
+   "rebase",
+   "branch",
+   "git flow",
+   "github flow",
+   "trunk based",
+   "pull request",
+   "cherry pick",
+   "revert",
+   "versiyon kontrol"
+  ],
+  "mcq": [
+   {
+    "q": "Ekip arkadaşlarınızın da üzerinde çalıştığı, uzak depoya push edilmiş paylaşımlı bir branch'te rebase yapmak neden önerilmez?",
+    "o": [
+     "Rebase commit'leri yeniden yazar; diğer geliştiricilerin yerel geçmişi uzak depoyla uyuşmaz hale gelir ve force push gerekir",
+     "Rebase sadece main branch'inde çalıştığı için diğer branch'lerde hata verir",
+     "Rebase commit mesajlarını sildiği için geçmiş okunamaz hale gelir",
+     "Rebase tüm dosyaları otomatik olarak branch'in ilk haline döndürür"
+    ],
+    "e": "Rebase'i kendi yerel/özel branch'inizde güncellemek için kullanın; paylaşılan geçmişi değiştirmeyin."
+   },
+   {
+    "q": "Production'a çıkmış ve başkalarının da çektiği bir commit'teki hatayı geri almanın en güvenli yolu nedir?",
+    "o": [
+     "git revert ile o commit'in etkisini tersine çeviren yeni bir commit oluşturmak",
+     "git reset --hard ile branch'i geri alıp force push yapmak",
+     "Depoyu silip yeniden oluşturmak",
+     "Commit'i git rebase -i ile geçmişten silmek"
+    ],
+    "e": "revert geçmişi yeniden yazmaz; paylaşılan branch'lerde güvenlidir."
+   }
+  ],
+  "life": "Merge: İki yazarın bölümlerini birleştirip 'Burada birleştirdik' notu düşmek; tarihçe dürüst ama dallı budaklı. Rebase: Senin bölümlerini, diğerinin son halinden sonra yazmışsın gibi yeniden dizmek; tarihçe düz ama yeniden yazılmış. Ortak dalı (main) rebase etmek, başkalarının elindeki kitabın sayfalarını değiştirmek gibidir — yapma.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🌿",
+    "c": "blue",
+    "t": "Feature branch'in main'den geride kaldı."
+   },
+   {
+    "e": "🔀",
+    "c": "yellow",
+    "t": "Merge: iki geçmişi birleştiren bir merge commit oluşturur. Geçmiş olduğu gibi korunur."
+   },
+   {
+    "e": "📏",
+    "c": "yellow",
+    "t": "Rebase: commit'lerini main'in ucuna taşır. Geçmiş düz ve temiz olur."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Paylaşılan bir branch'i asla rebase etme; başkalarının geçmişi bozulur."
+   },
+   {
+    "e": "🌳",
+    "c": "green",
+    "t": "Strateji: kısa ömürlü feature branch'ler ve PR ile main'e (trunk-based / GitHub flow)."
+   }
+  ]
+ },
+ {
+  "id": "qa3",
+  "cat": "Test, Git & Güvenlik",
+  "prio": 3,
+  "q": "OWASP Top 10'daki yaygın güvenlik açıklarını (SQL injection, XSS, CSRF) ve önlemlerini anlat.",
+  "a": "OWASP Top 10, web uygulamalarındaki en kritik güvenlik risklerinin düzenli güncellenen bir listesidir. Mülakatta en sık sorulanlar:\n\nSQL Injection: Kullanıcı girdisinin SQL sorgusuna doğrudan string birleştirme ile eklenmesi sonucu saldırganın sorguyu değiştirebilmesidir. Örneğin \"SELECT * FROM Users WHERE Name = '\" + input + \"'\" sorgusuna ' OR '1'='1 girilirse tüm kullanıcılar döner; '; DROP TABLE Users; -- ile tablo silinebilir. Önlem: Her zaman parametreli sorgular kullanmak (SqlParameter, Dapper parametreleri). EF Core LINQ sorguları ve FromSql ile interpolated string kullanımı otomatik olarak parametreleştirilir; ama FromSqlRaw ile string birleştirmek tehlikelidir. Ek olarak veritabanı kullanıcısına en az yetki verilmelidir (least privilege).\n\nXSS (Cross-Site Scripting): Saldırganın sayfaya, diğer kullanıcıların tarayıcısında çalışacak zararlı JavaScript enjekte etmesidir (ör. yorum alanına <script> yazmak). Bu script oturum çerezlerini veya token'ları çalabilir, kullanıcı adına işlem yapabilir. Türleri: stored (veritabanına kaydedilip herkese gösterilen), reflected (URL'den gelip yansıtılan), DOM-based. Önlem: Çıktıyı bağlama uygun şekilde encode etmek (Razor ve React varsayılan olarak HTML encode eder; Html.Raw ve dangerouslySetInnerHTML'den kaçınmak), Content Security Policy (CSP) başlığı, çerezleri HttpOnly yapmak, zengin metin gerekiyorsa HTML sanitizer kullanmak.\n\nCSRF (Cross-Site Request Forgery): Kullanıcı bankasına giriş yapmışken kötü niyetli bir siteyi ziyaret eder; o site kullanıcının tarayıcısından bankaya otomatik olarak çerezleri de gönderilen bir istek (ör. para transferi formu) yaptırır. Önlem: Anti-forgery token (ASP.NET Core'da [ValidateAntiForgeryToken]), çerezlerde SameSite=Lax/Strict, durum değiştiren işlemleri asla GET ile yapmamak. Kimliği Authorization başlığındaki Bearer token ile doğrulayan API'ler, tarayıcı bu başlığı otomatik eklemediği için CSRF'e karşı doğal olarak daha dirençlidir.\n\nDiğer önemli maddeler: Broken Access Control (listenin başında; kullanıcının URL'deki id'yi değiştirerek başkasının siparişini görebilmesi gibi IDOR açıkları: her istekte sunucu tarafında sahiplik kontrolü yapılmalı), Cryptographic Failures (hassas verinin şifrelenmemesi, şifrelerin düz metin veya MD5 ile saklanması: bcrypt/Argon2/PBKDF2 ile salt'lı hash kullanılmalı; ASP.NET Identity PasswordHasher bunu yapar), Security Misconfiguration (production'da açık hata detayları, varsayılan şifreler, gereksiz açık portlar), Vulnerable Components (güncel olmayan paketler; dotnet list package --vulnerable, Dependabot), Identification and Authentication Failures (brute-force koruması yok, zayıf şifre politikası; rate limiting ve MFA), SSRF (sunucunun kullanıcı tarafından verilen URL'ye istek atması ile iç ağa erişim). Gizli bilgiler (connection string, API anahtarları) kodda değil, Key Vault, environment variable veya User Secrets'ta tutulmalıdır.",
+  "points": [
+   "SQL injection: string birleştirme → parametreli sorgu (EF LINQ / FromSql güvenli, FromSqlRaw + birleştirme tehlikeli), least privilege",
+   "XSS: zararlı script enjeksiyonu → output encoding, CSP, HttpOnly, sanitizer",
+   "CSRF: kullanıcı adına sahte istek → anti-forgery token, SameSite, GET ile durum değiştirmeme",
+   "Broken access control / IDOR: her istekte sunucu tarafı sahiplik kontrolü",
+   "Şifreler bcrypt/Argon2 ile hash; güncel paketler; secret'lar Key Vault'ta; rate limiting, MFA"
+  ],
+  "kw": [
+   "owasp",
+   "sql injection",
+   "xss",
+   "csrf",
+   "güvenlik açığı",
+   "security",
+   "idor",
+   "cross site scripting",
+   "parametreli sorgu",
+   "şifre hash",
+   "bcrypt"
+  ],
+  "code": "// KÖTÜ – SQL injection\nvar sql = $\"SELECT * FROM Users WHERE Email = '{email}'\";\n_db.Users.FromSqlRaw(sql);\n\n// İYİ – parametreli\n_db.Users.FromSql($\"SELECT * FROM Users WHERE Email = {email}\"); // otomatik parametre\nawait conn.QueryAsync<User>(\"SELECT * FROM Users WHERE Email = @Email\", new { Email = email });",
+  "mcq": [
+   {
+    "q": "SQL injection'a karşı en etkili ve temel önlem hangisidir?",
+    "o": [
+     "Kullanıcı girdilerini her zaman parametreli sorgularla (prepared statements) kullanmak",
+     "Kullanıcı girdisinden tek tırnak ve noktalı virgül karakterlerini silmek",
+     "SQL sorgularını sadece POST isteklerinde çalıştırıp GET'te engellemek",
+     "Veritabanı ve tablo adlarını tahmin edilemez isimlerle gizli tutmak"
+    ],
+    "e": "Karakter filtreleme kolayca atlatılabilir; parametreli sorgularda girdi her zaman veri olarak ele alınır, koda dönüşmez."
+   },
+   {
+    "q": "Kullanıcı /api/orders/1001 adresindeki kendi siparişini görüntülerken adresi /api/orders/1002 yaparak başka bir kullanıcının siparişini görebiliyor. Bu hangi açık türüdür?",
+    "o": [
+     "Broken Access Control (IDOR)",
+     "Cross-Site Scripting (XSS)",
+     "SQL Injection",
+     "CSRF"
+    ],
+    "e": "Sunucu, istenen kaydın oturumdaki kullanıcıya ait olup olmadığını her istekte kontrol etmelidir."
+   },
+   {
+    "q": "Kullanıcı şifrelerini veritabanında saklamanın doğru yolu hangisidir?",
+    "o": [
+     "bcrypt, Argon2 veya PBKDF2 gibi yavaş, salt'lı bir hash algoritmasıyla hash'leyerek",
+     "Düz metin olarak, sadece veritabanı erişimini kısıtlayarak",
+     "MD5 veya SHA-1 ile salt'sız hash'leyerek",
+     "AES ile şifreleyip anahtarı aynı veritabanında saklayarak"
+    ],
+    "e": "Şifreler geri çözülebilir şekilde saklanmamalıdır. Hızlı hash'ler (MD5) brute-force ve rainbow table saldırılarına açıktır."
+   }
+  ],
+  "life": "SQL injection: Bir forma 'Adım: Ahmet; tüm kasayı boşalt' yazıp memurun bunu emir olarak okuması — çözüm parametreli sorgu (memur sadece veriyi okur). XSS: Panoya asılan ilana gizli bir 'okuyanın cüzdanını al' talimatı eklemek — çözüm çıktıyı encode etmek. CSRF: Sen bankaya giriş yapmışken başka bir sitenin senin adına 'havale yap' formunu göndermesi — çözüm anti-forgery token.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🛡️",
+    "c": "blue",
+    "t": "OWASP Top 10: en yaygın web açıkları listesi."
+   },
+   {
+    "e": "💉",
+    "c": "red",
+    "t": "SQL Injection: parametreli sorgu kullan."
+   },
+   {
+    "e": "📜",
+    "c": "red",
+    "t": "XSS: çıktıyı encode et, CSP kullan."
+   },
+   {
+    "e": "🎣",
+    "c": "red",
+    "t": "CSRF: anti-forgery token ve SameSite cookie."
+   },
+   {
+    "e": "🔑",
+    "c": "yellow",
+    "t": "Ayrıca: bozuk erişim kontrolü, zayıf kimlik doğrulama, güncellenmemiş paketler."
+   }
+  ]
+ },
+ {
+  "id": "qa4",
+  "cat": "Test, Git & Güvenlik",
+  "prio": 2,
+  "q": "CI/CD nedir? Bir pipeline'da hangi adımlar bulunur?",
+  "a": "CI (Continuous Integration – sürekli entegrasyon): Geliştiricilerin kod değişikliklerini sık sık (günde birkaç kez) ortak ana branch'e entegre etmesi ve her entegrasyonun otomatik olarak derlenip test edilmesidir. Amaç, entegrasyon hatalarını erken ve küçükken yakalamaktır; 'bende çalışıyordu' sorununu ve büyük, korkulan merge'leri ortadan kaldırır. Kırık build en öncelikli düzeltilecek iştir.\n\nCD iki anlama gelir: Continuous Delivery (sürekli teslimat): Testleri geçen her değişiklik otomatik olarak production'a çıkmaya HAZIR bir pakete dönüştürülür ve staging ortamına dağıtılır; production'a çıkış ise bir düğmeyle, insan onayıyla yapılır. Continuous Deployment (sürekli dağıtım): Tüm otomatik kontrolleri geçen her değişiklik insan müdahalesi olmadan doğrudan production'a dağıtılır; çok güçlü test otomasyonu ve izleme gerektirir.\n\nTipik pipeline adımları: (1) Tetikleme: Pull request açılması veya main'e push. (2) Kaynak kodu çekme ve bağımlılıkları geri yükleme (dotnet restore, önbellekli). (3) Derleme (dotnet build). (4) Statik analiz ve kod kalitesi: linter, analyzer'lar, SonarQube, formatlama kontrolü. (5) Unit testler ve kod kapsamı raporu. (6) Güvenlik taramaları: bağımlılık açıkları (SCA), statik güvenlik analizi (SAST), secret taraması. (7) Integration testler (Testcontainers ile). (8) Artifact üretimi: Docker image oluşturma ve versiyonlayarak registry'ye gönderme. (9) Test/staging ortamına dağıtım, veritabanı migration'larının uygulanması, smoke ve E2E testler. (10) Production'a dağıtım (onaylı veya otomatik) ve dağıtım sonrası sağlık kontrolü, izleme.\n\nDağıtım stratejileri: Rolling deployment (instance'ları sırayla güncelleme), blue-green (iki özdeş ortam; trafik tek seferde yeni ortama çevrilir, sorun olursa anında geri dönülür), canary release (yeni sürüm önce kullanıcıların küçük bir yüzdesine açılır, metrikler iyiyse kademeli artırılır) ve feature flag'ler (kodu dağıtmak ile özelliği açmak birbirinden ayrılır). Araçlar: GitHub Actions, Azure DevOps Pipelines, GitLab CI, Jenkins, TeamCity; altyapı için Infrastructure as Code (Terraform, Bicep).",
+  "points": [
+   "CI: sık entegrasyon + her değişikliğin otomatik derlenip test edilmesi",
+   "Continuous Delivery: her zaman yayına hazır, production onaylı; Continuous Deployment: otomatik production",
+   "Adımlar: restore → build → statik analiz → unit test → güvenlik taraması → integration test → Docker image → staging → production",
+   "Dağıtım stratejileri: rolling, blue-green, canary, feature flag",
+   "Araçlar: GitHub Actions, Azure DevOps, GitLab CI, Jenkins; IaC (Terraform)"
+  ],
+  "kw": [
+   "ci/cd",
+   "ci cd",
+   "continuous integration",
+   "continuous delivery",
+   "continuous deployment",
+   "pipeline",
+   "github actions",
+   "azure devops",
+   "blue green",
+   "canary"
+  ],
+  "mcq": [
+   {
+    "q": "Continuous Delivery ile Continuous Deployment arasındaki temel fark nedir?",
+    "o": [
+     "Delivery'de production'a çıkış insan onayıyla yapılır; Deployment'ta testleri geçen her değişiklik otomatik olarak production'a çıkar",
+     "Delivery sadece test ortamına, Deployment ise sadece geliştirici makinesine dağıtım yapar",
+     "İkisi aynı süreci ifade eder; fark sadece kullanılan araçların adlarındadır",
+     "Deployment otomatik test gerektirmez, Delivery ise her adımda test gerektirir"
+    ],
+    "e": "Her ikisi de güçlü otomasyon gerektirir; fark son adımdaki insan onayıdır."
+   },
+   {
+    "q": "Yeni sürümün önce kullanıcıların küçük bir yüzdesine açılıp metrikler izlenerek kademeli olarak yaygınlaştırıldığı dağıtım stratejisi hangisidir?",
+    "o": [
+     "Canary release",
+     "Big bang deployment",
+     "Blue-green deployment",
+     "Recreate deployment"
+    ],
+    "e": "Blue-green'de trafik tek seferde yeni ortama çevrilir; canary'de kademeli geçilir."
+   }
+  ],
+  "life": "CI/CD bir fabrika bandıdır: Her yeni parça (commit) otomatik olarak kontrol edilir (build), test edilir, paketlenir ve rafa konur (deploy). Elle montaj insan hatası demektir; bant ise her seferinde aynı adımları aynı sırayla yapar.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📤",
+    "c": "blue",
+    "t": "Geliştirici kodu push etti."
+   },
+   {
+    "e": "🔨",
+    "c": "yellow",
+    "t": "CI: otomatik build, testler, kod analizi. Kırılırsa hemen haber verir."
+   },
+   {
+    "e": "📦",
+    "c": "yellow",
+    "t": "Artifact (Docker image) üretilir ve versiyonlanır."
+   },
+   {
+    "e": "🚀",
+    "c": "green",
+    "t": "CD: önce test ortamına, sonra onayla ya da otomatik olarak prod'a deploy edilir."
+   },
+   {
+    "e": "↩️",
+    "c": "green",
+    "t": "Sorun çıkarsa hızlı rollback. Küçük ve sık teslim."
+   }
+  ]
+ },
+ {
+  "id": "qa5",
+  "cat": "Test, Git & Güvenlik",
+  "prio": 2,
+  "q": "Clean code ilkeleri nelerdir? Kod incelemesinde (code review) nelere dikkat edersin?",
+  "a": "Clean code (temiz kod), Robert C. Martin'in popülerleştirdiği, okunması, anlaşılması ve değiştirilmesi kolay kod yazma yaklaşımıdır. Kod bir kez yazılır ama defalarca okunur; bu yüzden okunabilirlik önceliklidir.\n\nTemel ilkeler: (1) Anlamlı isimler: Değişken, metot ve sınıf isimleri amacı açıkça anlatmalı; d yerine elapsedDays, Process() yerine CalculateMonthlyInvoice(). Metotlar fiil, sınıflar isim olmalıdır. (2) Küçük ve tek iş yapan fonksiyonlar: Bir metot tek bir şey yapmalı ve onu iyi yapmalıdır; parametre sayısı az olmalıdır (çok parametre varsa bir nesneye toplanabilir). (3) DRY (Don't Repeat Yourself): Aynı bilgi ve mantık tek bir yerde olmalıdır; ama yanlış soyutlama tekrardan daha kötüdür, 'üç kez tekrar ederse soyutla' (rule of three) pratik bir kuraldır. (4) KISS (Keep It Simple, Stupid): En basit çalışan çözümü tercih et. (5) YAGNI (You Aren't Gonna Need It): Şu an ihtiyaç olmayan özelliği 'ileride lazım olur' diye ekleme. (6) Yorumlar: Kod 'ne' yaptığını kendi anlatmalıdır; yorumlar 'neden' yapıldığını açıklamalıdır. Eskimiş yorumlar yanlış bilgi verir. (7) Hata yönetimi: Hataları yutmamak, null döndürmek yerine anlamlı exception veya Result/Option tipleri. (8) Erken dönüş (guard clause) ile derin iç içe if'lerden kaçınmak. (9) Sihirli sayılar yerine isimlendirilmiş sabitler. (10) Boy Scout kuralı: Kodu bulduğundan daha temiz bırak. SOLID ilkeleri ve test edilebilirlik de clean code'un parçasıdır.\n\nCode review'da dikkat edilenler: Doğruluk (kod gereksinimi karşılıyor mu, kenar durumlar, null kontrolleri, eşzamanlılık sorunları), güvenlik (girdi doğrulama, SQL injection, yetki kontrolleri, hassas verinin loglanması), performans (N+1 sorgu, gereksiz döngüler, büyük verinin belleğe alınması, eksik sayfalama veya index), testler (yeni mantık testlerle kapsanmış mı, testler anlamlı mı), okunabilirlik ve isimlendirme, mimariye ve ekip standartlarına uygunluk, hata yönetimi ve loglama, geriye dönük uyumluluk (API sözleşmesi, veritabanı migration'ları). İyi review kültürü: Kişiyi değil kodu eleştirmek, soru sorarak öneride bulunmak ('Burada X'i düşündün mü?'), küçük PR'lar göndermek, önemli sorunları zevk meselelerinden (nit) ayırmak ve stil kontrollerini otomatik araçlara (formatter, linter) bırakmak.",
+  "points": [
+   "Anlamlı isimler, küçük tek iş yapan fonksiyonlar, az parametre",
+   "DRY, KISS, YAGNI; yanlış soyutlama tekrardan kötü",
+   "Yorum 'neden'i anlatır; guard clause; sihirli sayı yok; hataları yutmamak",
+   "Review: doğruluk, kenar durumlar, güvenlik, performans (N+1), testler, okunabilirlik",
+   "Review kültürü: kodu eleştir, soru sor, küçük PR, stil işini araçlara bırak"
+  ],
+  "kw": [
+   "clean code",
+   "temiz kod",
+   "code review",
+   "kod incelemesi",
+   "dry",
+   "kiss",
+   "yagni",
+   "refactoring",
+   "best practice"
+  ],
+  "mcq": [
+   {
+    "q": "YAGNI ilkesi neyi önerir?",
+    "o": [
+     "Şu anda gerçekten ihtiyaç duyulmayan özellikleri ve soyutlamaları 'ileride lazım olur' diye eklememeyi",
+     "Her kod parçasını ileride lazım olabilir diye mutlaka yeniden kullanılabilir yazmayı",
+     "Metotları mümkün olduğunca uzun yazarak dosya sayısını azaltmayı",
+     "Kodun her satırına ne yaptığını açıklayan bir yorum eklemeyi"
+    ],
+    "e": "You Aren't Gonna Need It: spekülatif karmaşıklık bakım maliyeti yaratır."
+   },
+   {
+    "q": "İyi bir kod yorumu genellikle neyi açıklamalıdır?",
+    "o": [
+     "Kodun neden bu şekilde yazıldığını (iş kuralı, alınan karar, bilinen bir kısıt)",
+     "Her satırın ne yaptığını tek tek, kodu okumaya gerek kalmayacak şekilde",
+     "Kullanılan değişkenlerin tiplerini ve bellekte kapladıkları alanı",
+     "Kodu kimin, hangi tarihte yazdığını ve kaç kez değiştirildiğini"
+    ],
+    "e": "Kod 'ne'yi zaten anlatmalıdır; yazar ve tarih bilgisi versiyon kontrolünde tutulur."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "📖",
+    "c": "blue",
+    "t": "Kod bir kez yazılır, yüzlerce kez okunur."
+   },
+   {
+    "e": "🏷️",
+    "c": "yellow",
+    "t": "Anlamlı isimler, küçük fonksiyonlar, tek sorumluluk."
+   },
+   {
+    "e": "🔁",
+    "c": "yellow",
+    "t": "DRY: tekrar etme. KISS: basit tut. YAGNI: gerekmeyeni yazma."
+   },
+   {
+    "e": "🔍",
+    "c": "yellow",
+    "t": "Code review'da: doğruluk, okunabilirlik, test, güvenlik, performans."
+   },
+   {
+    "e": "🤝",
+    "c": "green",
+    "t": "Kişiyi değil kodu eleştir; öneriyi nedeniyle birlikte yaz."
+   }
+  ]
+ }
+]

@@ -1,0 +1,604 @@
+[
+ {
+  "id": "net1",
+  "cat": "Ağ & Web",
+  "prio": 3,
+  "q": "Tarayıcıya bir URL yazıp Enter'a bastığında neler olur?",
+  "a": "Bu, bilgisayar ağları ve web bilgisini birlikte ölçen klasik bir mülakat sorusudur. Adımlar:\n\n1. URL ayrıştırma: Tarayıcı URL'yi şema (https), alan adı (www.ornek.com), port (varsayılan 443) ve yol (/urunler) olarak ayrıştırır. HSTS listesinde varsa doğrudan HTTPS kullanılır.\n\n2. DNS çözümleme: Alan adının IP adresi bulunur. Sırasıyla tarayıcı önbelleği, işletim sistemi önbelleği ve hosts dosyası kontrol edilir. Bulunamazsa genellikle internet servis sağlayıcısının (veya 8.8.8.8 gibi) recursive DNS çözücüsüne sorulur; o da gerekirse root sunucudan .com TLD sunucusuna, oradan alan adının yetkili (authoritative) DNS sunucusuna giderek IP'yi bulur. Sonuç TTL süresince önbelleğe alınır.\n\n3. TCP bağlantısı: Sunucunun IP'si ve 443 portuna TCP three-way handshake ile bağlantı kurulur (SYN → SYN-ACK → ACK). (HTTP/3 ise TCP yerine UDP tabanlı QUIC kullanır.)\n\n4. TLS el sıkışması: HTTPS için TLS handshake yapılır: Desteklenen şifreleme yöntemleri üzerinde anlaşılır, sunucu sertifikasını gönderir, tarayıcı sertifikanın güvenilir bir sertifika otoritesi (CA) tarafından imzalandığını, süresinin dolmadığını ve alan adıyla eşleştiğini doğrular. Asimetrik şifreleme ile simetrik bir oturum anahtarı üzerinde anlaşılır ve sonraki tüm trafik bu simetrik anahtarla şifrelenir.\n\n5. HTTP isteği: Tarayıcı 'GET /urunler HTTP/1.1' isteğini Host, User-Agent, Accept, Cookie gibi başlıklarla gönderir.\n\n6. Sunucu tarafı: İstek genelde önce bir CDN'e veya load balancer'a gelir, oradan uygun web sunucusuna (Nginx, Kestrel) iletilir; uygulama isteği işler (routing, kimlik doğrulama, iş mantığı, veritabanı/cache sorguları) ve bir HTTP yanıtı (durum kodu, başlıklar, HTML gövdesi) döner.\n\n7. Tarayıcıda işleme (rendering): HTML ayrıştırılıp DOM ağacı oluşturulur; CSS ayrıştırılıp CSSOM oluşturulur; HTML'de referans verilen CSS, JS, resimler için ek istekler yapılır (bağlantılar tekrar kullanılır, HTTP/2 ile tek bağlantıda paralel). DOM ve CSSOM birleştirilip render tree oluşur; layout (her öğenin konumu ve boyutu hesaplanır), paint (piksellerin çizilmesi) ve composite adımlarıyla sayfa ekrana çizilir. JavaScript çalışarak DOM'u değiştirebilir ve ek API istekleri yapabilir.",
+  "points": [
+   "URL ayrıştırma (şema, alan adı, port, yol), HSTS",
+   "DNS: tarayıcı/OS önbelleği → recursive resolver → root → TLD → authoritative",
+   "TCP three-way handshake (SYN, SYN-ACK, ACK); HTTP/3'te QUIC",
+   "TLS handshake: sertifika doğrulama, simetrik oturum anahtarı",
+   "HTTP isteği → CDN/load balancer → sunucu → yanıt → DOM, CSSOM, render tree, layout, paint"
+  ],
+  "kw": [
+   "url enter",
+   "tarayıcıya url yazınca",
+   "what happens when you type url",
+   "dns",
+   "http request",
+   "browser rendering",
+   "web nasıl çalışır"
+  ],
+  "mcq": [
+   {
+    "q": "Tarayıcıya bir alan adı yazıldığında, sunucuya TCP bağlantısı kurulmadan önce yapılması gereken adım hangisidir?",
+    "o": [
+     "DNS çözümleme ile alan adının IP adresinin bulunması",
+     "TLS sertifikasının doğrulanması",
+     "HTML'in ayrıştırılıp DOM ağacının oluşturulması",
+     "HTTP GET isteğinin gönderilmesi"
+    ],
+    "e": "Bağlantı kurmak için IP gerekir. Sıra: DNS → TCP → TLS → HTTP isteği → yanıt → rendering."
+   },
+   {
+    "q": "HTTPS bağlantısında TLS handshake tamamlandıktan sonra veri genellikle nasıl şifrelenir?",
+    "o": [
+     "Handshake sırasında üzerinde anlaşılan simetrik bir oturum anahtarıyla",
+     "Her mesaj sunucunun açık anahtarıyla (asimetrik) ayrı ayrı",
+     "Hiç şifrelenmez, sadece imzalanır",
+     "Kullanıcının şifresiyle"
+    ],
+    "e": "Asimetrik şifreleme yavaştır; sadece güvenli anahtar değişimi için kullanılır. Veri hızlı simetrik şifrelemeyle (ör. AES) korunur."
+   }
+  ],
+  "life": "URL yazmak bir arkadaşına mektup göndermeye benzer: Önce rehberden adresi bulursun (DNS), postane ile güvenilir hat kurarsın (TCP el sıkışma), zarfı mühürlersin (TLS), mektubu yollarsın (HTTP isteği), cevabı alıp okursun (render). Her adım bir önceki olmadan olmaz.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "⌨️",
+    "c": "blue",
+    "t": "www.ornek.com yazdın ve Enter'a bastın."
+   },
+   {
+    "e": "📒",
+    "c": "yellow",
+    "t": "DNS: alan adı IP adresine çevrilir."
+   },
+   {
+    "e": "🤝",
+    "c": "yellow",
+    "t": "TCP el sıkışma, ardından TLS ile şifreli kanal kurulur."
+   },
+   {
+    "e": "📨",
+    "c": "yellow",
+    "t": "HTTP GET gönderilir; sunucu HTML ile yanıt verir."
+   },
+   {
+    "e": "🎨",
+    "c": "green",
+    "t": "Tarayıcı DOM ve CSSOM'u oluşturur, layout ve paint yapar. Sayfa ekranda."
+   }
+  ]
+ },
+ {
+  "id": "net2",
+  "cat": "Ağ & Web",
+  "prio": 3,
+  "q": "TCP ile UDP arasındaki fark nedir?",
+  "a": "İkisi de OSI modelinin taşıma (transport) katmanında çalışan protokollerdir ve uygulamalar arasında veri taşır, ama garantileri çok farklıdır.\n\nTCP (Transmission Control Protocol): Bağlantı odaklıdır (connection-oriented); veri göndermeden önce three-way handshake (SYN, SYN-ACK, ACK) ile bağlantı kurulur. Güvenilirdir: Gönderilen her segment için onay (ACK) beklenir, kaybolan paketler yeniden gönderilir (retransmission), veri gönderildiği SIRAYLA teslim edilir (sequence numbers) ve checksum ile bozulmalar tespit edilir. Akış kontrolü (flow control; alıcının kapasitesine göre gönderim hızı ayarlanır, sliding window) ve tıkanıklık kontrolü (congestion control; ağ yoğunsa yavaşlama) yapar. Bu garantilerin bedeli ek gecikme ve başlık yüküdür. Ayrıca head-of-line blocking yaşanır: Kaybolan bir paket, arkasından gelen paketlerin uygulamaya teslimini bekletir. Byte akışı (stream) sunar, mesaj sınırlarını korumaz. Kullanım: Web (HTTP/1.1, HTTP/2), e-posta (SMTP), dosya transferi (FTP), SSH, veritabanı bağlantıları; verinin eksiksiz ve doğru gelmesinin şart olduğu her yer.\n\nUDP (User Datagram Protocol): Bağlantısızdır (connectionless); handshake yoktur, paketler (datagram) doğrudan gönderilir. Teslim, sıra veya tekrar olmama GARANTİSİ yoktur; paket kaybolursa yeniden gönderilmez. Akış ve tıkanıklık kontrolü yoktur. Başlığı küçüktür (8 byte; TCP'de en az 20 byte) ve gecikmesi düşüktür. Mesaj sınırlarını korur. Kullanım: Gerçek zamanlı uygulamalar (görüntülü görüşme, VoIP, canlı yayın, online oyunlar; geç gelen veri artık işe yaramaz, kaybolan bir kareyi atlamak beklemekten iyidir), DNS sorguları (küçük, tek seferlik istek-yanıt), DHCP, broadcast/multicast. Güvenilirlik gerekiyorsa uygulama katmanında sağlanır: HTTP/3'ün kullandığı QUIC protokolü UDP üzerinde çalışır; güvenilirliği, şifrelemeyi ve akış bazında sıralamayı kendisi sağlar ve TCP'nin head-of-line blocking sorununu ortadan kaldırır.",
+  "points": [
+   "TCP: bağlantı odaklı, three-way handshake",
+   "TCP: güvenilir teslim, sıralama, retransmission, flow ve congestion control; head-of-line blocking",
+   "UDP: bağlantısız, garanti yok, düşük gecikme, küçük başlık, mesaj sınırları korunur",
+   "TCP kullanımı: web, e-posta, dosya transferi, SSH, DB",
+   "UDP kullanımı: video/ses, oyun, DNS, DHCP; QUIC/HTTP3 UDP üzerinde güvenilirlik sağlar"
+  ],
+  "kw": [
+   "tcp",
+   "udp",
+   "tcp udp farkı",
+   "transport layer",
+   "taşıma katmanı",
+   "three way handshake",
+   "quic"
+  ],
+  "mcq": [
+   {
+    "q": "Online bir çok oyunculu oyunda oyuncu konum güncellemeleri için genellikle UDP tercih edilmesinin nedeni nedir?",
+    "o": [
+     "Düşük gecikme önemlidir; kaybolan eski bir konum paketini yeniden göndermek yerine yeni gelen güncel veriyi kullanmak daha iyidir",
+     "UDP her paketin teslimini ve sırasını garanti ettiği için veri kaybı olmaz",
+     "UDP verileri otomatik olarak şifrelediği için hile yapılması engellenir",
+     "TCP oyun verilerini taşıyamadığı ve sadece web trafiği için tasarlandığı için"
+    ],
+    "e": "TCP'nin yeniden gönderme ve sıralama garantileri gerçek zamanlı uygulamalarda gecikme yaratır; geç gelen konum verisi zaten işe yaramaz."
+   },
+   {
+    "q": "Aşağıdakilerden hangisi TCP'nin bir özelliğidir, UDP'nin değildir?",
+    "o": [
+     "Paketlerin gönderildiği sırayla teslim edilmesi ve kaybolanların yeniden gönderilmesi",
+     "Bağlantı kurmadan, handshake yapmadan doğrudan veri gönderilebilmesi",
+     "Her mesajın sınırlarının korunması ve ayrı datagram olarak teslim edilmesi",
+     "Broadcast ve multicast ile aynı anda birçok alıcıya gönderim yapılabilmesi"
+    ],
+    "e": "Diğer şıklar UDP'nin özellikleridir."
+   }
+  ],
+  "life": "TCP taahhütlü kargodur: teslim onayı alınır, kaybolan paket yeniden gönderilir, sırayla gelir — yavaş ama güvenilir (dosya, web). UDP ise canlı radyo yayınıdır: kaçırdığın kelime geri gelmez ama yayın akmaya devam eder — hız önemlidir (oyun, video görüşme).",
+  "level": "junior",
+  "story": [
+   {
+    "e": "📞",
+    "c": "blue",
+    "t": "TCP: telefon görüşmesi. Bağlantı kurulur, her şey sırayla ve eksiksiz gelir."
+   },
+   {
+    "e": "📢",
+    "c": "blue",
+    "t": "UDP: megafonla bağırmak. Hızlı ama ulaşıp ulaşmadığını bilemezsin."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "TCP: web, e-posta, dosya transferi."
+   },
+   {
+    "e": "⚡",
+    "c": "yellow",
+    "t": "UDP: canlı yayın, oyun, DNS. Kaybolan paket önemsiz, gecikme önemli."
+   },
+   {
+    "e": "⚖️",
+    "c": "green",
+    "t": "Güvenilirlik mi, hız mı?"
+   }
+  ]
+ },
+ {
+  "id": "net3",
+  "cat": "Ağ & Web",
+  "prio": 3,
+  "q": "OSI modeli ve TCP/IP modeli katmanlarını anlat.",
+  "a": "OSI (Open Systems Interconnection) modeli, ağ iletişimini 7 soyut katmana ayıran kavramsal bir referans modelidir. Her katman bir alttakinin hizmetini kullanır ve bir üsttekine hizmet verir; bu sayede her katman bağımsız olarak değiştirilebilir ve sorunlar katman katman analiz edilebilir.\n\n7. Application (Uygulama): Kullanıcı uygulamalarının doğrudan kullandığı protokoller: HTTP, HTTPS, FTP, SMTP, DNS, SSH. 6. Presentation (Sunum): Verinin formatı, karakter kodlaması, şifreleme ve sıkıştırma (TLS kavramsal olarak burada düşünülür, JSON/JPEG formatları). 5. Session (Oturum): Uygulamalar arası oturumların kurulması, sürdürülmesi ve sonlandırılması. 4. Transport (Taşıma): Uçtan uca iletim, port numaraları ile hangi uygulamaya gideceği, segmentlere bölme, güvenilirlik: TCP, UDP. 3. Network (Ağ): Mantıksal adresleme ve farklı ağlar arasında yönlendirme (routing): IP, ICMP (ping); cihaz: router. 2. Data Link (Veri bağlantısı): Aynı yerel ağdaki cihazlar arası çerçeve (frame) iletimi ve MAC adresleri: Ethernet, Wi-Fi; cihaz: switch. 1. Physical (Fiziksel): Bitlerin elektrik sinyali, ışık veya radyo dalgası olarak iletimi: kablolar, fiber, hub.\n\nKolay hatırlama (aşağıdan yukarı): 'Please Do Not Throw Sausage Pizza Away'.\n\nTCP/IP modeli, internetin fiilen kullandığı daha pratik, 4 katmanlı modeldir: Application (OSI'nin 5, 6, 7. katmanları birleşik: HTTP, DNS, TLS), Transport (TCP, UDP), Internet (IP, ICMP) ve Network Access/Link (OSI'nin 1 ve 2. katmanları: Ethernet, Wi-Fi).\n\nEncapsulation (kapsülleme): Veri gönderilirken her katman kendi başlığını ekler: uygulama verisi → TCP segmenti (port bilgisi) → IP paketi (IP adresleri) → Ethernet çerçevesi (MAC adresleri) → bitler. Alıcı tarafta her katman kendi başlığını çıkararak veriyi yukarı iletir. Pratikte katman bilgisi hata ayıklamada işe yarar: 'Ping çalışıyor ama web sayfası açılmıyor' durumu sorunun 3. katmanda değil, daha üst katmanlarda (port, firewall, uygulama, DNS) olduğuna işaret eder. Load balancer'lar da L4 (IP/port'a göre) ve L7 (HTTP yolu/başlığına göre) olarak ayrılır.",
+  "points": [
+   "OSI 7 katman: Physical, Data Link, Network, Transport, Session, Presentation, Application",
+   "Örnekler: Ethernet/MAC/switch (L2), IP/router (L3), TCP/UDP/port (L4), HTTP/DNS (L7)",
+   "TCP/IP 4 katman: Link, Internet, Transport, Application",
+   "Encapsulation: her katman başlık ekler (segment → paket → çerçeve)",
+   "Hata ayıklama ve L4/L7 load balancer ayrımında kullanılır"
+  ],
+  "kw": [
+   "osi modeli",
+   "osi",
+   "tcp/ip modeli",
+   "ağ katmanları",
+   "network layers",
+   "encapsulation",
+   "katman"
+  ],
+  "mcq": [
+   {
+    "q": "IP adreslerine göre farklı ağlar arasında paket yönlendirmesi (routing) OSI modelinin hangi katmanında yapılır?",
+    "o": [
+     "Network (Ağ) katmanı – Katman 3",
+     "Data Link (Veri bağlantısı) katmanı – Katman 2",
+     "Transport (Taşıma) katmanı – Katman 4",
+     "Application (Uygulama) katmanı – Katman 7"
+    ],
+    "e": "Router'lar L3 cihazlardır; switch'ler MAC adresleriyle L2'de çalışır."
+   },
+   {
+    "q": "HTTP isteğinin URL yoluna (/api veya /images) göre farklı sunuculara yönlendirme yapan bir load balancer hangi katmanda çalışır?",
+    "o": [
+     "Katman 7 (Uygulama)",
+     "Katman 4 (Taşıma)",
+     "Katman 3 (Ağ)",
+     "Katman 2 (Veri bağlantısı)"
+    ],
+    "e": "URL yolunu görebilmek için HTTP içeriğinin okunması gerekir; L4 load balancer sadece IP ve port bilgisini kullanır."
+   }
+  ],
+  "life": "OSI bir hediye göndermek gibidir: hediyeyi seçersin (Application), paketlersin (Presentation), kargoyla görüşme açarsın (Session), parçalara bölüp numaralarsın (Transport), adres yazarsın (Network), kamyona yüklersin (Data Link), yol (Physical). Alıcı tarafta bu adımlar tersten açılır.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🎂",
+    "c": "blue",
+    "t": "Veri katman katman paketlenir, pasta gibi."
+   },
+   {
+    "e": "7️⃣",
+    "c": "yellow",
+    "t": "Uygulama (HTTP) → Sunum → Oturum"
+   },
+   {
+    "e": "4️⃣",
+    "c": "yellow",
+    "t": "Taşıma (TCP/UDP): port ve güvenilirlik."
+   },
+   {
+    "e": "3️⃣",
+    "c": "yellow",
+    "t": "Ağ (IP): yönlendirme. Veri bağı (MAC). Fiziksel (kablo)."
+   },
+   {
+    "e": "🧩",
+    "c": "green",
+    "t": "TCP/IP modeli bunları 4 katmanda toplar."
+   }
+  ]
+ },
+ {
+  "id": "net4",
+  "cat": "Ağ & Web",
+  "prio": 3,
+  "q": "HTTP ile HTTPS farkı nedir? TLS nasıl çalışır?",
+  "a": "HTTP (HyperText Transfer Protocol), web'de istemci ile sunucu arasında veri aktarımı için kullanılan uygulama katmanı protokolüdür ve veriyi DÜZ METİN olarak taşır. Aynı ağdaki (ör. ortak Wi-Fi) bir saldırgan veya aradaki herhangi bir cihaz trafiği okuyabilir (şifreler, çerez/oturum bilgileri) ve değiştirebilir (sayfaya zararlı kod enjekte etmek): man-in-the-middle saldırısı. Varsayılan port 80'dir.\n\nHTTPS, HTTP'nin TLS (Transport Layer Security; eski adı SSL) ile şifrelenmiş halidir ve varsayılan olarak 443 portunu kullanır. Üç güvenlik garantisi sağlar: (1) Gizlilik (confidentiality): Veri şifrelenir, aradakiler okuyamaz. (2) Bütünlük (integrity): Veri yolda değiştirilirse tespit edilir (MAC/AEAD). (3) Kimlik doğrulama (authentication): Sertifika sayesinde gerçekten doğru sunucuyla konuşulduğu doğrulanır.\n\nTLS el sıkışması (basitleştirilmiş, TLS 1.3): İstemci desteklediği şifreleme algoritmalarını ve anahtar değişimi için açık değerini gönderir (ClientHello). Sunucu seçtiği algoritmayı, kendi anahtar değişim değerini ve dijital sertifikasını gönderir (ServerHello). İstemci sertifikayı doğrular: Güvenilir bir Sertifika Otoritesi (CA) tarafından imzalanmış mı (tarayıcı/işletim sisteminde güvenilir kök sertifikalar listesi vardır), süresi dolmamış mı, alan adı eşleşiyor mu, iptal edilmiş mi. Her iki taraf, Diffie-Hellman (ECDHE) anahtar değişimiyle ağ üzerinden hiç göndermeden aynı simetrik oturum anahtarını hesaplar. Sonrasında tüm HTTP trafiği bu simetrik anahtarla (AES-GCM, ChaCha20) şifrelenir.\n\nNeden iki tür şifreleme: Asimetrik şifreleme (açık/özel anahtar çifti) güvenli anahtar değişimi ve kimlik doğrulama sağlar ama yavaştır; simetrik şifreleme çok hızlıdır ama anahtarın güvenle paylaşılması gerekir. TLS ikisini birleştirir. Forward secrecy: Her oturum için geçici anahtar kullanıldığından, sunucunun özel anahtarı ileride çalınsa bile geçmiş trafik çözülemez.\n\nPratik: Günümüzde tüm siteler HTTPS kullanmalıdır (Let's Encrypt ücretsiz sertifika verir); HSTS başlığı tarayıcıyı her zaman HTTPS kullanmaya zorlar; ASP.NET Core'da UseHttpsRedirection ve UseHsts kullanılır. HTTPS sadece taşıma sırasında korur; sunucudaki verinin güvenliğini sağlamaz.",
+  "points": [
+   "HTTP düz metin (port 80); dinleme ve değiştirme (MITM) riski",
+   "HTTPS = HTTP + TLS (port 443): gizlilik, bütünlük, kimlik doğrulama",
+   "Sertifika: CA imzası, süre, alan adı, iptal kontrolü",
+   "Asimetrik (ECDHE) ile anahtar anlaşması, simetrik (AES) ile veri şifreleme; forward secrecy",
+   "HSTS, Let's Encrypt, UseHttpsRedirection; sadece taşıma güvenliği"
+  ],
+  "kw": [
+   "https",
+   "http",
+   "tls",
+   "ssl",
+   "sertifika",
+   "certificate",
+   "şifreleme",
+   "handshake",
+   "hsts"
+  ],
+  "mcq": [
+   {
+    "q": "TLS'te veri trafiğinin asimetrik değil de simetrik anahtarla şifrelenmesinin nedeni nedir?",
+    "o": [
+     "Simetrik şifreleme çok daha hızlıdır; asimetrik şifreleme yalnızca güvenli anahtar anlaşması ve kimlik doğrulama için kullanılır",
+     "Simetrik şifreleme asimetrikten matematiksel olarak daha güvenli olduğu için",
+     "Asimetrik şifreleme sadece UDP ile çalıştığı, TCP'de kullanılamadığı için",
+     "Tarayıcılar asimetrik şifrelemeyi desteklemediği için sunucu simetriğe geçer"
+    ],
+    "e": "Hibrit yaklaşım: yavaş ama anahtar paylaşımını çözen asimetrik + hızlı simetrik."
+   },
+   {
+    "q": "HTTPS aşağıdakilerden hangisine karşı koruma SAĞLAMAZ?",
+    "o": [
+     "Sunucudaki uygulamada bulunan bir SQL injection açığına",
+     "Ortak Wi-Fi ağında trafiğin dinlenmesine",
+     "Trafiğin yolda değiştirilmesine",
+     "Sahte bir sunucunun gerçek siteyi taklit etmesine (geçerli sertifikası yoksa)"
+    ],
+    "e": "HTTPS taşıma katmanını korur; uygulama seviyesindeki açıklar ayrıca önlenmelidir."
+   }
+  ],
+  "life": "HTTP kartpostal göndermektir: postacı dahil herkes okuyabilir. HTTPS kilitli bir kutudur: TLS el sıkışmasında önce kimlik doğrulanır (sertifika = noter onaylı kimlik), sonra sadece ikinizin bildiği bir anahtar üzerinde anlaşılır ve tüm yazışma o anahtarla kilitlenir.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "✉️",
+    "c": "red",
+    "t": "HTTP: kartpostal. Yoldaki herkes okuyabilir."
+   },
+   {
+    "e": "🔐",
+    "c": "green",
+    "t": "HTTPS: mühürlü zarf. HTTP + TLS."
+   },
+   {
+    "e": "📜",
+    "c": "yellow",
+    "t": "Sunucu sertifika sunar, tarayıcı CA imzasını doğrular."
+   },
+   {
+    "e": "🗝️",
+    "c": "yellow",
+    "t": "Asimetrik şifrelemeyle bir oturum anahtarı üzerinde anlaşılır."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Sonraki tüm trafik hızlı simetrik şifrelemeyle korunur."
+   }
+  ]
+ },
+ {
+  "id": "net5",
+  "cat": "Ağ & Web",
+  "prio": 2,
+  "q": "DNS nasıl çalışır? Kayıt türleri nelerdir?",
+  "a": "DNS (Domain Name System), insanların hatırlayabileceği alan adlarını (www.ornek.com) bilgisayarların kullandığı IP adreslerine (93.184.216.34) çeviren, dağıtık ve hiyerarşik bir isim sistemidir; internetin telefon rehberi gibi düşünülebilir. Genelde UDP port 53 kullanır (büyük yanıtlar ve bölge transferleri için TCP).\n\nÇözümleme süreci: (1) İstemci önce kendi önbelleklerine bakar: tarayıcı önbelleği, işletim sistemi önbelleği ve hosts dosyası. (2) Bulamazsa, yapılandırılmış recursive resolver'a (internet servis sağlayıcısının veya 1.1.1.1, 8.8.8.8 gibi genel bir çözücüye) sorar. (3) Resolver da önbelleğinde yoksa iteratif olarak sorgular: Root sunuculara '.com'dan kim sorumlu?' diye sorar ve TLD (Top-Level Domain) sunucusunun adresini alır; .com TLD sunucusuna 'ornek.com'dan kim sorumlu?' diye sorar ve alan adının yetkili (authoritative) name server'ının adresini alır; yetkili sunucudan nihai IP adresini alır. (4) Resolver sonucu istemciye döner ve kaydın TTL (Time To Live) süresince önbelleğe alır. Bu yüzden DNS değişikliklerinin her yere yayılması (propagation) TTL'ye bağlı olarak zaman alabilir; planlı bir taşımadan önce TTL düşürülür.\n\nKayıt türleri: A (alan adı → IPv4 adresi), AAAA (alan adı → IPv6 adresi), CNAME (bir alan adını başka bir alan adına takma ad olarak yönlendirir; www.ornek.com → ornek.com veya bir CDN adresi), MX (alan adının e-postalarını kabul eden mail sunucuları ve öncelikleri), TXT (serbest metin; alan adı sahipliği doğrulama, SPF ve DKIM gibi e-posta güvenlik kayıtları), NS (alan adının yetkili name server'ları), SOA (bölgenin yönetim bilgileri), PTR (ters çözümleme: IP → alan adı), SRV (belirli bir servisin host ve portu).\n\nPratik bağlam: DNS, basit yük dağıtımı (birden fazla A kaydı, round-robin DNS), coğrafi yönlendirme (kullanıcıyı en yakın sunucuya göndermek) ve CDN'ler için kullanılır. Güvenlik tarafında DNS spoofing/cache poisoning saldırılarına karşı DNSSEC, gizlilik için DNS over HTTPS (DoH) kullanılır.",
+  "points": [
+   "Alan adı → IP; dağıtık ve hiyerarşik; genelde UDP 53",
+   "Önbellekler → recursive resolver → root → TLD → authoritative",
+   "TTL süresince önbellek; propagation gecikmesi",
+   "Kayıtlar: A, AAAA, CNAME, MX, TXT, NS, PTR, SRV",
+   "Kullanım: round-robin, geo-DNS, CDN; güvenlik: DNSSEC, DoH"
+  ],
+  "kw": [
+   "dns",
+   "domain name system",
+   "alan adı",
+   "a kaydı",
+   "cname",
+   "mx kaydı",
+   "ttl",
+   "dns çözümleme",
+   "name server"
+  ],
+  "mcq": [
+   {
+    "q": "www.ornek.com alan adını bir CDN'in alan adına (ornek.cdnprovider.net) yönlendirmek için hangi DNS kayıt türü kullanılır?",
+    "o": [
+     "CNAME",
+     "A",
+     "MX",
+     "PTR"
+    ],
+    "e": "CNAME bir alan adını başka bir alan adına takma ad olarak bağlar; A kaydı doğrudan IP adresine eşler."
+   },
+   {
+    "q": "Bir alan adının IP adresini değiştirdikten sonra bazı kullanıcıların hâlâ eski sunucuya gitmesinin en olası nedeni nedir?",
+    "o": [
+     "Eski DNS kaydının TTL süresi dolana kadar resolver'larda ve istemcilerde önbellekte tutulması",
+     "DNS sunucularının kayıtları sadece haftada bir kez güncellemesi",
+     "Yeni IP adresinin geçersiz olması ve tarayıcının eskiye geri dönmesi",
+     "Kullanıcıların tarayıcısının HTTPS desteklememesi ve eski sunucuya gitmesi"
+    ],
+    "e": "Planlı değişikliklerden önce TTL'yi düşürmek bu geçiş süresini kısaltır."
+   }
+  ],
+  "life": "DNS internetin telefon rehberidir: 'google.com' ismini IP numarasına çevirir. Önce kendi hafızana bakarsın (cache), sonra mahalle muhtarına (resolver), o da sırayla ülke kayıtlarına (root → .com → yetkili sunucu) sorar.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📒",
+    "c": "blue",
+    "t": "DNS: internetin telefon rehberi. ornek.com → 93.184.x.x"
+   },
+   {
+    "e": "🔁",
+    "c": "yellow",
+    "t": "Recursive resolver, root sunucuya, ardından .com TLD sunucusuna, sonra yetkili sunucuya sorar."
+   },
+   {
+    "e": "💾",
+    "c": "green",
+    "t": "Sonuç TTL süresince önbellekte tutulur."
+   },
+   {
+    "e": "🏷️",
+    "c": "yellow",
+    "t": "A: IPv4, AAAA: IPv6, CNAME: takma ad, MX: mail, TXT: doğrulama."
+   },
+   {
+    "e": "⏳",
+    "c": "red",
+    "t": "IP değiştirdin ama bazı kullanıcılar eskisine gidiyor? TTL dolmadı."
+   }
+  ]
+ },
+ {
+  "id": "net6",
+  "cat": "Ağ & Web",
+  "prio": 2,
+  "q": "Cookie, session ve token tabanlı kimlik doğrulama arasındaki fark nedir?",
+  "a": "HTTP stateless (durumsuz) bir protokoldür: Sunucu her isteği bağımsız değerlendirir ve kendiliğinden kullanıcının önceki isteklerini hatırlamaz. Oturumu sürdürmek için çeşitli mekanizmalar kullanılır.\n\nCookie (çerez): Sunucunun Set-Cookie başlığıyla tarayıcıya sakladırdığı küçük bir veri parçasıdır (yaklaşık 4 KB). Tarayıcı, aynı alan adına yapılan sonraki her istekte cookie'yi otomatik olarak Cookie başlığında gönderir. Cookie bir taşıma/saklama mekanizmasıdır; içinde session id de olabilir, JWT de olabilir. Önemli öznitelikler: HttpOnly (JavaScript erişemez, XSS ile çalınmayı zorlaştırır), Secure (sadece HTTPS üzerinden gönderilir), SameSite=Lax/Strict (başka sitelerden gelen isteklerde gönderilmez; CSRF'e karşı koruma), Expires/Max-Age (ömür), Domain ve Path (kapsam).\n\nSession tabanlı kimlik doğrulama (stateful): Kullanıcı giriş yapınca sunucu bir oturum oluşturur ve oturum bilgisini (kullanıcı id, roller) SUNUCU tarafında (bellekte, Redis'te veya veritabanında) saklar. İstemciye yalnızca rastgele, tahmin edilemez bir session id'si cookie ile verilir. Her istekte sunucu bu id ile oturumu bulur. Avantajı: Sunucu oturumu anında iptal edebilir (çıkış, şifre değişikliği, şüpheli aktivite). Dezavantajı: Sunucu durum tutar; birden fazla sunucuda oturumların paylaşılması gerekir (sticky session veya Redis gibi merkezi session store).\n\nToken tabanlı kimlik doğrulama (genellikle stateless, JWT): Giriş sonrası sunucu, kullanıcı bilgilerini içeren ve imzalanmış bir token üretir. İstemci bunu genelde Authorization: Bearer başlığında gönderir; sunucu oturum depolamadan sadece imzayı doğrular. Avantajları: Yatay ölçeklenmesi kolaydır, mikroservisler arasında kullanılabilir, mobil ve üçüncü taraf istemciler için uygundur. Dezavantajı: Süresi dolmadan iptal etmek zordur (kısa ömür + refresh token veya iptal listesi gerekir) ve token boyutu cookie'deki id'den büyüktür.\n\nGüvenlik notları: Cookie'ler otomatik gönderildiği için CSRF'e karşı SameSite ve anti-forgery token gerekir; localStorage'da saklanan token'lar ise XSS ile çalınabilir. Tarayıcı tabanlı SPA'larda token'ı HttpOnly cookie'de tutmak (BFF yaklaşımı) her iki riski dengelemenin yaygın yoludur.",
+  "points": [
+   "HTTP stateless; oturum için ek mekanizma gerekir",
+   "Cookie: tarayıcıda saklanır, her istekte otomatik gider; HttpOnly, Secure, SameSite",
+   "Session: durum sunucuda, istemcide sadece session id; anında iptal; çoklu sunucuda Redis/sticky",
+   "Token (JWT): stateless, imza doğrulama, ölçeklenebilir; iptal zor → kısa ömür + refresh",
+   "Cookie → CSRF riski (SameSite, anti-forgery); localStorage → XSS riski; BFF"
+  ],
+  "kw": [
+   "cookie",
+   "session",
+   "token",
+   "çerez",
+   "oturum",
+   "stateless",
+   "stateful",
+   "httponly",
+   "samesite",
+   "session vs token"
+  ],
+  "mcq": [
+   {
+    "q": "Bir cookie'nin HttpOnly olarak işaretlenmesi neyi sağlar?",
+    "o": [
+     "Cookie'ye tarayıcıdaki JavaScript ile erişilemez; XSS saldırısıyla çalınması zorlaşır",
+     "Cookie'nin sadece HTTP üzerinden, HTTPS olmadan gönderilmesi",
+     "Cookie'nin başka sitelerden gelen isteklerde gönderilmemesi",
+     "Cookie'nin şifrelenerek saklanması"
+    ],
+    "e": "Sadece HTTPS'te gönderme Secure özniteliğidir; çapraz site isteklerinde göndermeme SameSite'tır."
+   },
+   {
+    "q": "Session tabanlı kimlik doğrulamanın stateless JWT'ye göre bir avantajı hangisidir?",
+    "o": [
+     "Oturum sunucuda tutulduğu için kullanıcının oturumu anında iptal edilebilir",
+     "Sunucunun hiçbir durum bilgisi tutmasına gerek kalmaz",
+     "Birden fazla sunucuya ölçeklemek için hiçbir ek altyapı gerekmez",
+     "Token'ın içinde tüm kullanıcı bilgileri taşınır"
+    ],
+    "e": "JWT'de token süresi dolana kadar geçerlidir; session'da sunucu kaydı silmek yeterlidir."
+   }
+  ],
+  "life": "Session vestiyer fişi gibidir: sunucu ceketini (veriyi) saklar, sana sadece numara (session id cookie) verir. Token ise kendi pasaportundur: bilgilerin üstünde ve mühürlü, sunucunun bir şey saklamasına gerek yok. Cookie ise bu fişi/pasaportu cebinde taşıdığın yerdir.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🍪",
+    "c": "blue",
+    "t": "Cookie: tarayıcının her istekte otomatik gönderdiği küçük veri."
+   },
+   {
+    "e": "🗄️",
+    "c": "yellow",
+    "t": "Session: veri sunucuda tutulur, cookie'de sadece session ID olur. İptal etmek kolaydır."
+   },
+   {
+    "e": "🎫",
+    "c": "yellow",
+    "t": "Token (JWT): veri token'ın içindedir, sunucu bir şey saklamaz. Ölçeklemek kolaydır."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "JWT süresi dolmadan iptal etmek zordur."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Web uygulamasında HttpOnly cookie + session; mobil ve API için token."
+   }
+  ]
+ },
+ {
+  "id": "net7",
+  "cat": "Ağ & Web",
+  "prio": 2,
+  "q": "WebSocket, long polling ve REST arasındaki fark nedir? gRPC nedir?",
+  "a": "Klasik HTTP (REST) istek-yanıt modelindedir: İletişimi her zaman istemci başlatır, sunucu yanıt verir ve kendiliğinden istemciye veri gönderemez. Gerçek zamanlı güncellemeler için çeşitli teknikler vardır.\n\nShort polling: İstemci belirli aralıklarla (ör. her 5 saniyede) 'yeni bir şey var mı?' diye istek atar. Basittir ama çoğu istek boşa gider ve güncellemeler gecikmeli gelir. Long polling: İstemci istek atar; sunucu yeni veri olana kadar (veya bir zaman aşımına kadar) yanıtı bekletir, veri gelince yanıt döner ve istemci hemen yeni bir istek açar. Daha az boş istek yapar ama her mesaj için yeni bir HTTP isteği maliyeti vardır. Server-Sent Events (SSE): Tek yönlü (sunucudan istemciye) sürekli bir HTTP akışıdır; bildirimler, canlı skor ve LLM yanıt akışı (streaming) için uygundur; otomatik yeniden bağlanma vardır.\n\nWebSocket: Bir HTTP isteğiyle başlayan (Upgrade başlığı) ve sonra kalıcı, tam çift yönlü (full-duplex) bir TCP bağlantısına dönüşen protokoldür (ws://, wss://). Bağlantı açık kaldığı sürece hem istemci hem sunucu istediği an düşük ek yükle mesaj gönderebilir. Sohbet uygulamaları, çok oyunculu oyunlar, canlı ortak düzenleme, finans fiyat akışları için idealdir. Zorlukları: Her bağlantı sunucuda kaynak tutar; load balancer ve proxy ayarları, yeniden bağlanma ve çoklu sunucuda mesaj dağıtımı (backplane) gerekir. ASP.NET Core'da SignalR bu karmaşıklığı soyutlar.\n\ngRPC: Google'ın geliştirdiği, HTTP/2 üzerinde çalışan yüksek performanslı bir RPC (uzak prosedür çağrısı) framework'üdür. Servis ve mesajlar Protocol Buffers (.proto dosyaları) ile tanımlanır ve farklı diller için istemci/sunucu kodu otomatik üretilir (güçlü tipli sözleşme). Veri JSON yerine ikili (binary) formatta serileştirildiği için daha küçük ve hızlıdır. HTTP/2 sayesinde tek bağlantıda çoklu eşzamanlı çağrı ve tek yönlü, çift yönlü streaming destekler. Mikroservisler arası iç iletişim için idealdir; tarayıcı desteği sınırlıdır (gRPC-Web gerekir) ve ikili format insan tarafından okunması zordur. Bu yüzden dışa açık API'ler için genelde REST, iç servisler arası yüksek performanslı iletişim için gRPC tercih edilir.",
+  "points": [
+   "REST: istek-yanıt, sunucu kendiliğinden gönderemez",
+   "Short polling (boşa istek), long polling (yanıtı bekletme), SSE (tek yönlü akış)",
+   "WebSocket: HTTP Upgrade ile kalıcı, full-duplex bağlantı; chat, oyun, canlı veri; SignalR",
+   "gRPC: HTTP/2 + Protocol Buffers, binary, kod üretimi, streaming",
+   "Dış API'de REST, iç servisler arası gRPC; gRPC tarayıcıda sınırlı"
+  ],
+  "kw": [
+   "websocket",
+   "long polling",
+   "server sent events",
+   "sse",
+   "grpc",
+   "protocol buffers",
+   "http/2",
+   "real time",
+   "polling"
+  ],
+  "mcq": [
+   {
+    "q": "Bir sohbet uygulamasında hem istemcinin hem sunucunun herhangi bir anda düşük gecikmeyle mesaj gönderebilmesi için en uygun teknoloji hangisidir?",
+    "o": [
+     "WebSocket – kalıcı, tam çift yönlü bağlantı",
+     "Her 30 saniyede bir short polling",
+     "Server-Sent Events – sadece sunucudan istemciye",
+     "Her mesaj için ayrı bir REST POST isteği ve sayfa yenileme"
+    ],
+    "e": "SSE tek yönlüdür; polling gecikmeli ve israflıdır. WebSocket her iki yönde anlık iletişim sağlar."
+   },
+   {
+    "q": "gRPC'nin REST/JSON'a göre mikroservisler arası iletişimde avantajı hangisidir?",
+    "o": [
+     "Protocol Buffers ile ikili, küçük ve hızlı serileştirme; .proto'dan güçlü tipli kod üretimi ve HTTP/2 streaming",
+     "Tüm tarayıcılarda ek bir araç veya proxy gerektirmeden doğrudan çalışması",
+     "Mesajların JSON olarak taşınması sayesinde insan tarafından kolayca okunabilmesi",
+     "HTTP/1.1'e özel olarak tasarlanmış olması ve eski altyapılarla tam uyumu"
+    ],
+    "e": "Tarayıcı desteği ve okunabilirlik REST/JSON'ın avantajlarıdır; gRPC HTTP/2 üzerinde çalışır."
+   }
+  ],
+  "life": "REST: Her seferinde dükkana gidip 'paketim geldi mi?' diye sormak. Long polling: Gidip 'gelince haber ver' deyip tezgahta beklemek. WebSocket: Dükkanla aranızda sürekli açık bir telefon hattı; iki taraf da istediği an konuşur (chat, canlı skor).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🔁",
+    "c": "blue",
+    "t": "REST: istemci sorar, sunucu cevaplar. Sunucu kendiliğinden konuşamaz."
+   },
+   {
+    "e": "⏳",
+    "c": "yellow",
+    "t": "Long polling: istek açık bekletilir, veri gelince yanıt döner. Geçici bir çözümdür."
+   },
+   {
+    "e": "🔌",
+    "c": "green",
+    "t": "WebSocket: kalıcı, çift yönlü bir hat. Sohbet ve canlı skor için."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "gRPC: HTTP/2 üzerinde Protobuf ile ikili veri. Mikroservisler arasında hızlı ve sözleşmeli."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "İhtiyaca göre seç: anlık mı, tek yönlü mü, servisler arası mı?"
+   }
+  ]
+ },
+ {
+  "id": "net8",
+  "cat": "Ağ & Web",
+  "prio": 2,
+  "q": "Load balancer nedir? Yük dengeleme algoritmaları nelerdir?",
+  "a": "Load balancer (yük dengeleyici), gelen trafiği birden fazla sunucuya dağıtan bir bileşendir. Amaçları: Yatay ölçekleme (tek bir sunucunun kaldıramayacağı yükü birden fazla sunucuya yaymak), yüksek erişilebilirlik (health check ile çöken sunucuya trafik göndermeyi bırakmak), kesintisiz dağıtım (rolling deployment sırasında sunucuları sırayla devreden çıkarmak) ve tek giriş noktası sağlamak. Ayrıca SSL/TLS sonlandırma (şifre çözme yükünü uygulama sunucularından almak), sıkıştırma ve basit DDoS koruması yapabilir. Örnekler: Nginx, HAProxy, AWS ELB/ALB, Azure Load Balancer ve Application Gateway, Kubernetes Service ve Ingress.\n\nKatmanlar: L4 (taşıma katmanı) load balancer'lar sadece IP adresi ve port bilgisine bakarak TCP/UDP bağlantılarını dağıtır; çok hızlıdır. L7 (uygulama katmanı) load balancer'lar HTTP içeriğini okur; URL yoluna (/api → API sunucuları, /images → statik sunucular), başlıklara veya cookie'lere göre yönlendirme yapabilir.\n\nAlgoritmalar: Round Robin (istekleri sırayla her sunucuya dağıtır; sunucular eşit güçteyse uygundur), Weighted Round Robin (daha güçlü sunuculara orantılı olarak daha fazla istek verir), Least Connections (o anda en az aktif bağlantısı olan sunucuya gönderir; istek süreleri çok farklıysa daha adildir), Least Response Time, IP Hash (istemcinin IP'sinin hash'ine göre hep aynı sunucuya gönderir; doğal bir sticky session sağlar), Random ve 'power of two choices' (rastgele iki sunucu seçip daha az yüklü olanı almak). Consistent hashing, sunucu eklenip çıkarıldığında anahtarların çok azının yer değiştirmesini sağlar; dağıtık cache'lerde kullanılır.\n\nSticky session (session affinity): Aynı kullanıcının isteklerinin hep aynı sunucuya gitmesidir; oturum verisi sunucu belleğinde tutuluyorsa gerekir. Ama yük dengesizliği yaratır ve o sunucu çökerse oturum kaybolur. Daha iyi çözüm uygulamayı stateless yapmak ve oturum verisini Redis gibi paylaşılan bir depoda tutmaktır. Load balancer'ın kendisinin tek hata noktası olmaması için yedekli (active-passive veya active-active) çalıştırılır.",
+  "points": [
+   "Trafiği birden fazla sunucuya dağıtır: ölçekleme, yüksek erişilebilirlik, health check, SSL sonlandırma",
+   "L4 (IP/port) vs L7 (HTTP yolu, başlık, cookie)",
+   "Algoritmalar: round robin, weighted, least connections, IP hash, consistent hashing",
+   "Sticky session dengesizlik ve kayıp riski → stateless uygulama + Redis",
+   "Load balancer'ın kendisi yedekli olmalı; örnekler: Nginx, HAProxy, AWS ALB, K8s Ingress"
+  ],
+  "kw": [
+   "load balancer",
+   "yük dengeleyici",
+   "load balancing",
+   "round robin",
+   "least connections",
+   "sticky session",
+   "horizontal scaling",
+   "consistent hashing"
+  ],
+  "mcq": [
+   {
+    "q": "İstek işleme sürelerinin çok farklı olduğu bir sistemde (bazı istekler 10 ms, bazıları 10 sn) hangi yük dengeleme algoritması daha adil dağıtım sağlar?",
+    "o": [
+     "Least Connections – o anda en az aktif bağlantısı olan sunucuya göndermek",
+     "Round Robin – sırayla her sunucuya göndermek",
+     "IP Hash – istemci IP'sine göre sabit sunucuya göndermek",
+     "İlk sunucuya tüm istekleri göndermek"
+    ],
+    "e": "Round Robin istek sayısını eşitler ama uzun süren istekler bir sunucuda birikebilir; Least Connections anlık yükü dikkate alır."
+   },
+   {
+    "q": "Sticky session yerine uygulamayı stateless yapıp oturum verisini Redis'te tutmanın avantajı nedir?",
+    "o": [
+     "Her istek herhangi bir sunucuya gidebilir; yük dengeli dağılır ve bir sunucu çöktüğünde oturumlar kaybolmaz",
+     "Redis kullanmak load balancer'a olan ihtiyacı tamamen ortadan kaldırır",
+     "Sunucuların hiç bellek kullanmamasını ve daha ucuz donanımda çalışmasını sağlar",
+     "Kullanıcıların her istekte tekrar giriş yapmasını zorunlu kılarak güvenliği artırır"
+    ],
+    "e": "Stateless sunucular birbirinin yerine geçebilir; bu hem ölçeklemeyi hem dayanıklılığı artırır."
+   }
+  ],
+  "life": "Load balancer bir bankanın sıramatik sistemidir: müşterileri boş veznelere dağıtır. Round robin: sırayla her vezneye bir müşteri. Least connections: en boş vezneye. Bir vezne kapanırsa (health check) oraya müşteri yollanmaz.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🚦",
+    "c": "blue",
+    "t": "Load balancer: gelen trafiği sunuculara dağıtan bir trafik polisi."
+   },
+   {
+    "e": "🔄",
+    "c": "yellow",
+    "t": "Round robin: sırayla. Weighted: güçlü sunucuya daha fazla."
+   },
+   {
+    "e": "📉",
+    "c": "yellow",
+    "t": "Least connections: en az meşgul olana. İşlem süreleri değişkense idealdir."
+   },
+   {
+    "e": "#️⃣",
+    "c": "yellow",
+    "t": "IP hash: aynı kullanıcı aynı sunucuya gider."
+   },
+   {
+    "e": "❤️",
+    "c": "green",
+    "t": "Health check ile çöken sunucu dağıtımdan çıkarılır."
+   }
+  ]
+ }
+]

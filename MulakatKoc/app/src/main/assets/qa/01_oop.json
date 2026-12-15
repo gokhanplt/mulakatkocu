@@ -1,0 +1,1014 @@
+[
+ {
+  "id": "oop1",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "OOP'nin 4 temel prensibini anlat.",
+  "a": "Nesne yönelimli programlamanın dört temel prensibi Encapsulation (kapsülleme), Inheritance (kalıtım), Polymorphism (çok biçimlilik) ve Abstraction (soyutlama)'dır. Amaç; gerçek dünyadaki kavramları veri + davranış birlikteliği olan nesnelerle modelleyip kodu daha anlaşılır, yeniden kullanılabilir ve değişime dayanıklı hale getirmektir.\n\nKapsülleme, nesnenin iç durumunu dışarıya kapatıp sadece kontrollü üyeler (property, metot) üzerinden erişim vermektir; böylece nesne geçersiz bir duruma sokulamaz. Kalıtım, ortak alan ve davranışı bir üst sınıfta toplayıp alt sınıfların bunu miras almasıdır ve 'is-a' (bir ... dır) ilişkisini ifade eder. Çok biçimlilik, aynı arayüz/üst tip üzerinden yapılan çağrının, nesnenin gerçek tipine göre farklı davranmasıdır (override ile runtime, overload ile compile-time). Soyutlama ise kullanıcıdan gereksiz detayı gizleyip sadece 'ne yaptığını' gösteren bir sözleşme (interface, abstract class) sunmaktır.\n\nMülakatta her prensibi bir cümleyle tanımlayıp küçük bir örnekle (ör. Shape → Circle/Square ve Area() metodu) bağlamak en etkili anlatımdır.",
+  "points": [
+   "Encapsulation: veriyi gizle, erişimi property/metotla kontrol et",
+   "Inheritance: ortak davranışı üst sınıftan miras al, is-a ilişkisi",
+   "Polymorphism: aynı çağrı farklı nesnede farklı davranır (override/overload)",
+   "Abstraction: detayı gizle, interface/abstract class ile sözleşme sun"
+  ],
+  "kw": [
+   "oop",
+   "nesne yönelimli programlama",
+   "4 prensip",
+   "object oriented"
+  ],
+  "code": "abstract class Shape { public abstract double Area(); }\nclass Circle : Shape {\n  private readonly double _r;           // encapsulation\n  public Circle(double r) => _r = r;\n  public override double Area() => Math.PI * _r * _r; // polymorphism\n}\nShape s = new Circle(2);  // abstraction: Shape üzerinden çalışırız\nConsole.WriteLine(s.Area());",
+  "fu": "Kapsülleme ile soyutlama arasındaki fark nedir?",
+  "fa": "Kapsülleme bir uygulama tekniğidir: veriyi private yapıp erişimi kontrol ederek nesnenin bütünlüğünü korur. Soyutlama ise bir tasarım düşüncesidir: kullanıcıya sadece ne yapıldığını gösterip nasıl yapıldığını gizler. Kapsülleme 'içeriyi koru', soyutlama 'dışarıya sade bir yüz göster' der; genelde birlikte kullanılırlar.",
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi OOP'nin dört temel prensibinden biri DEĞİLDİR?",
+    "o": [
+     "Recursion (özyineleme)",
+     "Encapsulation (kapsülleme)",
+     "Polymorphism (çok biçimlilik)",
+     "Abstraction (soyutlama)"
+    ],
+    "e": "Dört prensip Encapsulation, Inheritance, Polymorphism ve Abstraction'dır. Recursion bir algoritma tekniğidir, OOP prensibi değildir."
+   },
+   {
+    "q": "Bir alt sınıfın üst sınıftaki virtual metodu kendi davranışıyla değiştirmesi hangi prensibin örneğidir?",
+    "o": [
+     "Polymorphism – runtime (override) çok biçimlilik",
+     "Encapsulation – verinin gizlenmesi",
+     "Composition – nesnelerin birleştirilmesi",
+     "Overloading – aynı isimde farklı parametreli metotlar"
+    ],
+    "e": "Override edilen metot, referansın tipine değil nesnenin gerçek tipine göre çalışır; bu runtime polymorphism'dir."
+   }
+  ],
+  "life": "Bir araba düşün. Kapsülleme: motorun içi kaputun altında, sen sadece pedala basarsın. Kalıtım: 'Elektrikli araba' da bir arabadır, tekerlek ve direksiyonu miras alır. Çok biçimlilik: 'Çalıştır' butonu benzinlide motoru, elektriklide bataryayı devreye sokar. Soyutlama: Ehliyet sana direksiyon-pedal arayüzünü öğretir, enjeksiyonun nasıl çalıştığını değil.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "📦",
+    "c": "blue",
+    "t": "OOP'yi bir araba fabrikası gibi düşün."
+   },
+   {
+    "e": "💊",
+    "c": "yellow",
+    "t": "Encapsulation: motorun içi kaputun altında gizli, sen sadece pedala basarsın."
+   },
+   {
+    "e": "🎛️",
+    "c": "yellow",
+    "t": "Abstraction: direksiyonun nasıl çalıştığını bilmeden sürersin."
+   },
+   {
+    "e": "👪",
+    "c": "yellow",
+    "t": "Inheritance: Sedan ve SUV, ortak 'Araba' özelliklerini miras alır."
+   },
+   {
+    "e": "🎭",
+    "c": "yellow",
+    "t": "Polymorphism: 'Çalıştır' dersin; benzinli de elektrikli de kendi yolunca çalışır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "4 prensip: kapsülle, soyutla, miras al, çok biçimli davran."
+   }
+  ]
+ },
+ {
+  "id": "oop2",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Encapsulation (kapsülleme) nedir? Örnek ver.",
+  "a": "Kapsülleme, bir nesnenin verisini (alanlarını) ve bu veri üzerinde çalışan davranışı tek bir birimde toplayıp, iç durumu dışarıdan doğrudan değiştirilemez hale getirmektir. Alanlar private tutulur; okuma/yazma public property veya metotlar üzerinden yapılır.\n\nFaydası: Nesne her zaman geçerli bir durumda kalır, çünkü değişiklikler doğrulama (validation) içeren metotlardan geçer. Ayrıca iç uygulama değişse bile (ör. bakiyeyi decimal yerine kuruş cinsinden long tutmak) dışarıdaki kod etkilenmez; bu da bakım kolaylığı ve gevşek bağlılık sağlar.\n\nÖrneğin bir banka hesabında Balance alanını public yaparsanız herkes negatif değer atayabilir. Bunun yerine bakiyeyi private tutup sadece Deposit/Withdraw metotlarıyla, kurallara uyarak değiştirirsiniz.",
+  "points": [
+   "Alanlar private, erişim public property/metot ile",
+   "Setter/metot içinde doğrulama yapılarak geçersiz durum engellenir",
+   "İç uygulama değişse de dış kod etkilenmez",
+   "Veri ve davranış aynı sınıfta birleşir"
+  ],
+  "kw": [
+   "encapsulation",
+   "kapsülleme",
+   "private field",
+   "bilgi gizleme",
+   "information hiding"
+  ],
+  "code": "public class Account {\n  private decimal _balance;\n  public decimal Balance => _balance;      // sadece okuma\n  public void Deposit(decimal amount) {\n    if (amount <= 0) throw new ArgumentException(\"Tutar pozitif olmalı\");\n    _balance += amount;\n  }\n  public void Withdraw(decimal amount) {\n    if (amount > _balance) throw new InvalidOperationException(\"Yetersiz bakiye\");\n    _balance -= amount;\n  }\n}",
+  "fu": "Public field yerine auto-property (public int X { get; set; }) kullanmak kapsülleme sağlar mı?",
+  "fa": "Tek başına tam sağlamaz, çünkü herkes yine istediği değeri atayabilir. Ancak property kullanmak ileride setter'a doğrulama eklemeyi veya setter'ı private/init yapmayı, dışarıdaki kodu bozmadan mümkün kılar. Gerçek kapsülleme için setter'ı kısıtlamak (private set, init) ve durumu anlamlı metotlarla değiştirmek gerekir.",
+  "mcq": [
+   {
+    "q": "Kapsüllemenin temel amacı nedir?",
+    "o": [
+     "Nesnenin iç durumunu gizleyip yalnızca kontrollü üyeler üzerinden değiştirilmesini sağlamak",
+     "Bir sınıfın başka bir sınıftan alan ve metot miras almasını sağlamak",
+     "Aynı isimli metodun farklı parametrelerle tanımlanmasına izin vermek",
+     "Bir sınıftan sadece tek bir nesne oluşturulmasını garanti etmek"
+    ],
+    "e": "Kapsülleme = veri gizleme + kontrollü erişim. Diğer şıklar sırasıyla kalıtım, overloading ve Singleton'ı tarif ediyor."
+   }
+  ],
+  "life": "ATM'yi düşün: Kasadaki paraya elini sokamazsın (private alan). Sadece kart + şifre ile 'ParaÇek()' metodunu kullanırsın; ATM bakiyen yetmiyorsa işlemi reddeder. Kapsülleme budur: veriyi koru, erişimi kurallı kapıdan ver.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🏦",
+    "c": "blue",
+    "t": "Bir banka hesabı sınıfı var: Bakiye alanı public."
+   },
+   {
+    "e": "😱",
+    "c": "red",
+    "t": "Biri doğrudan Bakiye = -5000 yazıyor. Kimse engellemiyor."
+   },
+   {
+    "e": "🔒",
+    "c": "yellow",
+    "t": "Bakiye private yapılıyor, değişiklik sadece ParaYatir() ve ParaCek() üzerinden."
+   },
+   {
+    "e": "🧐",
+    "c": "yellow",
+    "t": "ParaCek() içinde kontrol: bakiye yetmiyorsa hata."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Encapsulation: veri saklanır, sadece kurallı kapılardan erişilir."
+   }
+  ]
+ },
+ {
+  "id": "oop3",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Erişim belirleyicileri (access modifiers) nelerdir?",
+  "a": "C#'ta erişim belirleyicileri bir tipin veya üyenin nereden görülebileceğini belirler. public: her yerden erişilir. private: yalnızca tanımlandığı sınıfın içinden erişilir. protected: tanımlandığı sınıf ve ondan türeyen sınıflardan erişilir. internal: aynı assembly (proje/DLL) içinden erişilir.\n\nİki birleşik belirleyici vardır: protected internal, 'aynı assembly içindeki herkes VEYA başka assembly'deki türetilmiş sınıflar' demektir (birleşim, OR). private protected ise 'yalnızca aynı assembly içindeki türetilmiş sınıflar' demektir (kesişim, AND).\n\nVarsayılanlar: sınıf üyeleri için private, üst seviye (namespace altındaki) sınıflar için internal'dır. Interface üyeleri varsayılan olarak public'tir. İyi pratik, en kısıtlayıcı erişimle başlayıp ihtiyaç oldukça açmaktır (principle of least privilege).",
+  "points": [
+   "public: her yerden",
+   "private: sadece aynı sınıf (üyeler için varsayılan)",
+   "protected: sınıf + türetilmiş sınıflar",
+   "internal: aynı assembly (üst seviye sınıf için varsayılan)",
+   "protected internal = OR, private protected = AND"
+  ],
+  "kw": [
+   "access modifier",
+   "erişim belirleyici",
+   "public",
+   "private",
+   "protected",
+   "internal"
+  ],
+  "fu": "protected internal ile private protected arasındaki fark nedir?",
+  "fa": "protected internal iki kümenin birleşimidir: aynı assembly'deki her sınıf ya da herhangi bir assembly'deki türetilmiş sınıf erişebilir. private protected ise kesişimdir: sadece aynı assembly içinde olan VE sınıftan türeyen tipler erişebilir. Yani private protected daha kısıtlayıcıdır.",
+  "mcq": [
+   {
+    "q": "C#'ta bir sınıf üyesine erişim belirleyici yazılmazsa varsayılan erişim nedir?",
+    "o": [
+     "private",
+     "public",
+     "internal",
+     "protected"
+    ],
+    "e": "Sınıf ve struct üyeleri için varsayılan private'tır. Namespace seviyesindeki tipler için varsayılan internal'dır."
+   },
+   {
+    "q": "Yalnızca aynı assembly içindeki türetilmiş sınıfların erişebildiği belirleyici hangisidir?",
+    "o": [
+     "private protected",
+     "protected internal",
+     "internal",
+     "protected"
+    ],
+    "e": "private protected = protected AND internal. protected internal ise OR mantığıyla çalışır ve daha geniştir."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🏠",
+    "c": "blue",
+    "t": "Erişim belirleyicileri bir evin kapıları gibi."
+   },
+   {
+    "e": "🌍",
+    "c": "green",
+    "t": "public: sokak kapısı, herkes girer."
+   },
+   {
+    "e": "🔐",
+    "c": "red",
+    "t": "private: yatak odası, sadece sınıfın kendisi."
+   },
+   {
+    "e": "👨‍👧",
+    "c": "yellow",
+    "t": "protected: aile odası, sınıf ve ondan türeyenler."
+   },
+   {
+    "e": "🏢",
+    "c": "yellow",
+    "t": "internal: apartman ortak alanı, sadece aynı assembly."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Varsayılan kural: en kısıtlıyla başla, gerekirse aç."
+   }
+  ]
+ },
+ {
+  "id": "oop4",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "const ile readonly farkı nedir?",
+  "a": "const derleme zamanı sabitidir: değeri tanımlandığı yerde verilmek zorundadır ve sadece primitif tipler, string veya null olabilir. Derleyici const değerini kullanıldığı her yere doğrudan gömer (inline). const üyeler örtük olarak static'tir.\n\nreadonly ise çalışma zamanı sabitidir: değeri tanımlandığı yerde veya constructor içinde atanabilir, sonra değiştirilemez. Her tipte olabilir (ör. readonly List<int>, readonly DateTime). Örneğe (instance) özgüdür; ister static readonly yapılabilir.\n\nÖnemli bir tuzak: Başka bir assembly'deki public const değerini değiştirirseniz, onu kullanan assembly yeniden derlenmedikçe eski değeri kullanmaya devam eder, çünkü değer gömülmüştür. Bu yüzden değişebilecek public sabitler için static readonly tercih edilir. Ayrıca readonly bir referans tipinin kendisi değil, referansı sabittir; listeye eleman eklenebilir.",
+  "points": [
+   "const: derleme zamanı, tanımda atanır, örtük static",
+   "readonly: çalışma zamanı, tanımda veya constructor'da atanır",
+   "const sadece primitif/string; readonly her tip",
+   "const değeri çağıran assembly'ye gömülür (versiyonlama tuzağı)",
+   "readonly referansı sabitler, nesnenin içi değişebilir"
+  ],
+  "kw": [
+   "const",
+   "readonly",
+   "static readonly",
+   "sabit"
+  ],
+  "code": "public class Config {\n  public const int MaxRetry = 3;                 // derleme zamanı\n  public static readonly DateTime Started = DateTime.UtcNow; // çalışma zamanı\n  private readonly ILogger _log;\n  public Config(ILogger log) => _log = log;      // constructor'da atanabilir\n}",
+  "fu": "private const ile private static readonly arasında performans farkı var mı?",
+  "fa": "const değeri derleme zamanında gömüldüğü için bellekte bir alan okuması gerekmez, ama fark ihmal edilebilir. JIT static readonly değerleri de sabit gibi optimize edebilir. Seçimi performans değil anlam belirlemeli: gerçekten hiç değişmeyen matematiksel sabitler için const, çalışma zamanında hesaplanan veya karmaşık tipteki değerler için static readonly.",
+  "mcq": [
+   {
+    "q": "readonly bir alan hangi noktalarda değer alabilir?",
+    "o": [
+     "Tanımlandığı satırda veya sınıfın constructor'ı içinde",
+     "Sadece tanımlandığı satırda, derleme zamanında",
+     "Sınıfın herhangi bir metodunda, bir kez",
+     "Sadece static constructor içinde"
+    ],
+    "e": "readonly alan tanımda veya constructor'da atanır; sonrasında değiştirilemez. Derleme zamanında zorunlu atama const'un özelliğidir."
+   },
+   {
+    "q": "Bir kütüphanedeki public const değeri değiştirip sadece kütüphaneyi yeniden derlerseniz ne olur?",
+    "o": [
+     "Kütüphaneyi kullanan ve yeniden derlenmeyen projeler eski değeri kullanmaya devam eder",
+     "Tüm projeler yeni değeri otomatik olarak çalışma zamanında okur",
+     "Kullanan projeler çalışma zamanında hata fırlatır",
+     "Değer readonly'ye dönüşür ve uyarı verilir"
+    ],
+    "e": "const değerleri derleme sırasında kullanıldıkları yere kopyalanır. Bu yüzden değişebilecek public sabitler için static readonly önerilir."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🧱",
+    "c": "blue",
+    "t": "const: derleme anında sabitlenir. Örnek: const double Pi = 3.14"
+   },
+   {
+    "e": "🏗️",
+    "c": "blue",
+    "t": "readonly: çalışma anında, constructor içinde bir kez atanır."
+   },
+   {
+    "e": "📅",
+    "c": "yellow",
+    "t": "Uygulama başlangıç zamanı gibi değerler const olamaz ama readonly olabilir."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "public const değeri değişirse, onu kullanan diğer DLL'ler yeniden derlenmeden eski değeri görür."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Gerçekten hiç değişmeyecekse const, diğer durumlarda readonly."
+   }
+  ]
+ },
+ {
+  "id": "oop5",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Polimorfizmi (çok biçimlilik) anlat.",
+  "a": "Polimorfizm, aynı arayüz veya üst tip üzerinden yapılan bir çağrının, nesnenin gerçek tipine göre farklı davranış sergilemesidir. İki türü vardır.\n\nRuntime (dinamik) polimorfizm: Üst sınıfta virtual/abstract tanımlanan metot alt sınıfta override edilir. Hangi metodun çalışacağına çalışma zamanında, nesnenin gerçek tipine bakılarak (virtual method table üzerinden) karar verilir. Örneğin List<Shape> içindeki her elemanın Area() metodu, Circle ise daire, Square ise kare formülüyle çalışır.\n\nCompile-time (statik) polimorfizm: Method overloading (aynı isim, farklı parametre listesi) ve operator overloading ile sağlanır; hangi metodun çağrılacağına derleyici karar verir. Generic'ler de bir tür statik polimorfizm sayılır.\n\nFaydası: Yeni bir tip eklemek için mevcut kodu değiştirmek gerekmez (Open/Closed prensibi). if/switch ile tip kontrolü yapmak yerine davranış nesnenin kendisine bırakılır.",
+  "points": [
+   "Runtime: virtual/abstract + override, gerçek tipe göre karar",
+   "Compile-time: method overloading, operator overloading",
+   "Üst tip referansıyla alt tip nesnesi kullanılır",
+   "if/switch ile tip kontrolünü ortadan kaldırır, Open/Closed'u destekler"
+  ],
+  "kw": [
+   "polymorphism",
+   "polimorfizm",
+   "çok biçimlilik",
+   "override",
+   "overload"
+  ],
+  "code": "List<Shape> shapes = new() { new Circle(1), new Square(2) };\nforeach (var s in shapes)\n  Console.WriteLine(s.Area()); // her nesne kendi Area() metodunu çalıştırır\n\n// compile-time\nint Sum(int a, int b) => a + b;\ndouble Sum(double a, double b) => a + b;",
+  "fu": "override ile new anahtar kelimesiyle metot gizleme (method hiding) arasındaki fark nedir?",
+  "fa": "override, üst sınıftaki virtual metodu gerçekten değiştirir; referans üst tipte olsa bile alt sınıfın metodu çalışır. new ile gizlemede ise iki ayrı metot vardır ve hangisinin çalışacağını referansın derleme zamanındaki tipi belirler: Base b = new Derived(); b.M() çağrısı Base'in metodunu çalıştırır. Bu yüzden new polimorfik değildir ve genelde kafa karıştırıcıdır.",
+  "mcq": [
+   {
+    "q": "Method overloading hangi tür polimorfizmdir?",
+    "o": [
+     "Derleme zamanı (statik) polimorfizm",
+     "Çalışma zamanı (dinamik) polimorfizm",
+     "Parametrik olmayan kalıtım",
+     "Polimorfizm değildir, sadece isimlendirme kuralıdır"
+    ],
+    "e": "Overload edilen metotlardan hangisinin çağrılacağına derleyici parametre tiplerine bakarak karar verir."
+   },
+   {
+    "q": "Base b = new Derived(); b.Print(); — Print, Base'de virtual ve Derived'da override ise hangi metot çalışır?",
+    "o": [
+     "Derived sınıfındaki Print",
+     "Base sınıfındaki Print",
+     "Derleme hatası oluşur",
+     "Önce Base sonra Derived'ın Print metodu çalışır"
+    ],
+    "e": "Override edilen metotlarda nesnenin gerçek tipi (Derived) belirleyicidir. new ile gizlenmiş olsaydı Base'inki çalışırdı."
+   }
+  ],
+  "life": "Bir 'Ödeme Yap' butonu düşün. Aynı butona basarsın; kredi kartında banka provizyonu, havalede IBAN transferi, kapıda ödemede kurye notu çalışır. Çağıran taraf (kasiyer) tek bir şey bilir: Öde(). Hangi davranışın çalışacağına nesnenin gerçek tipi karar verir.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🐾",
+    "c": "blue",
+    "t": "Elinde bir Hayvan listesi var: kedi, köpek, kuş."
+   },
+   {
+    "e": "📣",
+    "c": "yellow",
+    "t": "Her birine aynı komutu veriyorsun: SesCikar()."
+   },
+   {
+    "e": "🐱",
+    "c": "green",
+    "t": "Kedi miyavlar, köpek havlar, kuş öter."
+   },
+   {
+    "e": "🎭",
+    "c": "yellow",
+    "t": "Çağıran kod kimin ne olduğunu bilmek zorunda değil."
+   },
+   {
+    "e": "⚙️",
+    "c": "blue",
+    "t": "Runtime: virtual/override. Compile time: overloading."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Polimorfizm: tek arayüz, çok davranış."
+   }
+  ]
+ },
+ {
+  "id": "oop6",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Inheritance (kalıtım) nedir? Ne zaman kullanılmalı?",
+  "a": "Kalıtım, bir sınıfın (alt/derived sınıf) başka bir sınıfın (üst/base sınıf) alan ve metotlarını miras alıp üzerine eklemeler veya değişiklikler yapabilmesidir. 'is-a' ilişkisini ifade eder: Dog bir Animal'dır. Ortak kodun tek yerde toplanmasını ve polimorfizmi mümkün kılar.\n\nC#'ta bir sınıf yalnızca tek bir sınıftan kalıtım alabilir (single inheritance), ama birden fazla interface uygulayabilir. Çoklu kalıtım, 'diamond problem' (iki üst sınıfta aynı metot olması belirsizliği) yüzünden desteklenmez.\n\nNe zaman dikkatli olmalı: Kalıtım sıkı bağlılık (tight coupling) yaratır; üst sınıftaki değişiklik tüm alt sınıfları etkiler (fragile base class). Derin hiyerarşiler anlaşılması zor kod üretir. Bu yüzden 'composition over inheritance' önerilir: gerçek bir is-a ilişkisi yoksa, yalnızca kod paylaşmak için kalıtım yerine nesneyi başka nesnelerden oluşturmak (has-a) tercih edilmelidir. Alt sınıf, üst sınıfın yerine sorunsuz kullanılabilmelidir (Liskov).",
+  "points": [
+   "is-a ilişkisi, ortak kodun üst sınıfta toplanması",
+   "C#: tek sınıf kalıtımı, çoklu interface",
+   "Diamond problem nedeniyle çoklu sınıf kalıtımı yok",
+   "Sıkı bağlılık / fragile base class riski",
+   "Composition over inheritance; Liskov'a uyulmalı"
+  ],
+  "kw": [
+   "inheritance",
+   "kalıtım",
+   "miras",
+   "base class",
+   "composition over inheritance"
+  ],
+  "fu": "Composition over inheritance ne demek? Örnek verir misin?",
+  "fa": "Davranışı miras almak yerine, o davranışı sağlayan nesneyi alan olarak tutup ona delege etmektir (has-a). Örneğin ReportService'i FileLogger'dan türetmek yerine içine ILogger enjekte edersiniz. Böylece logger'ı çalışma zamanında değiştirebilir, test için mock'layabilir ve sınıf hiyerarşisini sığ tutarsınız.",
+  "mcq": [
+   {
+    "q": "C# neden birden fazla sınıftan kalıtımı desteklemez?",
+    "o": [
+     "İki üst sınıfta aynı üye olduğunda hangisinin kullanılacağı belirsizleşir (diamond problem)",
+     "Bellekte bir nesne yalnızca tek bir tip bilgisi tutabildiği için",
+     "Interface'ler zaten tüm metot gövdelerini sağladığı için",
+     "CLR, sınıfların kalıtım almasını desteklemediği için"
+    ],
+    "e": "Diamond problem belirsizliği nedeniyle C# tek sınıf kalıtımı + çoklu interface modelini seçmiştir."
+   },
+   {
+    "q": "'Composition over inheritance' ilkesine göre aşağıdakilerden hangisi daha doğrudur?",
+    "o": [
+     "Sadece kod paylaşmak için kalıtım yerine, işi yapan nesneyi alan olarak tutup ona delege etmek",
+     "Her sınıfı mutlaka soyut bir temel sınıftan türetmek",
+     "Kalıtım hiyerarşisini derinleştirerek tekrarları azaltmak",
+     "Interface kullanmak yerine tüm davranışı tek bir base class'a koymak"
+    ],
+    "e": "Kompozisyon gevşek bağlılık ve esneklik sağlar; kalıtım yalnızca gerçek is-a ilişkisinde tercih edilmelidir."
+   }
+  ],
+  "life": "Kalıtım 'is-a' ilişkisidir: Köpek BİR hayvandır. Ama 'Araba bir motordur' demek yanlıştır; araba bir motora SAHİPTİR (composition). Mirası aile soyağacı gibi düşün: dedenin her özelliği sana geçer, istemediklerin de. Bu yüzden 'has-a' ise kalıtım değil composition seç.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🧬",
+    "c": "blue",
+    "t": "Calisan sınıfında Ad, Maas, IzinHesapla() var."
+   },
+   {
+    "e": "👔",
+    "c": "yellow",
+    "t": "Yonetici : Calisan. Ortak her şeyi miras alır, sadece farkını ekler."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Gerçek bir 'bir ...dır' (is-a) ilişkisi varsa kalıtım doğru."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Sadece kod paylaşmak için miras alırsan sıkı bağımlılık oluşur."
+   },
+   {
+    "e": "🧩",
+    "c": "green",
+    "t": "Şüphedeysen kompozisyonu tercih et: 'has-a'."
+   }
+  ]
+ },
+ {
+  "id": "oop7",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Kalıtım alan sınıfta constructor'ların çalışma sırası nedir?",
+  "a": "Bir alt sınıf nesnesi oluşturulurken constructor'lar en üstten aşağıya doğru çalışır: önce base sınıfın constructor'ı, sonra derived sınıfın constructor'ı. Çünkü alt sınıf, üst sınıfın kurduğu duruma güvenir; temel önce hazır olmalıdır.\n\nAlan başlatıcıları (field initializer) için sıra biraz farklıdır: C#'ta önce derived sınıfın alan başlatıcıları, sonra base sınıfın alan başlatıcıları, sonra base constructor gövdesi, en son derived constructor gövdesi çalışır. Static constructor'lar ise tip ilk kullanıldığında bir kez çalışır.\n\nBase sınıfın parametresiz constructor'ı yoksa, alt sınıf ': base(...)' ile hangi constructor'ın çağrılacağını açıkça belirtmek zorundadır. Destructor (finalizer) sırası ise tam tersidir: önce derived, sonra base.\n\nTuzak: Base constructor içinden virtual bir metot çağırırsanız, override edilmiş versiyon derived constructor henüz çalışmadan çağrılır ve derived alanlar beklenen değerde olmayabilir.",
+  "points": [
+   "Constructor gövdeleri: önce base, sonra derived",
+   "Alan başlatıcıları: önce derived, sonra base (C#)",
+   "Parametresiz base ctor yoksa : base(...) zorunlu",
+   "Finalizer sırası tersine: derived sonra base",
+   "Base ctor'dan virtual metot çağırmak tehlikelidir"
+  ],
+  "kw": [
+   "constructor",
+   "yapıcı metot",
+   "base",
+   "ctor sırası"
+  ],
+  "code": "class A { public A() => Console.WriteLine(\"A\"); }\nclass B : A { public B() : base() => Console.WriteLine(\"B\"); }\nnew B(); // Çıktı: A, B",
+  "fu": "Base constructor içinden virtual metot çağırmak neden tehlikelidir?",
+  "fa": "Çünkü nesnenin gerçek tipi baştan itibaren derived olduğu için override edilmiş metot çalışır, ama derived constructor gövdesi henüz çalışmamıştır. Override metot, derived constructor'da atanacak alanları kullanıyorsa null veya varsayılan değerlerle karşılaşır; bu da NullReferenceException gibi zor bulunan hatalara yol açar.",
+  "mcq": [
+   {
+    "q": "class B : A olsun. new B() çağrıldığında constructor gövdeleri hangi sırayla çalışır?",
+    "o": [
+     "Önce A'nın, sonra B'nin constructor'ı",
+     "Önce B'nin, sonra A'nın constructor'ı",
+     "Sadece B'nin constructor'ı çalışır",
+     "Sıra derleyiciye bağlıdır, garanti edilmez"
+    ],
+    "e": "Temel sınıf önce kurulur; alt sınıf onun hazırladığı duruma dayanır."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🏗️",
+    "c": "blue",
+    "t": "new Kopek() dedin. Kopek : Hayvan."
+   },
+   {
+    "e": "1️⃣",
+    "c": "yellow",
+    "t": "Önce alan başlatıcılar: türeyen sınıftan tabana doğru."
+   },
+   {
+    "e": "2️⃣",
+    "c": "yellow",
+    "t": "Sonra constructor'lar: önce taban (Hayvan) çalışır."
+   },
+   {
+    "e": "3️⃣",
+    "c": "yellow",
+    "t": "En son türeyen sınıfın (Kopek) constructor gövdesi."
+   },
+   {
+    "e": "🏠",
+    "c": "green",
+    "t": "Ev gibi: önce temel, sonra katlar."
+   }
+  ]
+ },
+ {
+  "id": "oop8",
+  "cat": "OOP",
+  "prio": 3,
+  "q": "Interface ile abstract class farkı nedir? Hangisini ne zaman seçersin?",
+  "a": "Her ikisi de doğrudan örneklenemez (new ile oluşturulamaz) ve bir sözleşme tanımlar, ama amaçları farklıdır.\n\nAbstract class: Ortak bir temel uygulama sunar. Alan (field), constructor, gövdeli metotlar, abstract metotlar ve her türlü erişim belirleyicisi içerebilir. Bir sınıf yalnızca bir abstract class'tan türeyebilir. 'is-a' ilişkisi ve ortak durum (state) paylaşımı olan, yakından ilişkili tipler için uygundur (ör. Shape → Circle, Square).\n\nInterface: Sadece bir yetenek/sözleşme tanımlar ('can-do' ilişkisi). Alan ve constructor içeremez. C# 8 ile default interface method gelmiştir, ama durum tutamaz. Bir sınıf birden fazla interface uygulayabilir. Birbirinden bağımsız tiplerin aynı yeteneği paylaşması için uygundur (ör. IDisposable, IComparable, IRepository).\n\nSeçim: Ortak kod ve durum paylaşımı varsa abstract class; gevşek bağlılık, test edilebilirlik (mock), DI ve çoklu yetenek gerekiyorsa interface. Pratikte servis katmanında neredeyse her zaman interface tercih edilir; gerektiğinde interface'i uygulayan bir abstract base class da eklenebilir.",
+  "points": [
+   "Abstract class: alan, constructor, gövdeli metot; tek kalıtım; is-a",
+   "Interface: sadece sözleşme, durum yok; çoklu uygulama; can-do",
+   "C# 8+: interface'te default metot olabilir ama alan olamaz",
+   "İkisi de new ile örneklenemez",
+   "DI ve mock için interface, ortak kod için abstract class"
+  ],
+  "kw": [
+   "interface",
+   "abstract class",
+   "soyut sınıf",
+   "arayüz"
+  ],
+  "code": "public interface INotifier { Task SendAsync(string msg); }\n\npublic abstract class NotifierBase : INotifier {\n  protected readonly ILogger Log;\n  protected NotifierBase(ILogger log) => Log = log;\n  public async Task SendAsync(string msg) { Log.LogInformation(\"Gönderiliyor\"); await SendCore(msg); }\n  protected abstract Task SendCore(string msg);\n}",
+  "fu": "Default interface method geldikten sonra abstract class'a hâlâ ihtiyaç var mı?",
+  "fa": "Evet. Default interface method'lar daha çok mevcut bir interface'e geriye dönük uyumluluğu bozmadan yeni metot eklemek için tasarlandı. Interface hâlâ alan (instance state) ve constructor tutamaz, protected yardımcı durum paylaşamaz. Ortak durum ve şablon akışı (Template Method) gerekiyorsa abstract class doğru araçtır.",
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi abstract class'ta olup interface'te OLAMAZ?",
+    "o": [
+     "Instance alanı (field) ve constructor",
+     "Metot imzası",
+     "Property tanımı",
+     "Birden fazla tip tarafından uygulanabilme"
+    ],
+    "e": "Interface durum tutamaz; instance field ve constructor içeremez. Metot ve property imzaları her ikisinde de olabilir."
+   },
+   {
+    "q": "Bir sınıf C#'ta kaç abstract class'tan ve kaç interface'ten türeyebilir?",
+    "o": [
+     "En fazla bir abstract class, istediği kadar interface",
+     "İstediği kadar abstract class, en fazla bir interface",
+     "En fazla bir abstract class ve en fazla bir interface",
+     "Sınır yoktur, her ikisinden de istediği kadar"
+    ],
+    "e": "C# tek sınıf kalıtımı ve çoklu interface uygulamasını destekler."
+   }
+  ],
+  "life": "Interface bir iş ilanıdır: 'Ehliyetli olmalı, araç kullanabilmeli' der ama nasıl kullanacağını söylemez; herkes başvurabilir (çoklu implementasyon). Abstract class ise yarı hazır bir franchise'dır: tabela, menü, kasa sistemi hazır gelir (ortak kod), sen sadece bazı kısımları doldurursun ama tek bir franchise'a bağlı olabilirsin (tekli kalıtım).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📜",
+    "c": "blue",
+    "t": "Interface bir sözleşme: 'Uçabilen her şey Uc() metoduna sahip olmalı.'"
+   },
+   {
+    "e": "🧱",
+    "c": "blue",
+    "t": "Abstract class yarım bir yapı: ortak kod ve state içerir, eksikleri türeyene bırakır."
+   },
+   {
+    "e": "✈️",
+    "c": "yellow",
+    "t": "Kuş, uçak ve süpermen uçabilir ama ortak ataları yok, yani interface."
+   },
+   {
+    "e": "🚗",
+    "c": "yellow",
+    "t": "Araba türlerinin ortak motor kodu var, yani abstract class."
+   },
+   {
+    "e": "➕",
+    "c": "green",
+    "t": "Sınıf birden çok interface alır, ama tek bir class'tan türeyebilir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Yetenek için interface, ortak kimlik ve kod için abstract class."
+   }
+  ]
+ },
+ {
+  "id": "oop9",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Abstract metot ile virtual metot farkı nedir?",
+  "a": "Abstract metodun gövdesi yoktur; yalnızca imzası tanımlanır ve türetilen (abstract olmayan) her sınıf onu override etmek ZORUNDADIR. Abstract metot sadece abstract bir sınıf içinde tanımlanabilir.\n\nVirtual metodun ise varsayılan bir gövdesi vardır; alt sınıflar isterse override eder, istemezse üst sınıftaki uygulama kullanılır. Virtual metot abstract olmayan normal sınıflarda da bulunabilir.\n\nİkisi de override anahtar kelimesiyle ezilir ve runtime polimorfizm sağlar. Seçim kuralı: Mantıklı bir varsayılan davranış varsa virtual, her alt tipin kendine özgü uygulama yapması gerekiyorsa abstract. C#'ta metotlar varsayılan olarak virtual DEĞİLDİR (Java'nın aksine); override edilebilmeleri için açıkça virtual işaretlenmeleri gerekir. Override edilen bir metot alt sınıflarda tekrar ezilmesin isteniyorsa 'sealed override' kullanılır.",
+  "points": [
+   "Abstract: gövde yok, override zorunlu, sadece abstract sınıfta",
+   "Virtual: varsayılan gövde var, override isteğe bağlı",
+   "İkisi de override ile ezilir",
+   "C#'ta metotlar varsayılan olarak virtual değildir",
+   "sealed override ile zincir kesilebilir"
+  ],
+  "kw": [
+   "abstract method",
+   "virtual method",
+   "override",
+   "sealed override"
+  ],
+  "mcq": [
+   {
+    "q": "Abstract metot için hangisi doğrudur?",
+    "o": [
+     "Gövdesi yoktur ve abstract olmayan alt sınıflar onu override etmek zorundadır",
+     "Varsayılan bir gövdesi vardır, override etmek isteğe bağlıdır",
+     "Herhangi bir normal sınıfın içinde tanımlanabilir",
+     "static olarak tanımlanıp doğrudan çağrılabilir"
+    ],
+    "e": "Abstract metot yalnızca imza içerir ve sadece abstract sınıflarda tanımlanır; somut alt sınıflar uygulamak zorundadır."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "📐",
+    "c": "blue",
+    "t": "Sekil sınıfının bir AlanHesapla() metodu var."
+   },
+   {
+    "e": "🕳️",
+    "c": "yellow",
+    "t": "abstract: gövdesi yoktur, türeyen sınıf bunu yazmak ZORUNDA."
+   },
+   {
+    "e": "🧰",
+    "c": "yellow",
+    "t": "virtual: varsayılan bir gövdesi vardır, türeyen sınıf İSTERSE override eder."
+   },
+   {
+    "e": "🏛️",
+    "c": "red",
+    "t": "abstract metot sadece abstract class içinde olabilir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Ortak bir varsayılan davranış varsa virtual, yoksa abstract."
+   }
+  ]
+ },
+ {
+  "id": "oop10",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Sealed class nedir? Neden kullanılır?",
+  "a": "sealed ile işaretlenen bir sınıftan başka bir sınıf türetilemez; kalıtım zinciri orada kesilir. Metot seviyesinde ise 'sealed override' kullanılarak override edilmiş bir metodun daha alt sınıflarda tekrar ezilmesi engellenir.\n\nKullanım nedenleri: (1) Tasarım niyeti: Sınıf genişletilmek üzere tasarlanmadıysa, bunu açıkça belirtmek beklenmeyen alt sınıfların sınıfın değişmezlerini (invariant) bozmasını önler. (2) Güvenlik: Hassas davranışın override edilerek değiştirilmesi engellenir. (3) Performans: JIT, sealed sınıflarda virtual çağrıları doğrudan çağrıya çevirebilir (devirtualization) ve tip kontrolleri daha hızlı olur.\n\n.NET'te string sınıfı sealed'dır. Microsoft'un da önerisi, kalıtım için özellikle tasarlanmamış sınıfları sealed yapmaktır. Static sınıflar da derleyici tarafından örtük olarak abstract + sealed işaretlenir.",
+  "points": [
+   "sealed sınıftan türetme yapılamaz",
+   "sealed override: metodun daha alttan ezilmesini engeller",
+   "Tasarım niyetini ve değişmezleri korur",
+   "JIT devirtualization ile küçük performans kazancı",
+   "Örnek: System.String sealed'dır"
+  ],
+  "kw": [
+   "sealed",
+   "mühürlü sınıf",
+   "kalıtımı engelleme"
+  ],
+  "mcq": [
+   {
+    "q": "sealed anahtar kelimesi bir sınıfa uygulandığında ne olur?",
+    "o": [
+     "Bu sınıftan başka bir sınıf türetilemez",
+     "Bu sınıftan nesne oluşturulamaz",
+     "Sınıfın tüm üyeleri otomatik olarak static olur",
+     "Sınıfın metotları override edilmek zorunda kalır"
+    ],
+    "e": "sealed kalıtımı engeller ama nesne oluşturmayı engellemez. Nesne oluşturmayı engelleyen abstract veya static'tir."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "🚫",
+    "c": "blue",
+    "t": "sealed class: bu sınıftan miras alınamaz."
+   },
+   {
+    "e": "🔒",
+    "c": "yellow",
+    "t": "Örnek: string sınıfı sealed'dır, davranışı değiştirilemez."
+   },
+   {
+    "e": "🛡️",
+    "c": "green",
+    "t": "Tasarımı korur: biri alt sınıf yazıp kuralları bozamaz."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Bonus: JIT, sanal çağrıları doğrudan çağrıya çevirerek optimize edebilir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Genişletilmek üzere tasarlanmadıysa sealed yap."
+   }
+  ]
+ },
+ {
+  "id": "oop11",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Static class nedir? Ne zaman kullanılır?",
+  "a": "Static sınıf, örneklenemeyen (new ile nesnesi oluşturulamayan) ve yalnızca static üyeler içerebilen sınıftır. Derleyici onu abstract ve sealed olarak işaretler; dolayısıyla kalıtım alamaz ve kalıtım veremez, interface de uygulayamaz. Üyelerine sınıf adı üzerinden erişilir (Math.Max gibi).\n\nKullanım alanları: Durum tutmayan yardımcı fonksiyonlar (Math, Path, Convert), extension metotlar (extension metotlar mutlaka static bir sınıfta tanımlanmalıdır) ve sabitler.\n\nDikkat edilmesi gerekenler: Static durum (static alanlar) tüm uygulama boyunca paylaşılır ve thread-safe değildir; çoklu thread erişiminde senkronizasyon gerekir. Static sınıflar bir interface'in arkasına konamadığı için mock'lanamaz ve birim testi zorlaştırır. Bu yüzden iş mantığı içeren veya bağımlılığı olan servisler static yerine DI ile Singleton yaşam süresinde kaydedilmelidir.",
+  "points": [
+   "new ile örneklenemez, sadece static üyeler",
+   "Örtük olarak abstract + sealed",
+   "Yardımcı metotlar ve extension metotlar için",
+   "Static durum paylaşımlıdır, thread-safety gerekir",
+   "Mock'lanamaz; iş mantığı için DI + Singleton tercih edilir"
+  ],
+  "kw": [
+   "static class",
+   "statik sınıf",
+   "extension method",
+   "helper"
+  ],
+  "fu": "Static class ile Singleton arasındaki fark nedir?",
+  "fa": "Singleton gerçek bir nesnedir: interface uygulayabilir, DI ile enjekte edilebilir, kalıtım alabilir, lazy oluşturulabilir ve testte mock'lanabilir. Static class ise nesne değildir; bu esnekliklerin hiçbiri yoktur. Static sınıf durumsuz yardımcılar için, Singleton ise tek örneği olması gereken ama bağımlılıkları ve davranışı olan servisler için uygundur.",
+  "mcq": [
+   {
+    "q": "Extension metotlar nerede tanımlanmalıdır?",
+    "o": [
+     "Static ve generic olmayan bir sınıf içinde, static metot olarak",
+     "Genişletilecek sınıfın içinde, public metot olarak",
+     "Bir interface'in default metodu olarak",
+     "Herhangi bir sınıfta, sadece this parametresi yeterlidir"
+    ],
+    "e": "Extension metotlar static, iç içe olmayan, generic olmayan bir sınıfta, ilk parametresi this ile işaretlenmiş static metotlar olarak tanımlanır."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🧮",
+    "c": "blue",
+    "t": "Math.Max(3, 5): new Math() yazmana gerek yok."
+   },
+   {
+    "e": "📦",
+    "c": "yellow",
+    "t": "static class örneklenemez, sadece static üyeler içerir."
+   },
+   {
+    "e": "🧰",
+    "c": "green",
+    "t": "Durumsuz yardımcı fonksiyonlar ve extension metotlar için uygundur."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Global state tutarsan test etmek zorlaşır ve thread-safety sorunu çıkar."
+   },
+   {
+    "e": "💉",
+    "c": "yellow",
+    "t": "Bağımlılığı olan bir servis ise static değil, DI ile ver."
+   }
+  ]
+ },
+ {
+  "id": "oop12",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Partial class nedir?",
+  "a": "partial anahtar kelimesi, tek bir sınıfın (veya struct, interface, record) tanımının birden fazla dosyaya bölünmesini sağlar. Derleme sırasında derleyici tüm parçaları tek bir tip olarak birleştirir. Tüm parçalar aynı assembly ve namespace'te, aynı erişim belirleyicisiyle olmalıdır.\n\nEn yaygın kullanımı, otomatik üretilen kod ile elle yazılan kodu ayırmaktır: Windows Forms designer kodu, EF Core scaffold edilen entity'ler, Razor sayfaları ve source generator'lar. Böylece araç kodu yeniden ürettiğinde sizin eklemeleriniz silinmez.\n\nPartial metotlar da vardır: Bir parçada imza tanımlanır, diğerinde gövde yazılır. Gövde yazılmazsa (ve metot void, private ise) derleyici çağrıyı tamamen kaldırır. Partial class'ı büyük bir sınıfı 'parçalamak' için kullanmak genelde kötü bir işarettir; o sınıf muhtemelen Single Responsibility'yi ihlal ediyordur ve ayrı sınıflara bölünmelidir.",
+  "points": [
+   "Tek sınıfı birden fazla dosyaya böler, derlemede birleşir",
+   "Üretilen kod ile elle yazılan kodu ayırmak için",
+   "EF scaffold, WinForms designer, source generator",
+   "Partial metot: gövde yoksa çağrı kaldırılır",
+   "Büyük sınıfı gizlemek için kullanmak SRP ihlali işaretidir"
+  ],
+  "kw": [
+   "partial class",
+   "partial",
+   "source generator"
+  ],
+  "mcq": [
+   {
+    "q": "Partial class'ın en yaygın ve doğru kullanım amacı nedir?",
+    "o": [
+     "Araçların ürettiği kodu, geliştiricinin yazdığı kodla aynı sınıfta ama ayrı dosyalarda tutmak",
+     "Bir sınıfın parçalarını farklı assembly'lere dağıtarak her parçayı ayrı ayrı derleyip yayınlamak",
+     "Bir sınıfın birden fazla temel sınıftan kalıtım almasını sağlayarak çoklu kalıtımı mümkün kılmak",
+     "Sınıfın bazı kısımlarını çalışma zamanında, ihtiyaç duyulduğu anda dinamik olarak yüklemek"
+    ],
+    "e": "Parçalar aynı assembly'de olmalıdır ve derleme zamanında birleşir; çoklu kalıtım veya dinamik yükleme sağlamaz."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "📄",
+    "c": "blue",
+    "t": "Bir sınıf birden fazla dosyaya bölünebilir: partial class."
+   },
+   {
+    "e": "🤖",
+    "c": "yellow",
+    "t": "Örnek: tasarımcı aracının ürettiği kod bir dosyada, senin kodun diğerinde."
+   },
+   {
+    "e": "🔄",
+    "c": "green",
+    "t": "Araç kodu yeniden ürettiğinde senin yazdıkların silinmez."
+   },
+   {
+    "e": "⚙️",
+    "c": "yellow",
+    "t": "Derleyici parçaları birleştirip tek bir sınıf yapar."
+   },
+   {
+    "e": "⚠️",
+    "c": "red",
+    "t": "Dev bir sınıfı saklamanın yolu değildir; o durumda sınıfı böl."
+   }
+  ]
+ },
+ {
+  "id": "oop13",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "this ve base anahtar kelimeleri ne işe yarar?",
+  "a": "this, o anda çalışan nesnenin kendisine (mevcut örneğe) referanstır. Kullanım yerleri: (1) Aynı isimdeki parametre ile alanı ayırmak (this.name = name). (2) Aynı sınıftaki başka bir constructor'ı çağırmak (constructor chaining: public Person(string n) : this(n, 0)). (3) Nesneyi başka bir metoda parametre olarak geçmek. (4) Extension metotlarda ilk parametreyi işaretlemek. (5) Indexer tanımlamak (public T this[int i]).\n\nbase ise üst sınıfa erişim sağlar: base(...) ile üst sınıfın belirli bir constructor'ı çağrılır, base.Metot() ile override edilmiş metodun içinden üst sınıftaki orijinal uygulama çağrılır.\n\nStatic metotlarda this ve base kullanılamaz, çünkü static üyeler bir nesneye değil tipe aittir.",
+  "points": [
+   "this: mevcut nesneye referans",
+   "Alan/parametre isim çakışmasını çözer",
+   "this(...) ile constructor zincirleme",
+   "Extension metot ve indexer tanımında kullanılır",
+   "base: üst sınıf ctor'u ve orijinal metodu çağırır; static'te kullanılamaz"
+  ],
+  "kw": [
+   "this",
+   "base",
+   "constructor chaining"
+  ],
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi 'this' anahtar kelimesinin geçerli bir kullanımı DEĞİLDİR?",
+    "o": [
+     "Static bir metot içinde mevcut nesneye erişmek",
+     "Aynı sınıftaki başka bir constructor'ı çağırmak",
+     "Extension metodun ilk parametresini işaretlemek",
+     "Aynı isimli parametre ile alanı birbirinden ayırmak"
+    ],
+    "e": "Static metotlar bir örneğe bağlı olmadığı için this kullanılamaz."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "👤",
+    "c": "blue",
+    "t": "this: bu nesnenin kendisi."
+   },
+   {
+    "e": "🪞",
+    "c": "yellow",
+    "t": "this.ad = ad; alan adı ile parametre adını ayırır."
+   },
+   {
+    "e": "👪",
+    "c": "blue",
+    "t": "base: üst sınıfa erişim."
+   },
+   {
+    "e": "📞",
+    "c": "yellow",
+    "t": "base.Kaydet() üst sınıfın metodunu, : base(ad) üst sınıfın constructor'ını çağırır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "this ben, base ebeveynim."
+   }
+  ]
+ },
+ {
+  "id": "oop14",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Value object ile entity (reference object) farkı nedir?",
+  "a": "Bu ayrım Domain-Driven Design'dan gelir. Entity'nin bir kimliği (Id) vardır ve iki entity, tüm alanları aynı olsa bile Id'leri farklıysa farklı nesnelerdir. Entity'nin durumu zamanla değişebilir ama kimliği aynı kalır. Örnek: Customer, Order.\n\nValue object'in kimliği yoktur; değerleriyle tanımlanır. Tüm alanları eşit olan iki value object birbirine eşittir ve birbirinin yerine kullanılabilir. Genelde immutable (değişmez) tasarlanır; değiştirmek yerine yenisi oluşturulur. Örnek: Money (Amount + Currency), Address, DateRange, Email.\n\nC#'ta value object için record tipi idealdir, çünkü değer tabanlı eşitlik (Equals/GetHashCode) ve immutability'yi hazır sunar. Faydası: Doğrulama mantığı tek yerde toplanır (ör. Email oluşturulurken format kontrolü), 'primitive obsession' (her şeyi string/decimal ile temsil etmek) önlenir. EF Core'da value object'ler Owned Type veya Complex Type olarak eşlenir.",
+  "points": [
+   "Entity: kimlik (Id) ile eşitlik, durumu değişebilir",
+   "Value object: değer ile eşitlik, kimliği yok",
+   "Value object genelde immutable",
+   "C#'ta record ile kolay uygulanır",
+   "Primitive obsession'ı önler; EF'te Owned/Complex type"
+  ],
+  "kw": [
+   "value object",
+   "entity",
+   "ddd",
+   "domain driven design",
+   "değer nesnesi"
+  ],
+  "code": "public record Money(decimal Amount, string Currency) {\n  public Money Add(Money other) {\n    if (other.Currency != Currency) throw new InvalidOperationException();\n    return this with { Amount = Amount + other.Amount }; // yeni nesne\n  }\n}\nnew Money(10, \"TRY\") == new Money(10, \"TRY\"); // true",
+  "mcq": [
+   {
+    "q": "İki value object ne zaman eşit kabul edilir?",
+    "o": [
+     "Tüm alanlarının değerleri aynı olduğunda",
+     "Aynı Id değerine sahip olduklarında",
+     "Bellekte aynı adresi gösterdiklerinde",
+     "Aynı constructor ile oluşturulduklarında"
+    ],
+    "e": "Value object kimliksizdir; eşitlik değerlere göre belirlenir. Id ile eşitlik entity'nin özelliğidir."
+   }
+  ],
+  "life": "Entity kimliğiyle yaşar: TC kimlik numaran aynı kaldıkça adın, adresin değişse de sen aynı kişisin. Value object ise değeriyle tanımlanır: cebindeki iki tane 100 TL banknotun hangisi olduğu umrunda değildir; değerleri eşitse eşittirler (Money, Address).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "💵",
+    "c": "blue",
+    "t": "İki tane 100 TL banknot: hangisi olduğu önemli mi? Hayır. Bu bir value object."
+   },
+   {
+    "e": "🆔",
+    "c": "blue",
+    "t": "İki müşterinin adı aynı 'Ali': aynı kişi mi? Hayır, Id'leri farklı. Bu bir entity."
+   },
+   {
+    "e": "⚖️",
+    "c": "yellow",
+    "t": "Value object değerleriyle karşılaştırılır ve değişmezdir."
+   },
+   {
+    "e": "🧬",
+    "c": "yellow",
+    "t": "Entity'nin kimliği vardır ve zamanla değişebilir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Para, Adres, Tarih aralığı: value object. Müşteri, Sipariş: entity."
+   }
+  ]
+ },
+ {
+  "id": "oop15",
+  "cat": "OOP",
+  "prio": 2,
+  "q": "Method overloading ile method overriding farkı nedir?",
+  "a": "Overloading (aşırı yükleme), aynı sınıf içinde aynı isimde ama farklı parametre listesine (sayı, tip veya sıra) sahip birden fazla metot tanımlamaktır. Hangi metodun çağrılacağına derleme zamanında, argümanlara bakılarak karar verilir (compile-time polymorphism). Yalnızca dönüş tipi farklı olan metotlar overload sayılmaz ve derleme hatası verir.\n\nOverriding (ezme), üst sınıfta virtual veya abstract olarak tanımlanmış bir metodu alt sınıfta aynı imzayla yeniden tanımlamaktır. override anahtar kelimesi gerekir. Hangi metodun çalışacağına çalışma zamanında, nesnenin gerçek tipine bakılarak karar verilir (runtime polymorphism).\n\nÖzetle: overloading aynı sınıfta yatay genişleme, overriding ise kalıtım hiyerarşisinde dikey davranış değişikliğidir.",
+  "points": [
+   "Overloading: aynı isim, farklı parametre, aynı sınıf",
+   "Overloading derleme zamanında çözülür",
+   "Sadece dönüş tipi farkı overload değildir",
+   "Overriding: virtual/abstract metodu alt sınıfta aynı imzayla ezme",
+   "Overriding çalışma zamanında çözülür"
+  ],
+  "kw": [
+   "overloading",
+   "overriding",
+   "aşırı yükleme",
+   "ezme"
+  ],
+  "mcq": [
+   {
+    "q": "Aşağıdaki metot çiftlerinden hangisi geçerli bir overload DEĞİLDİR?",
+    "o": [
+     "int Hesapla(int a) ve double Hesapla(int a)",
+     "int Hesapla(int a) ve int Hesapla(double a)",
+     "int Hesapla(int a) ve int Hesapla(int a, int b)",
+     "int Hesapla(int a, string b) ve int Hesapla(string b, int a)"
+    ],
+    "e": "Sadece dönüş tipi farklı olan metotlar imza olarak aynıdır; derleyici hangisini çağıracağını ayırt edemez."
+   }
+  ],
+  "life": "Overloading: Bir kahve dükkanında 'Kahve ver' (varsayılan), 'Kahve ver(büyük)', 'Kahve ver(büyük, sütlü)' — aynı isim, farklı parametre; derleme anında hangisi olduğu belli. Overriding: Babadan kalan bir tarifi kendi mutfağında değiştirip aynı isimle pişirmek; çalışma anında hangi tarifin uygulanacağı kimin mutfağında olduğuna bağlı.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🔢",
+    "c": "blue",
+    "t": "Overloading: aynı isim, farklı parametreler. Topla(int,int) ve Topla(double,double)."
+   },
+   {
+    "e": "🧭",
+    "c": "yellow",
+    "t": "Hangisinin çağrılacağına derleme anında karar verilir."
+   },
+   {
+    "e": "🔁",
+    "c": "blue",
+    "t": "Overriding: alt sınıf, üst sınıfın virtual metodunu yeniden yazar."
+   },
+   {
+    "e": "🎭",
+    "c": "yellow",
+    "t": "Hangisinin çalışacağı çalışma anında, nesnenin gerçek tipine göre belirlenir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Overload aynı sınıfta yan yana, override kalıtım zincirinde dikey."
+   }
+  ]
+ }
+]

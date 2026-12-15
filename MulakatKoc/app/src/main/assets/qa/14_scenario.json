@@ -1,0 +1,349 @@
+[
+ {
+  "id": "sc1",
+  "cat": "Senaryo & Davranışsal",
+  "prio": 3,
+  "q": "Listeleme sayfası açılıyor ama veri gelmiyor, loading sürekli dönüyor. Adım adım ne yaparsın?",
+  "a": "Bu bir hata ayıklama (troubleshooting) sorusudur; mülakatçı sistematik düşünmeni görmek ister. Sorunu katman katman, istemciden veritabanına doğru daraltırım.\n\n1. Frontend: Tarayıcı DevTools'u açarım. Network sekmesinde istek gerçekten gönderilmiş mi, durumu ne (pending mi kalıyor, 4xx/5xx mi dönüyor, CORS hatası mı var), ne kadar sürüyor ve yanıt gövdesi ne, bakarım. Console sekmesinde JavaScript hatası var mı kontrol ederim; istek başarılı dönüp veri boşsa veya yanıt formatı değiştiyse hata frontend'deki işleme veya state yönetimindedir (loading bayrağının hata durumunda kapatılmaması klasik bir hatadır).\n\n2. İstek sunucuya ulaşıyor mu: API gateway, load balancer ve uygulama loglarını (Serilog → Kibana/Seq) isteğin correlation/trace id'si ile ararım. Exception var mı, hangi satırda? APM aracı (Application Insights, OpenTelemetry/Jaeger) varsa isteğin zaman çizelgesinde nerede zaman geçtiğini görürüm.\n\n3. İstek uzun sürüyorsa veya timeout oluyorsa veritabanından şüphelenirim: Çalışan sorguyu yakalar (EF Core loglaması, SQL Profiler/Extended Events), execution plan'ine bakarım: eksik index ve table scan, N+1 sorgu, sayfalama olmadan tüm tablonun çekilmesi. Ayrıca kilitlenmeleri kontrol ederim: Başka bir uzun transaction tabloyu bloklıyor mu (sp_who2, blocking sorguları), deadlock var mı.\n\n4. Dış bağımlılıklar: Endpoint başka bir mikroservisi veya dış API'yi çağırıyorsa o servisin sağlığına ve yanıt süresine bakarım; timeout ayarlanmamış bir HttpClient isteği çok uzun süre asılı bırakabilir. Connection pool tükenmesi (dispose edilmeyen bağlantılar) veya thread pool starvation (sync-over-async, .Result kullanımı) de isteklerin asılı kalmasına yol açabilir.\n\n5. Yeniden üretme: Sorunu aynı veri ve parametrelerle lokalde veya test ortamında üretmeye çalışır ve debug ederim. Son deploy ile mi başladı? Son değişiklikleri incelerim; gerekirse geri alırım (rollback).\n\n6. Çözüm ve önlem: Kök nedeni düzeltirim (index, sorgu optimizasyonu, sayfalama, AsNoTracking, timeout ve retry/circuit breaker). Frontend'de hata ve zaman aşımı durumunda kullanıcıya anlamlı mesaj gösteririm. Benzer sorunun tekrar fark edilmesi için yavaş istek ve hata oranı alarmları eklerim ve kısa bir olay sonrası değerlendirme (post-mortem) yazarım.",
+  "points": [
+   "Frontend: DevTools Network (status, süre, CORS) ve Console; loading bayrağı hatası",
+   "Backend: correlation id ile loglar, exception, APM/distributed tracing",
+   "Veritabanı: execution plan, eksik index, N+1, sayfalama, blocking/deadlock",
+   "Dış bağımlılık, timeout, connection pool/thread pool tükenmesi",
+   "Yeniden üret, son değişiklikleri incele/rollback; kök nedeni düzelt, hata mesajı, alarm, post-mortem"
+  ],
+  "kw": [
+   "loading dönüyor",
+   "veri gelmiyor",
+   "troubleshooting",
+   "hata ayıklama",
+   "debug",
+   "yavaş sayfa",
+   "senaryo"
+  ],
+  "mcq": [
+   {
+    "q": "Sayfa yüklenmiyor ve DevTools Network sekmesinde API isteğinin 'pending' durumunda 30 saniye bekleyip timeout olduğu görülüyor; konsolda hata yok. En mantıklı sonraki adım hangisidir?",
+    "o": [
+     "İsteğin trace id'siyle sunucu loglarına/APM'e bakıp zamanın nerede (sorgu, kilit, dış servis) geçtiğini bulmak",
+     "Frontend framework'ünü en son sürüme güncelleyip tekrar denemek",
+     "Kullanıcıdan tarayıcı önbelleğini ve çerezlerini temizlemesini istemek",
+     "Sayfanın CSS ve resim dosyalarını küçülterek yükleme süresini azaltmak"
+    ],
+    "e": "İstek gitmiş ama yanıt gelmiyor; sorun büyük olasılıkla sunucu tarafında: yavaş sorgu, kilit veya yanıt vermeyen bir bağımlılık."
+   }
+  ],
+  "life": "Bir restoranda siparişin gelmiyor: önce garson siparişi mutfağa iletti mi (Network sekmesi: istek gitti mi?), mutfak cevap verdi mi (status code), cevap doğru masaya mı geldi (response/parse hatası), garson tabağı masaya koymayı unuttu mu (loading state finally'de kapanmıyor). Sırayla, uçtan uca daraltarak ilerlersin.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "⏳",
+    "c": "red",
+    "t": "Sayfa açılıyor, loading sürekli dönüyor."
+   },
+   {
+    "e": "🔧",
+    "c": "yellow",
+    "t": "1. F12 → Network: istek gitti mi? Durum kodu ne?"
+   },
+   {
+    "e": "⏱️",
+    "c": "yellow",
+    "t": "2. Pending mi? Timeout mı? CORS hatası mı? Console'a bak."
+   },
+   {
+    "e": "📜",
+    "c": "yellow",
+    "t": "3. Backend logları: correlation ID ile isteği bul."
+   },
+   {
+    "e": "🗄️",
+    "c": "yellow",
+    "t": "4. DB: kilit mi var, yavaş sorgu mu?"
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Çözünce bir sonraki sefer için alarm ekle."
+   }
+  ]
+ },
+ {
+  "id": "sc2",
+  "cat": "Senaryo & Davranışsal",
+  "prio": 3,
+  "q": "Yavaş çalışan bir API'yi nasıl optimize edersin?",
+  "a": "Önce ölçerim, sonra optimize ederim; tahminle optimizasyon yapmam.\n\n1. Ölç ve darboğazı bul: APM (Application Insights, OpenTelemetry), loglardaki istek süreleri veya bir profiler ile yavaş endpoint'leri ve isteğin zamanının nerede geçtiğini (veritabanı, dış servis çağrısı, CPU, serileştirme) belirlerim. Yük altında mı yavaş, her zaman mı? p50 değil p95/p99 gecikmeye bakarım.\n\n2. Veritabanı (en sık darboğaz): Üretilen SQL'i loglar ve execution plan'i incelerim. Eksik index'leri eklerim; N+1 sorguları Include veya Select projeksiyonu ile tek sorguya indiririm; SELECT * yerine sadece gereken kolonları DTO'ya projekte ederim; okuma işlemlerinde AsNoTracking kullanırım; büyük listelerde sayfalama (tercihen keyset) eklerim; sorgu içinde fonksiyon uygulayarak index'i bozan koşulları düzeltirim; erken ToList ile verinin belleğe çekilmesini engellerim. Gerekirse karmaşık okumalar için Dapper veya özel bir okuma modeli (denormalize tablo, materialized view) kullanırım.\n\n3. Önbellek: Sık okunan ve seyrek değişen veriyi (ürün kataloğu, ayarlar) Redis veya in-memory cache'e alırım; uygun TTL ve invalidation stratejisi belirlerim. HTTP seviyesinde response/output caching ve ETag kullanırım; statik içerik için CDN.\n\n4. Asenkron ve paralel işlem: I/O çağrılarını async/await ile yaparak thread'leri bloklamamak; birbirinden bağımsız dış çağrıları Task.WhenAll ile paralel yapmak; kullanıcının beklemesine gerek olmayan ağır işleri (e-posta, PDF, rapor) bir mesaj kuyruğuna (RabbitMQ) veya arka plan işine taşımak ve hemen 202 Accepted dönmek.\n\n5. Dış servisler: Timeout, retry ve circuit breaker eklerim; HttpClient'ı IHttpClientFactory ile kullanarak bağlantıları yeniden kullanırım; mümkünse toplu (batch) çağrı yaparım.\n\n6. Yanıt ve altyapı: Yanıt sıkıştırma (Brotli/Gzip), yanıt boyutunu küçültme, System.Text.Json kullanımı; gerekirse yatay ölçekleme ve veritabanı için read replica.\n\n7. Doğrula: Her değişiklikten sonra tekrar ölçerim (öncesi/sonrası karşılaştırması, yük testi: k6, JMeter) ve regresyonu önlemek için performans alarmları kurarım.",
+  "points": [
+   "Önce ölç: APM/profiler, p95/p99, zaman nerede geçiyor",
+   "Veritabanı: index, N+1, projeksiyon, AsNoTracking, sayfalama, execution plan",
+   "Cache: Redis/in-memory, output caching, ETag, CDN",
+   "Async I/O, Task.WhenAll, ağır işleri kuyruğa taşıma (202 Accepted)",
+   "Dış servis: timeout/retry/circuit breaker, IHttpClientFactory; sıkıştırma; tekrar ölç ve yük testi"
+  ],
+  "kw": [
+   "api optimizasyonu",
+   "yavaş api",
+   "performans",
+   "performance",
+   "optimizasyon",
+   "darboğaz",
+   "bottleneck"
+  ],
+  "mcq": [
+   {
+    "q": "Yavaş bir API'yi optimize etmeye başlamadan önce yapılması gereken ilk şey nedir?",
+    "o": [
+     "Ölçüm yaparak (APM, profiler, loglar) zamanın gerçekte nerede harcandığını bulmak",
+     "Tüm sorgulara hemen cache eklemek",
+     "Sunucunun CPU ve RAM'ini iki katına çıkarmak",
+     "Uygulamayı tamamen yeni bir framework ile yeniden yazmak"
+    ],
+    "e": "Ölçmeden yapılan optimizasyon çoğu zaman yanlış yeri iyileştirir ('premature optimization')."
+   },
+   {
+    "q": "Bir sipariş endpoint'i sipariş kaydını oluşturduktan sonra 5 saniye süren bir PDF fatura üretip e-posta gönderiyor. Yanıt süresini kısaltmanın en uygun yolu hangisidir?",
+    "o": [
+     "Siparişi kaydedip PDF ve e-posta işini bir mesaj kuyruğuna veya arka plan işine bırakmak ve hemen yanıt dönmek",
+     "PDF üretimini hızlandırmak için faturada daha az sayfa ve büyük font kullanmak",
+     "Endpoint'in timeout süresini 60 saniyeye çıkarıp istemcinin beklemesini sağlamak",
+     "E-postayı göndermeden önce Thread.Sleep ile sunucunun dinlenmesini beklemek"
+    ],
+    "e": "Kullanıcının beklemesine gerek olmayan işler asenkron olarak işlenmelidir."
+   }
+  ],
+  "life": "Yavaş bir yemek siparişini hızlandırmak için önce nerede beklendiğini ölç (profiling): mutfak mı (DB sorgusu), garson mu (ağ), kasa mı (serileştirme)? Sonra hedefli çözüm: hazır malzeme (cache), fazla yolculuk yerine tek seferde alışveriş (N+1 → Include), mutfağa ek aşçı (async/paralel).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🐢",
+    "c": "red",
+    "t": "API 4 saniyede yanıt veriyor."
+   },
+   {
+    "e": "📏",
+    "c": "yellow",
+    "t": "Önce ölç: APM ya da log ile zamanın nereye gittiğini bul."
+   },
+   {
+    "e": "🗄️",
+    "c": "yellow",
+    "t": "DB: execution plan, eksik index, N+1, gereksiz kolonlar."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Cache, sayfalama, async I/O, paralel bağımsız çağrılar."
+   },
+   {
+    "e": "📤",
+    "c": "green",
+    "t": "Ağır işleri kuyruğa at, kullanıcıya hemen yanıt dön."
+   }
+  ]
+ },
+ {
+  "id": "sc3",
+  "cat": "Senaryo & Davranışsal",
+  "prio": 2,
+  "q": "Bir dosyanın gerçekten PDF olduğunu (uzantısından bağımsız) nasıl kontrol edersin? Dosya yüklemede güvenlik önlemleri nelerdir?",
+  "a": "Dosya uzantısı (.pdf) ve istemcinin gönderdiği Content-Type başlığı (application/pdf) kullanıcı tarafından tamamen kontrol edilebilir; sadece bunlara güvenmek güvenlik açığıdır. Zararlı bir dosyanın adı fatura.pdf yapılabilir.\n\nİçerik kontrolü (magic bytes / file signature): Dosya türleri genellikle ilk byte'larında belirli bir imza taşır. PDF dosyaları '%PDF-' ile başlar (hex: 25 50 44 46 2D). Dosyanın ilk birkaç byte'ını okuyup bu imzayla karşılaştırırım. (PNG: 89 50 4E 47, JPEG: FF D8 FF, ZIP/DOCX/XLSX: 50 4B 03 04.) Daha sağlam doğrulama için dosyayı bir PDF kütüphanesiyle (PdfPig, iText) açıp geçerli şekilde ayrıştırılabildiğini kontrol ederim; bu, sadece başlığı doğru ama içi bozuk veya sahte dosyaları da yakalar. Gerekirse aktif içerik (gömülü JavaScript, otomatik açılan eylemler) taşıyıp taşımadığına bakılır.\n\nDosya yüklemede diğer güvenlik önlemleri: (1) Boyut sınırı: Hem sunucu (Kestrel MaxRequestBodySize, [RequestSizeLimit]) hem uygulama seviyesinde; sınırsız yükleme diski doldurabilir ve DoS'a yol açabilir. (2) İzin verilen türler için beyaz liste (allow-list) kullanmak, kara liste değil. (3) Dosya adına güvenmemek: Kullanıcının verdiği isim path traversal içerebilir (../../web.config); dosyayı sunucuda rastgele bir isimle (GUID) kaydedip orijinal adı sadece veritabanında meta veri olarak tutmak. (4) Dosyaları web kök dizininin (wwwroot) dışında veya blob storage'da (Azure Blob, S3) saklamak ve doğrudan çalıştırılabilir olmamalarını sağlamak. (5) Antivirüs/kötü amaçlı yazılım taraması (ClamAV, bulut tarama servisleri); tarama tamamlanana kadar dosyayı karantinada tutmak. (6) Dosyayı geri sunarken doğru Content-Type ve Content-Disposition: attachment başlıkları ile, X-Content-Type-Options: nosniff ile göndermek; böylece tarayıcı dosyayı HTML gibi çalıştırmaz. (7) Büyük dosyaları belleğe tamamen almadan stream olarak işlemek. (8) Arşiv dosyalarında zip bomb ve resimlerde aşırı boyut (decompression bomb) kontrolleri. (9) Yükleme endpoint'ine kimlik doğrulama ve rate limiting.",
+  "points": [
+   "Uzantı ve Content-Type istemci kontrolünde, güvenilmez",
+   "Magic bytes: PDF '%PDF-' (25 50 44 46 2D) ile başlar; kütüphaneyle ayrıştırarak doğrulama",
+   "Boyut sınırı, allow-list, dosyayı rastgele (GUID) isimle kaydetme → path traversal önleme",
+   "wwwroot dışında/blob storage'da saklama, antivirüs taraması, karantina",
+   "Sunarken Content-Disposition: attachment, nosniff; streaming; zip bomb; auth + rate limit"
+  ],
+  "kw": [
+   "pdf kontrolü",
+   "dosya yükleme",
+   "file upload",
+   "magic bytes",
+   "file signature",
+   "dosya güvenliği",
+   "content type",
+   "path traversal"
+  ],
+  "code": "static async Task<bool> IsPdfAsync(Stream s) {\n  var header = new byte[5];\n  var read = await s.ReadAsync(header.AsMemory(0, 5));\n  s.Position = 0;\n  return read == 5 && header.SequenceEqual(new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D }); // %PDF-\n}",
+  "mcq": [
+   {
+    "q": "Yüklenen bir dosyanın gerçekten PDF olduğunu kontrol etmenin en güvenilir yolu hangisidir?",
+    "o": [
+     "Dosyanın ilk byte'larındaki imzayı (%PDF-) kontrol etmek ve dosyayı bir PDF kütüphanesiyle ayrıştırmayı denemek",
+     "Dosya adının .pdf ile bitip bitmediğine bakmak",
+     "İstemcinin gönderdiği Content-Type başlığının application/pdf olup olmadığına bakmak",
+     "Dosya boyutunun 10 MB'tan küçük olup olmadığına bakmak"
+    ],
+    "e": "Uzantı ve Content-Type kullanıcı tarafından kolayca değiştirilebilir; içerik imzası ve ayrıştırma çok daha güvenilirdir."
+   },
+   {
+    "q": "Yüklenen dosyayı kullanıcının verdiği orijinal adla sunucuya kaydetmenin riski nedir?",
+    "o": [
+     "Dosya adı '../' gibi ifadeler içererek path traversal ile beklenmeyen dizinlere yazma yapılabilir veya mevcut dosyaların üzerine yazılabilir",
+     "Dosya adları sadece İngilizce karakter içerebildiği için Türkçe adlar hata verir",
+     "Orijinal adla kaydetmek dosyanın otomatik olarak şifrelenmesine neden olur",
+     "Hiçbir risk yoktur; işletim sistemi tüm dosya adlarını güvenli hale getirir"
+    ],
+    "e": "Dosyalar sunucuda üretilen rastgele isimlerle saklanmalı, orijinal ad meta veri olarak tutulmalıdır."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "📎",
+    "c": "blue",
+    "t": "Kullanıcı 'fatura.pdf' yükledi."
+   },
+   {
+    "e": "🎭",
+    "c": "red",
+    "t": "Ama içi bir .exe: uzantı ve Content-Type kolayca taklit edilir."
+   },
+   {
+    "e": "🔢",
+    "c": "yellow",
+    "t": "Magic number kontrolü: PDF dosyaları %PDF baytlarıyla başlar."
+   },
+   {
+    "e": "🛡️",
+    "c": "green",
+    "t": "Ayrıca: boyut limiti, rastgele bir dosya adı, web kökünün dışında saklama."
+   },
+   {
+    "e": "🦠",
+    "c": "green",
+    "t": "Virüs taraması yap ve dosyayı indirme olarak sun."
+   }
+  ]
+ },
+ {
+  "id": "sc4",
+  "cat": "Senaryo & Davranışsal",
+  "prio": 3,
+  "q": "Kendini tanıt / Bize üzerinde çalıştığın bir projeden bahset.",
+  "a": "Bu soru teknik bilgiden çok iletişim becerini, sahiplenmeni ve etkini ölçer. 1,5-2 dakikalık, yapılandırılmış ve rol ile ilgili bir cevap hazırla; ezberlenmiş gibi değil, doğal anlat.\n\n'Kendini tanıt' için yapı (şimdi → geçmiş → gelecek): Şimdi: Şu anki rolün ve odak alanın ('Bilgisayar mühendisiyim; son X yıldır .NET ile backend geliştiriyorum, ağırlıklı olarak mikroservis tabanlı sistemlerde çalışıyorum'). Geçmiş: Seni bu pozisyon için uygun kılan 1-2 önemli deneyim veya başarı (somut ve ölçülebilir). Gelecek: Neden bu şirket ve bu pozisyon; ne öğrenmek ve ne katkı sağlamak istediğin. Özel hayat detaylarına girme, CV'yi baştan sona okuma.\n\nProje anlatımı için STAR yöntemi: Situation (durum): Proje neydi, hangi iş problemini çözüyordu, ekip ve teknoloji bağlamı. Task (görev): Senin sorumluluğun neydi? Action (eylem): Somut olarak SEN ne yaptın? 'Biz' yerine 'ben' kullan; mimari kararları, kullandığın teknolojileri (ASP.NET Core, EF Core, RabbitMQ, Redis) ve NEDEN o kararları verdiğini, karşılaştığın teknik zorluğu ve nasıl çözdüğünü anlat. Result (sonuç): Ölçülebilir sonuç ('API yanıt süresini 2 saniyeden 200 ms'ye düşürdük', 'manuel işlemi otomatikleştirerek haftada 10 saat kazandırdık', 'hata oranını %70 azalttık') ve ne öğrendiğin.\n\nİpuçları: Mülakatçının derinlemesine sorabileceği bir proje seç; kullandığın her teknoloji hakkında takip sorularına hazırlıklı ol ('Neden RabbitMQ, neden Kafka değil?', 'Tekrar yapsan neyi farklı yapardın?'). Teknik detay ile iş etkisini dengele. Başarısızlıklardan ve öğrendiklerinden bahsetmek olgunluk gösterir. Okul veya kişisel projeler de STAR ile aynı şekilde güçlü anlatılabilir.",
+  "points": [
+   "Kendini tanıt: şimdi → geçmiş → gelecek, 1,5-2 dakika, role odaklı",
+   "Proje: STAR (Situation, Task, Action, Result)",
+   "'Biz' değil 'ben': senin kararların ve nedenleri",
+   "Ölçülebilir sonuçlar ve öğrenilenler",
+   "Takip sorularına hazırlık: neden bu teknoloji, tekrar yapsan ne değişirdi"
+  ],
+  "kw": [
+   "kendini tanıt",
+   "tell me about yourself",
+   "proje anlat",
+   "star yöntemi",
+   "davranışsal soru",
+   "behavioral",
+   "özgeçmiş"
+  ],
+  "fu": "Bu projede tekrar yapma şansın olsaydı neyi farklı yapardın?",
+  "fa": "Bu soru öz eleştiri ve öğrenme yeteneğini ölçer. 'Hiçbir şeyi' demek yerine gerçek bir teknik veya süreç dersini anlat: örneğin 'Başta servisleri çok küçük böldük ve servisler arası iletişim karmaşıklaştı; bugün modular monolith ile başlayıp sınırlar netleşince ayırırdım' veya 'Gözlemlenebilirliği (distributed tracing) baştan kurmadığımız için hataları bulmak zor oldu; bunu ilk sprintte kurardım'. Dersin ardından bunu sonraki işlerde nasıl uyguladığını eklemek cevabı güçlendirir.",
+  "mcq": [
+   {
+    "q": "Davranışsal mülakat sorularında proje veya deneyim anlatırken önerilen STAR yöntemi neyin kısaltmasıdır?",
+    "o": [
+     "Situation, Task, Action, Result",
+     "Skill, Talent, Ability, Responsibility",
+     "Strategy, Team, Analysis, Review",
+     "Start, Test, Apply, Repeat"
+    ],
+    "e": "Durum, görev, senin eylemin ve ölçülebilir sonuç: yapılandırılmış ve etkili bir anlatım sağlar."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "👋",
+    "c": "blue",
+    "t": "'Kendini tanıt.'"
+   },
+   {
+    "e": "🕐",
+    "c": "yellow",
+    "t": "Şimdi: şu anki rolün ve teknolojilerin."
+   },
+   {
+    "e": "📚",
+    "c": "yellow",
+    "t": "Geçmiş: seni buraya getiren 1-2 önemli deneyim."
+   },
+   {
+    "e": "🏆",
+    "c": "green",
+    "t": "Somut bir proje: problem, senin katkın, ölçülebilir sonuç."
+   },
+   {
+    "e": "🎯",
+    "c": "green",
+    "t": "Gelecek: neden bu pozisyon? 2 dakikayı geçme."
+   }
+  ]
+ },
+ {
+  "id": "sc5",
+  "cat": "Senaryo & Davranışsal",
+  "prio": 2,
+  "q": "Bir ekip arkadaşınla teknik bir konuda anlaşmazlığa düştüğünde ne yaparsın? / Karşılaştığın en zor teknik problemi anlat.",
+  "a": "Anlaşmazlık sorusu, işbirliği ve olgunluğu ölçer. İyi bir cevap çatışmadan kaçınmayı değil, onu yapıcı şekilde yönetmeyi gösterir. Yaklaşım: (1) Önce karşı tarafın gerekçesini gerçekten anlamaya çalışırım; soru sorarım ('Bu yaklaşımda hangi riski önlemeyi düşünüyorsun?'). Çoğu anlaşmazlık farklı varsayımlardan veya farklı önceliklerden (hız ve bakım kolaylığı gibi) kaynaklanır. (2) Tartışmayı kişisel tercihlerden çıkarıp objektif kriterlere taşırım: gereksinimler, performans ölçümleri, bakım maliyeti, ekip standartları, güvenlik. Mümkünse küçük bir prototip veya benchmark ile veriye dayalı karar veririz. (3) Her iki seçeneğin artı ve eksilerini yazılı olarak (ör. kısa bir tasarım dokümanı veya ADR – Architecture Decision Record) ortaya koyarız. (4) Uzlaşamazsak teknik lider veya ekibin görüşüne başvururuz. (5) Karar verildikten sonra, benim önerim seçilmemiş olsa bile kararı tam olarak destekler ve uygularım ('disagree and commit'). STAR ile gerçek bir örnek verip sonucun ne olduğunu ve ilişkinin nasıl etkilendiğini anlatmak en ikna edici yoldur.\n\nEn zor teknik problem sorusu, problem çözme yaklaşımını, teknik derinliği ve dayanıklılığı ölçer. Gerçekten zor ve teknik olarak ilginç bir problem seç (ör. sadece production'da, yük altında oluşan aralıklı bir hata; bir bellek sızıntısı; dağıtık sistemde veri tutarsızlığı; büyük bir performans sorunu). Anlatım: Problemin belirtileri ve iş üzerindeki etkisi; neden zordu (yeniden üretilemiyordu, loglar yetersizdi); sistematik olarak nasıl araştırdın (hipotezler, eklediğin loglar/metrikler, kullandığın araçlar: profiler, memory dump analizi, distributed tracing, git bisect); kök neden neydi; çözüm ne oldu; sonucu ve bir daha olmaması için aldığın önlemler (test, alarm, süreç değişikliği). Ekibinden veya kaynaklardan yardım istediğini söylemek zayıflık değil, olgunluk göstergesidir.",
+  "points": [
+   "Anlaşmazlık: önce karşı tarafın gerekçesini anla, soru sor",
+   "Kişisel tercih yerine objektif kriter, prototip/benchmark, ADR ile yazılı değerlendirme",
+   "Gerekirse teknik lidere başvur; karar sonrası 'disagree and commit'",
+   "Zor problem: belirtiler ve etki, neden zordu, sistematik araştırma (hipotez, araçlar)",
+   "Kök neden, çözüm, ölçülebilir sonuç ve tekrarını önleyen önlemler; STAR ile anlat"
+  ],
+  "kw": [
+   "anlaşmazlık",
+   "çatışma",
+   "conflict",
+   "ekip arkadaşı",
+   "zor teknik problem",
+   "en zor problem",
+   "davranışsal",
+   "takım çalışması"
+  ],
+  "mcq": [
+   {
+    "q": "Teknik bir tartışmada ekip, sizin önermediğiniz yaklaşımı seçti. Profesyonel olarak beklenen davranış hangisidir?",
+    "o": [
+     "Görüşünüzü açıkça ifade ettikten sonra alınan kararı desteklemek ve uygulamak (disagree and commit)",
+     "Kararı uygulamayıp kendi yaklaşımınızla devam etmek",
+     "Kararın başarısız olmasını bekleyip 'ben söylemiştim' demek",
+     "Konuyu sürekli tekrar gündeme getirerek kararı değiştirmeye çalışmak"
+    ],
+    "e": "Fikir ayrılığını yapıcı şekilde dile getirmek ve ardından ekip kararını sahiplenmek beklenir; yeni veri ortaya çıkarsa konu tekrar değerlendirilebilir."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "🤔",
+    "c": "blue",
+    "t": "Ekip arkadaşın farklı bir mimari öneriyor."
+   },
+   {
+    "e": "👂",
+    "c": "yellow",
+    "t": "Önce dinle, gerekçesini anla. Ortak hedefi hatırlat."
+   },
+   {
+    "e": "📊",
+    "c": "yellow",
+    "t": "Kişisel tercihi değil, veriyi konuş: performans, maliyet, risk."
+   },
+   {
+    "e": "🧪",
+    "c": "green",
+    "t": "Gerekirse küçük bir prototip ile dene ya da teknik lidere danış."
+   },
+   {
+    "e": "🤝",
+    "c": "green",
+    "t": "Karar verildikten sonra, seninki seçilmese de tam destek ver. STAR yöntemiyle anlat."
+   }
+  ]
+ }
+]

@@ -1,0 +1,46 @@
+com.gp.mulakat.app-lifecycle-process-2.8.7-0 /Users/gp/.gradle/caches/8.11.1/transforms/004b86d81615ecf0cb298cd0e118c787/transformed/lifecycle-process-2.8.7/res
+com.gp.mulakat.app-ui-release-1 /Users/gp/.gradle/caches/8.11.1/transforms/07f288c868271dcbdf9708a5b63dd1bc/transformed/ui-release/res
+com.gp.mulakat.app-annotation-experimental-1.4.1-2 /Users/gp/.gradle/caches/8.11.1/transforms/081b774e5052e61d9527334261b30df0/transformed/annotation-experimental-1.4.1/res
+com.gp.mulakat.app-core-1.13.1-3 /Users/gp/.gradle/caches/8.11.1/transforms/0900c4696208496ba72aa16b61091f01/transformed/core-1.13.1/res
+com.gp.mulakat.app-profileinstaller-1.3.1-4 /Users/gp/.gradle/caches/8.11.1/transforms/145a60edcc3ae32106fb2b6dd09eb726/transformed/profileinstaller-1.3.1/res
+com.gp.mulakat.app-foundation-layout-release-5 /Users/gp/.gradle/caches/8.11.1/transforms/15cad11a6f1e70d231a5d75c9c619549/transformed/foundation-layout-release/res
+com.gp.mulakat.app-material-icons-core-release-6 /Users/gp/.gradle/caches/8.11.1/transforms/16970685d4711a2f81a707f177b987f2/transformed/material-icons-core-release/res
+com.gp.mulakat.app-lifecycle-runtime-ktx-release-7 /Users/gp/.gradle/caches/8.11.1/transforms/2613c140bc78f65a0850629f42ce0392/transformed/lifecycle-runtime-ktx-release/res
+com.gp.mulakat.app-lifecycle-livedata-core-2.8.7-8 /Users/gp/.gradle/caches/8.11.1/transforms/36a1399d9caed20afd30a69fc5e7c7c6/transformed/lifecycle-livedata-core-2.8.7/res
+com.gp.mulakat.app-runtime-release-9 /Users/gp/.gradle/caches/8.11.1/transforms/42034905524e180416b4da2a71b87e28/transformed/runtime-release/res
+com.gp.mulakat.app-core-runtime-2.2.0-10 /Users/gp/.gradle/caches/8.11.1/transforms/4ddb73e4e30aafcc59b2cd4267e2cd66/transformed/core-runtime-2.2.0/res
+com.gp.mulakat.app-emoji2-1.3.0-11 /Users/gp/.gradle/caches/8.11.1/transforms/51fd0d98cf91587e63ba40e6d4b62bf4/transformed/emoji2-1.3.0/res
+com.gp.mulakat.app-ui-unit-release-12 /Users/gp/.gradle/caches/8.11.1/transforms/525593970ae6314e8fd9983ac6b21e4d/transformed/ui-unit-release/res
+com.gp.mulakat.app-material-icons-extended-release-13 /Users/gp/.gradle/caches/8.11.1/transforms/6185a9fa09a141bed7aaf266b0f2a3f9/transformed/material-icons-extended-release/res
+com.gp.mulakat.app-lifecycle-runtime-release-14 /Users/gp/.gradle/caches/8.11.1/transforms/687ef9d252dd5515db05f5fe851db522/transformed/lifecycle-runtime-release/res
+com.gp.mulakat.app-runtime-saveable-release-15 /Users/gp/.gradle/caches/8.11.1/transforms/785420a030e5a27a7e3c2a9aede2bd38/transformed/runtime-saveable-release/res
+com.gp.mulakat.app-savedstate-ktx-1.2.1-16 /Users/gp/.gradle/caches/8.11.1/transforms/792ec23d11b8183cd67277a1541c4db8/transformed/savedstate-ktx-1.2.1/res
+com.gp.mulakat.app-savedstate-1.2.1-17 /Users/gp/.gradle/caches/8.11.1/transforms/7cb3b35c319dd98f53a6fe880231b09f/transformed/savedstate-1.2.1/res
+com.gp.mulakat.app-lifecycle-viewmodel-ktx-2.8.7-18 /Users/gp/.gradle/caches/8.11.1/transforms/7d38da5f87973d42bc88e14fe55a66bb/transformed/lifecycle-viewmodel-ktx-2.8.7/res
+com.gp.mulakat.app-foundation-release-19 /Users/gp/.gradle/caches/8.11.1/transforms/8fd9ca8ed6ecf627865b7b861be646f3/transformed/foundation-release/res
+com.gp.mulakat.app-ui-graphics-release-20 /Users/gp/.gradle/caches/8.11.1/transforms/94ab7f189807243c1eda5e88c52cce0a/transformed/ui-graphics-release/res
+com.gp.mulakat.app-customview-poolingcontainer-1.0.0-21 /Users/gp/.gradle/caches/8.11.1/transforms/9569cbbb43a88897784df582ddb8f612/transformed/customview-poolingcontainer-1.0.0/res
+com.gp.mulakat.app-animation-release-22 /Users/gp/.gradle/caches/8.11.1/transforms/965cfffda057edfcc4dcfc15c977c8c9/transformed/animation-release/res
+com.gp.mulakat.app-core-ktx-1.13.1-23 /Users/gp/.gradle/caches/8.11.1/transforms/9ccb2a359771b861f596542b2f65493e/transformed/core-ktx-1.13.1/res
+com.gp.mulakat.app-activity-ktx-1.9.3-24 /Users/gp/.gradle/caches/8.11.1/transforms/9d4dd6baac72f40e984a347140d7e6ce/transformed/activity-ktx-1.9.3/res
+com.gp.mulakat.app-activity-compose-1.9.3-25 /Users/gp/.gradle/caches/8.11.1/transforms/a22f5b11dfe9e445eaa2af99d781fd5c/transformed/activity-compose-1.9.3/res
+com.gp.mulakat.app-activity-1.9.3-26 /Users/gp/.gradle/caches/8.11.1/transforms/a42298c31123fbc3f46993ec7d117fe4/transformed/activity-1.9.3/res
+com.gp.mulakat.app-lifecycle-viewmodel-savedstate-2.8.7-27 /Users/gp/.gradle/caches/8.11.1/transforms/b8cc9f771320764218613faf81225287/transformed/lifecycle-viewmodel-savedstate-2.8.7/res
+com.gp.mulakat.app-lifecycle-runtime-compose-release-28 /Users/gp/.gradle/caches/8.11.1/transforms/ba14aa956f7035b2730a220ef398aebf/transformed/lifecycle-runtime-compose-release/res
+com.gp.mulakat.app-startup-runtime-1.1.1-29 /Users/gp/.gradle/caches/8.11.1/transforms/c0e00c914f6da7e46cc98ab259cf7fbb/transformed/startup-runtime-1.1.1/res
+com.gp.mulakat.app-material-ripple-release-30 /Users/gp/.gradle/caches/8.11.1/transforms/c7c20ffddcbb683f92f99c142fb9baf9/transformed/material-ripple-release/res
+com.gp.mulakat.app-lifecycle-viewmodel-release-31 /Users/gp/.gradle/caches/8.11.1/transforms/d264e9a74497312c3b5d2907e1ddae44/transformed/lifecycle-viewmodel-release/res
+com.gp.mulakat.app-graphics-path-1.0.1-32 /Users/gp/.gradle/caches/8.11.1/transforms/d8ef5be656f2bc26c850ba71db3db0c4/transformed/graphics-path-1.0.1/res
+com.gp.mulakat.app-ui-geometry-release-33 /Users/gp/.gradle/caches/8.11.1/transforms/e46f54d708d513145948df31846e677b/transformed/ui-geometry-release/res
+com.gp.mulakat.app-ui-text-release-34 /Users/gp/.gradle/caches/8.11.1/transforms/e781d70fb1b2f528e8053f5f1f3a5858/transformed/ui-text-release/res
+com.gp.mulakat.app-ui-util-release-35 /Users/gp/.gradle/caches/8.11.1/transforms/f0ae0a7c060ad19f9b872cbdb60122ea/transformed/ui-util-release/res
+com.gp.mulakat.app-animation-core-release-36 /Users/gp/.gradle/caches/8.11.1/transforms/f86ed668cdb46ec8ff42d38a4c92caae/transformed/animation-core-release/res
+com.gp.mulakat.app-lifecycle-viewmodel-compose-release-37 /Users/gp/.gradle/caches/8.11.1/transforms/fe5051939bb4725b00d3ee891c6024b2/transformed/lifecycle-viewmodel-compose-release/res
+com.gp.mulakat.app-material3-release-38 /Users/gp/.gradle/caches/8.11.1/transforms/ff4daa0f86c60b74e22acbaa5960076b/transformed/material3-release/res
+com.gp.mulakat.app-pngs-39 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/build/generated/res/pngs/debug
+com.gp.mulakat.app-resValues-40 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/build/generated/res/resValues/debug
+com.gp.mulakat.app-packageDebugResources-41 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.gp.mulakat.app-packageDebugResources-42 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.gp.mulakat.app-debug-43 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.gp.mulakat.app-debug-44 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/src/debug/res
+com.gp.mulakat.app-main-45 /Users/gp/Desktop/Mülakat çalışma/MulakatKoc/app/src/main/res

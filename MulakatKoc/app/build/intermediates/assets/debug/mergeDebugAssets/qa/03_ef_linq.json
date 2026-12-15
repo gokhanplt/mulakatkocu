@@ -1,0 +1,549 @@
+[
+ {
+  "id": "ef1",
+  "cat": "EF Core & LINQ",
+  "prio": 3,
+  "q": "IQueryable ile IEnumerable farkı nedir?",
+  "a": "İkisi de ertelenmiş çalıştırma (deferred execution) kullanır, ama sorgunun NEREDE çalıştığı farklıdır.\n\nIEnumerable<T>, bellekteki (in-memory) koleksiyonlar üzerinde çalışır. LINQ metotları Func<T,bool> gibi delegate'ler alır ve filtreleme C# kodu olarak uygulamanın belleğinde yapılır. Bir veritabanı sorgusunu IEnumerable'a çevirdikten sonra Where uygularsanız, önce TÜM tablo belleğe çekilir, filtreleme sonra yapılır.\n\nIQueryable<T>, IEnumerable'dan türer ama bir sorgu sağlayıcı (query provider, ör. EF Core) için tasarlanmıştır. LINQ metotları Expression<Func<T,bool>> yani ifade ağacı (expression tree) alır. Provider bu ağacı SQL'e çevirir ve filtreleme, sıralama, sayfalama veritabanında yapılır; sadece gereken satırlar ağ üzerinden gelir.\n\nPratik sonuç: Repository'den IQueryable döndürüp üzerine Where/Skip/Take eklemek tek ve verimli bir SQL üretir. Ama sorgu zincirinde erken bir ToList() veya AsEnumerable() çağrısı, geri kalan işlemleri belleğe taşır ve ciddi performans sorununa yol açar. Ayrıca IQueryable'da SQL'e çevrilemeyen C# metotları (kendi yazdığınız bir fonksiyon) çalışma zamanında hata verir.",
+  "points": [
+   "IEnumerable: bellekte çalışır, delegate (Func) alır",
+   "IQueryable: provider'a (EF) gider, Expression tree alır, SQL'e çevrilir",
+   "IQueryable'da filtre/sayfalama veritabanında yapılır",
+   "Erken ToList/AsEnumerable tüm tabloyu belleğe çeker",
+   "SQL'e çevrilemeyen metotlar IQueryable'da hata verir"
+  ],
+  "kw": [
+   "iqueryable",
+   "ienumerable",
+   "expression tree",
+   "linq to entities",
+   "deferred execution"
+  ],
+  "code": "// KÖTÜ: tüm tablo belleğe gelir, filtre C#'ta yapılır\nIEnumerable<Order> all = _db.Orders;\nvar big = all.Where(o => o.Total > 1000).ToList();\n\n// İYİ: WHERE Total > 1000 SQL'de çalışır\nIQueryable<Order> q = _db.Orders;\nvar big2 = await q.Where(o => o.Total > 1000)\n                  .OrderBy(o => o.Id).Skip(0).Take(20).ToListAsync();",
+  "fu": "Repository'den IQueryable döndürmek iyi bir pratik mi?",
+  "fa": "Tartışmalıdır. Avantajı esnekliktir: çağıran kod filtre ve sayfalama ekleyip tek sorgu üretebilir. Dezavantajı, veri erişim detayının (EF'e özgü davranış, Include, SQL'e çevrilemeyen ifadeler) üst katmanlara sızmasıdır (leaky abstraction) ve sorgunun nerede çalıştığı belirsizleşir. Orta yol olarak repository'nin filtre parametreleri veya Specification pattern alıp sonuç olarak IReadOnlyList döndürmesi tercih edilir.",
+  "mcq": [
+   {
+    "q": "EF Core'da _db.Users.AsEnumerable().Where(u => u.Age > 18).ToList() sorgusu nasıl çalışır?",
+    "o": [
+     "Tüm kullanıcılar veritabanından çekilir, yaş filtresi uygulamanın belleğinde uygulanır",
+     "WHERE Age > 18 koşulu SQL sorgusuna eklenir ve sadece uygun satırlar çekilir",
+     "AsEnumerable ile Where birlikte kullanılamadığı için sorgu derleme hatası verir",
+     "Sorgu sadece ilk 18 kullanıcıyı getirir, filtre bu kayıtlara uygulanır"
+    ],
+    "e": "AsEnumerable sonrasındaki işlemler LINQ to Objects ile bellekte çalışır. Filtre SQL'e eklenmez."
+   },
+   {
+    "q": "IQueryable'ın LINQ metotlarına parametre olarak ne geçer?",
+    "o": [
+     "Expression<Func<T,bool>> gibi, SQL'e çevrilebilen ifade ağaçları",
+     "Derlenmiş Func<T,bool> delegate'leri; provider bunları doğrudan çalıştırır",
+     "Hazır SQL string'leri; LINQ metotları bunları sorguya olduğu gibi ekler",
+     "Sadece sabit değerler; değişken içeren koşullar IQueryable'da desteklenmez"
+    ],
+    "e": "Provider ifade ağacını analiz edip SQL üretir; IEnumerable ise derlenmiş delegate'leri doğrudan çalıştırır."
+   }
+  ],
+  "life": "IQueryable: Market siparişini uygulamadan verirsin, 'sadece 2 kg domates' dersin; depo sadece onu yollar (filtre SQL'de çalışır). IEnumerable: Tüm marketi eve getirtip domatesleri mutfakta ayıklarsın (filtre bellekte). Sonuç aynı, maliyet çok farklı.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🗄️",
+    "c": "blue",
+    "t": "1 milyon satırlık Users tablosu var."
+   },
+   {
+    "e": "🐢",
+    "c": "red",
+    "t": "IEnumerable: hepsi belleğe çekilir, filtre C# tarafında yapılır."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "IQueryable: Where ifadesi SQL'e çevrilir, filtre veritabanında yapılır."
+   },
+   {
+    "e": "📜",
+    "c": "yellow",
+    "t": "IQueryable bir sorgu taslağıdır; ToList() dediğinde çalışır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "DB'den veri çekerken IQueryable üzerinde zincirle."
+   }
+  ]
+ },
+ {
+  "id": "ef2",
+  "cat": "EF Core & LINQ",
+  "prio": 3,
+  "q": "First, FirstOrDefault, Single ve SingleOrDefault farkı nedir?",
+  "a": "First: Koşula uyan ilk elemanı döndürür; hiç eleman yoksa InvalidOperationException fırlatır. SQL'de TOP(1) üretir.\n\nFirstOrDefault: İlk elemanı döndürür; eleman yoksa tipin varsayılan değerini döndürür (reference type için null, int için 0). En sık kullanılan, 'bulunamayabilir' durumlar için güvenli seçenektir.\n\nSingle: Koşula uyan TAM OLARAK BİR eleman olmasını bekler. Hiç yoksa veya birden fazla varsa exception fırlatır. Bunu kontrol edebilmek için SQL'de TOP(2) getirir.\n\nSingleOrDefault: Hiç eleman yoksa default döndürür; birden fazla varsa yine exception fırlatır.\n\nSeçim: Benzersizlik bir iş kuralıysa (ör. e-posta ile kullanıcı) Single/SingleOrDefault, veri tutarsızlığını yakalamak için faydalıdır. Sadece bir kayıt istiyorsanız ve sıralama önemliyse OrderBy + First/FirstOrDefault. Primary key ile arama için EF'te Find/FindAsync de kullanılır; önce change tracker'a (belleğe) bakar, yoksa veritabanına gider.",
+  "points": [
+   "First: yoksa exception, TOP(1)",
+   "FirstOrDefault: yoksa default (null/0)",
+   "Single: tam olarak bir eleman; 0 veya >1 ise exception, TOP(2)",
+   "SingleOrDefault: 0 ise default, >1 ise exception",
+   "PK araması için Find önce change tracker'a bakar"
+  ],
+  "kw": [
+   "first",
+   "firstordefault",
+   "single",
+   "singleordefault",
+   "find"
+  ],
+  "mcq": [
+   {
+    "q": "Koşula uyan 3 kayıt varken SingleOrDefault çağrılırsa ne olur?",
+    "o": [
+     "InvalidOperationException fırlatır",
+     "null döndürür",
+     "Boş bir nesne oluşturup döndürür",
+     "Tablodaki ilk kaydı döndürür"
+    ],
+    "e": "SingleOrDefault yalnızca 'hiç yok' durumunda default döndürür; birden fazla eleman her zaman hatadır."
+   },
+   {
+    "q": "Hiç eşleşme yokken First() çağrılırsa ne olur?",
+    "o": [
+     "InvalidOperationException fırlatılır",
+     "null döner",
+     "Boş bir nesne oluşturulup döner",
+     "Sorgu tüm tabloyu döndürür"
+    ],
+    "e": "Eleman bulunamayabilecekse FirstOrDefault kullanılmalıdır."
+   }
+  ],
+  "life": "First: 'Sıradaki ilk müşteriyi çağır' — sıra boşsa hata. FirstOrDefault: sıra boşsa 'kimse yok' der (null). Single: 'Bu TC'ye ait kişiyi getir' — tam bir tane olmalı, iki tane çıkarsa veri bozuk demektir ve hata verir.",
+  "level": "junior",
+  "story": [
+   {
+    "e": "🔎",
+    "c": "blue",
+    "t": "Kullanıcıyı e-postayla arıyorsun."
+   },
+   {
+    "e": "1️⃣",
+    "c": "yellow",
+    "t": "First: ilkini al, yoksa exception."
+   },
+   {
+    "e": "🫥",
+    "c": "yellow",
+    "t": "FirstOrDefault: yoksa null."
+   },
+   {
+    "e": "☝️",
+    "c": "yellow",
+    "t": "Single: tam bir tane olmalı; iki tane varsa exception."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Benzersiz olması gereken veride Single tutarsızlığı yakalar."
+   }
+  ]
+ },
+ {
+  "id": "ef3",
+  "cat": "EF Core & LINQ",
+  "prio": 3,
+  "q": "AsNoTracking nedir? Change tracker nasıl çalışır?",
+  "a": "EF Core, varsayılan olarak sorguyla getirdiği her entity'yi DbContext'in change tracker'ına kaydeder ve orijinal değerlerin bir kopyasını (snapshot) tutar. SaveChanges çağrıldığında mevcut değerleri snapshot ile karşılaştırarak hangi alanların değiştiğini bulur ve sadece onlar için UPDATE üretir. Entity'lerin durumu Added, Modified, Deleted, Unchanged veya Detached olabilir.\n\nAsNoTracking() ile yapılan sorgularda entity'ler takip edilmez. Snapshot tutulmadığı ve identity resolution yapılmadığı için daha az bellek kullanılır ve sorgu daha hızlıdır. Sadece okuma yapılan senaryolarda (listeleme sayfası, rapor, GET endpoint'leri, CQRS'teki query tarafı) kullanılmalıdır.\n\nDikkat: AsNoTracking ile alınan bir entity'yi değiştirip SaveChanges çağırırsanız hiçbir şey olmaz, çünkü context onu tanımaz. Ayrıca aynı kaydı iki kez getirirseniz iki ayrı nesne oluşur. Context genelinde varsayılanı değiştirmek için QueryTrackingBehavior.NoTracking ayarlanabilir; Include'lu sorgularda tekrar eden nesneleri birleştirmek için AsNoTrackingWithIdentityResolution kullanılabilir. En verimli okuma ise Select ile sadece gereken kolonları DTO'ya projekte etmektir; projeksiyonlar zaten takip edilmez.",
+  "points": [
+   "Change tracker entity'leri ve snapshot'larını tutar, SaveChanges farkı bulur",
+   "Durumlar: Added, Modified, Deleted, Unchanged, Detached",
+   "AsNoTracking: takip yok → daha az bellek, daha hızlı",
+   "Sadece okuma senaryoları için (GET, rapor, query tarafı)",
+   "AsNoTracking entity'yi değiştirip SaveChanges çağırmak bir şey yapmaz; en iyisi Select ile DTO projeksiyonu"
+  ],
+  "kw": [
+   "asnotracking",
+   "change tracker",
+   "tracking",
+   "savechanges",
+   "entity state",
+   "değişiklik takibi"
+  ],
+  "code": "var list = await _db.Products\n    .AsNoTracking()\n    .Where(p => p.IsActive)\n    .Select(p => new ProductDto(p.Id, p.Name, p.Price)) // sadece gereken kolonlar\n    .ToListAsync();",
+  "fu": "AsNoTracking ile çekilen bir entity'yi nasıl güncellersin?",
+  "fa": "Entity'yi context'e tekrar bağlamak gerekir. _db.Update(entity) çağrılırsa entity Modified olarak işaretlenir ve TÜM kolonlar UPDATE edilir. Sadece belirli alanları güncellemek için _db.Attach(entity) yapıp ardından _db.Entry(entity).Property(x => x.Price).IsModified = true denir. EF Core 7+ ile en verimlisi, entity'yi hiç çekmeden ExecuteUpdateAsync ile doğrudan toplu UPDATE çalıştırmaktır. Aynı Id'li başka bir entity zaten takip ediliyorsa Attach çakışma hatası verir.",
+  "mcq": [
+   {
+    "q": "AsNoTracking ile çekilen bir entity'nin Name alanını değiştirip SaveChanges() çağırırsanız ne olur?",
+    "o": [
+     "Değişiklik veritabanına yazılmaz, çünkü entity change tracker tarafından takip edilmiyordur",
+     "Değişiklik normal şekilde veritabanına yazılır, AsNoTracking sadece okumayı hızlandırır",
+     "SaveChanges, takip edilmeyen entity tespit ettiği için exception fırlatır",
+     "Entity Detached durumda olduğu için veritabanından silinir"
+    ],
+    "e": "Takip edilmeyen entity'deki değişiklikleri context bilmez; Update veya Attach ile tekrar bağlanmalıdır."
+   },
+   {
+    "q": "AsNoTracking hangi senaryoda en uygundur?",
+    "o": [
+     "Sadece okunacak, güncellenmeyecek verilerin listelendiği bir GET endpoint'inde",
+     "Bir siparişin durumunu okuyup güncelleyen ve kaydeden bir işlemde",
+     "Yeni bir kayıt eklenip hemen ardından Id değerinin okunacağı durumda",
+     "Bir entity'yi silmeden önce context'e yüklemek gerektiğinde"
+    ],
+    "e": "Takip maliyetinden kaçınmak okuma senaryolarında faydalıdır; güncellenecek veriler takip edilmelidir."
+   }
+  ],
+  "life": "Change tracker bir sınav gözetmenidir: her öğrenciyi (entity) izler, kim ne değiştirdi not alır ki SaveChanges'te raporlasın. Sadece listeyi okuyup göstereceksen (raporlama), gözetmene gerek yoktur: AsNoTracking ile gözetmeni gönderirsin, salon hızlanır.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "👀",
+    "c": "blue",
+    "t": "EF, çektiğin her entity'nin bir kopyasını change tracker'da tutar."
+   },
+   {
+    "e": "✏️",
+    "c": "yellow",
+    "t": "SaveChanges'te değişenleri karşılaştırıp UPDATE üretir."
+   },
+   {
+    "e": "📄",
+    "c": "yellow",
+    "t": "Ama sadece listeleyeceksen bu takip boşa gider."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "AsNoTracking: takip yok, daha az bellek, daha hızlı sorgu."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Okuma için AsNoTracking, güncelleme için tracking."
+   }
+  ]
+ },
+ {
+  "id": "ef4",
+  "cat": "EF Core & LINQ",
+  "prio": 3,
+  "q": "Lazy loading, eager loading ve explicit loading nedir? N+1 problemi nedir?",
+  "a": "İlişkili verinin (navigation property) ne zaman yükleneceğini belirleyen üç yöntem vardır.\n\nEager loading: İlişkili veri ana sorguyla birlikte Include/ThenInclude kullanılarak tek seferde (JOIN ile veya AsSplitQuery ile birkaç sorguda) yüklenir. Hangi verinin geleceği açıktır ve öngörülebilirdir.\n\nLazy loading: İlişkili veri, navigation property'ye ilk erişildiği anda otomatik olarak ayrı bir sorguyla yüklenir. EF Core'da varsayılan olarak kapalıdır; Microsoft.EntityFrameworkCore.Proxies paketi, UseLazyLoadingProxies() ve virtual navigation property'ler gerekir.\n\nExplicit loading: Entity yüklendikten sonra ilişkili veri elle yüklenir: _db.Entry(order).Collection(o => o.Items).LoadAsync().\n\nN+1 problemi: Lazy loading açıkken 100 siparişi getirip döngüde her birinin Customer'ına erişirseniz 1 ana sorgu + 100 ek sorgu çalışır. Bu, veritabanına gereksiz gidiş-dönüş yaratır ve ciddi yavaşlamaya neden olur. Çözüm: Include ile eager loading veya en iyisi Select ile sadece gereken alanları projekte etmek. Include, ilişkili veriye erişmek için ŞART değildir; Select içinde o.Customer.Name yazmak da EF'in JOIN üretmesini sağlar. Çok sayıda koleksiyon Include'u 'cartesian explosion' (satır patlaması) yaratabilir; bu durumda AsSplitQuery kullanılır.",
+  "points": [
+   "Eager: Include/ThenInclude ile tek seferde",
+   "Lazy: navigation'a erişince otomatik ayrı sorgu (Proxies + virtual)",
+   "Explicit: Entry(...).Collection/Reference.Load",
+   "N+1: döngüde lazy loading → 1 + N sorgu",
+   "Çözüm: Include veya Select projeksiyonu; çoklu koleksiyon için AsSplitQuery"
+  ],
+  "kw": [
+   "lazy loading",
+   "eager loading",
+   "explicit loading",
+   "include",
+   "n+1",
+   "thenInclude",
+   "assplitquery"
+  ],
+  "code": "// N+1 (lazy loading açıksa)\nforeach (var o in _db.Orders.ToList())\n  Console.WriteLine(o.Customer.Name); // her sipariş için ayrı sorgu!\n\n// Eager\nvar orders = await _db.Orders.Include(o => o.Customer).ToListAsync();\n\n// En verimli: projeksiyon\nvar dto = await _db.Orders.Select(o => new { o.Id, CustomerName = o.Customer.Name }).ToListAsync();",
+  "mcq": [
+   {
+    "q": "N+1 sorgu problemi en çok hangi durumda ortaya çıkar?",
+    "o": [
+     "Lazy loading açıkken bir liste dolaşılıp her elemanın ilişkili verisine erişildiğinde",
+     "Include ile tüm ilişkili veri tek sorguda, JOIN kullanılarak yüklendiğinde",
+     "AsNoTracking kullanılarak okunan veriler tekrar tekrar sorgulandığında",
+     "Select ile DTO'ya projeksiyon yapılıp sadece gereken kolonlar çekildiğinde"
+    ],
+    "e": "Her ilişki erişimi ayrı bir sorgu tetikler: 1 liste sorgusu + N ilişki sorgusu."
+   },
+   {
+    "q": "EF Core'da ilişkili bir alana (o.Customer.Name) erişmek için Include zorunlu mudur?",
+    "o": [
+     "Hayır; Select projeksiyonu içinde kullanılırsa EF gerekli JOIN'i kendisi üretir",
+     "Evet; Include olmadan ilişkili alanlara hiçbir şekilde erişilemez",
+     "Evet; ama sadece AsNoTracking kullanıldığında",
+     "Hayır; çünkü EF Core'da lazy loading varsayılan olarak açıktır"
+    ],
+    "e": "Include, entity'nin navigation property'sini doldurmak içindir. Projeksiyonda EF ifadeyi SQL'e çevirir. Lazy loading EF Core'da varsayılan olarak kapalıdır."
+   }
+  ],
+  "life": "N+1: Markete gidip ekmek alıp eve dönersin, sonra süt için tekrar gidersin, sonra peynir için... Her ürün için ayrı yolculuk (lazy loading). Eager loading (Include) listeyi baştan yazıp tek seferde tüm alışverişi yapmaktır.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📚",
+    "c": "blue",
+    "t": "100 yazar ve her birinin kitaplarını listeliyorsun."
+   },
+   {
+    "e": "🐌",
+    "c": "red",
+    "t": "Lazy loading: 1 sorgu yazarlar + 100 sorgu kitaplar = N+1."
+   },
+   {
+    "e": "🚀",
+    "c": "green",
+    "t": "Eager: Include(a => a.Kitaplar) ile tek sorgu."
+   },
+   {
+    "e": "🎯",
+    "c": "yellow",
+    "t": "Explicit: ihtiyaç anında Entry(...).Load() çağrılır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Log'da tekrar eden sorgular görüyorsan N+1'den şüphelen."
+   }
+  ]
+ },
+ {
+  "id": "ef5",
+  "cat": "EF Core & LINQ",
+  "prio": 2,
+  "q": "ORM nedir? Avantajları ve dezavantajları nelerdir?",
+  "a": "ORM (Object-Relational Mapping), ilişkisel veritabanındaki tabloları ve satırları uygulamadaki sınıflara ve nesnelere eşleyen bir araçtır. Geliştirici SQL yazmak yerine nesnelerle ve LINQ ile çalışır; ORM bunu SQL'e çevirir, sonuçları nesnelere dönüştürür. .NET'te Entity Framework Core (tam özellikli ORM) ve Dapper (micro-ORM, SQL'i siz yazarsınız, sadece nesneye eşler) en yaygın örneklerdir. Java'da Hibernate, Python'da SQLAlchemy ve Django ORM benzer araçlardır.\n\nAvantajları: Daha az tekrar eden kod (boilerplate), tip güvenliği ve derleme zamanı kontrolü, veritabanı bağımsızlığı (provider değiştirerek SQL Server'dan PostgreSQL'e geçiş), migration ile şema yönetimi, change tracking ve transaction desteği, SQL injection'a karşı parametreli sorgular.\n\nDezavantajları: Üretilen SQL her zaman optimal olmayabilir; karmaşık raporlama sorgularında performans düşebilir. N+1 ve gereksiz kolon çekme gibi tuzaklar kolayca oluşur. Soyutlama, altta neler olduğunu gizler; geliştiricinin yine de SQL bilmesi gerekir. Pratikte yaygın yaklaşım: yazma ve basit okumalar için EF Core, yoğun raporlama veya performans kritik okumalar için Dapper veya ham SQL (FromSql).",
+  "points": [
+   "Tablo ↔ sınıf eşlemesi, LINQ → SQL",
+   "Örnekler: EF Core, Dapper (micro-ORM), Hibernate",
+   "Avantaj: az kod, tip güvenliği, migration, provider bağımsızlığı, parametreli sorgu",
+   "Dezavantaj: optimal olmayan SQL, N+1, gizli maliyet",
+   "Karma yaklaşım: yazma için EF, ağır okuma için Dapper/ham SQL"
+  ],
+  "kw": [
+   "orm",
+   "entity framework",
+   "dapper",
+   "object relational mapping",
+   "hibernate"
+  ],
+  "mcq": [
+   {
+    "q": "Dapper'ı Entity Framework Core'dan ayıran temel özellik nedir?",
+    "o": [
+     "SQL'i geliştirici yazar; Dapper yalnızca sonuçları nesnelere eşler ve change tracking yapmaz",
+     "LINQ sorgularını EF Core'dan daha iyi SQL'e çevirir ve change tracking yapar",
+     "Sadece NoSQL veritabanlarıyla çalışır, ilişkisel veritabanlarını desteklemez",
+     "Migration ile şema yönetimini EF Core'dan daha kapsamlı şekilde yapar"
+    ],
+    "e": "Dapper bir micro-ORM'dir: hafif ve hızlıdır ama change tracking, migration ve LINQ çevirisi sunmaz."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🌉",
+    "c": "blue",
+    "t": "ORM: tablolar ile C# sınıfları arasında bir köprü."
+   },
+   {
+    "e": "✍️",
+    "c": "green",
+    "t": "SQL yazmadan LINQ ile sorgularsın; tip güvenli ve hızlı geliştirme sağlar."
+   },
+   {
+    "e": "🔁",
+    "c": "green",
+    "t": "Migration, change tracking ve ilişkiler hazır gelir."
+   },
+   {
+    "e": "🐢",
+    "c": "red",
+    "t": "Dezavantaj: üretilen SQL verimsiz olabilir (N+1, gereksiz kolonlar)."
+   },
+   {
+    "e": "🧰",
+    "c": "yellow",
+    "t": "Kritik sorgularda Dapper ya da raw SQL ile karıştırılabilir."
+   }
+  ]
+ },
+ {
+  "id": "ef6",
+  "cat": "EF Core & LINQ",
+  "prio": 3,
+  "q": "EF Core'da transaction ve rollback nasıl yapılır?",
+  "a": "SaveChanges() tek başına zaten bir transaction içinde çalışır: o çağrıdaki tüm INSERT/UPDATE/DELETE işlemleri ya hep birlikte başarılı olur ya da hiçbiri uygulanmaz. Yani tek bir SaveChanges için ek bir şey yapmaya gerek yoktur.\n\nBirden fazla SaveChanges çağrısını veya EF ile ham SQL/Dapper işlemlerini tek bir atomik birim yapmak gerekiyorsa açık transaction kullanılır: using var tx = await _db.Database.BeginTransactionAsync(); ile başlatılır, işlemler yapılır, sonunda await tx.CommitAsync() çağrılır. Hata olursa RollbackAsync çağrılır; using bloğundan commit edilmeden çıkılırsa transaction otomatik olarak geri alınır. Savepoint'ler ile transaction'ın bir kısmı geri alınabilir.\n\nTransactionScope, birden fazla bağlantıyı kapsayabilir ama async kodda TransactionScopeAsyncFlowOption.Enabled verilmelidir ve dağıtık transaction'a yükselebilir.\n\nÖnemli: Bu transaction'lar yalnızca TEK bir veritabanı içinde geçerlidir. Mikroservislerde servisler arası tutarlılık için Saga pattern ve Outbox pattern kullanılır. Ayrıca execution strategy (otomatik retry) ile açık transaction birlikte kullanılacaksa işlemler strategy.ExecuteAsync içine alınmalıdır.",
+  "points": [
+   "Tek SaveChanges zaten atomiktir (örtük transaction)",
+   "Birden fazla işlem için BeginTransactionAsync → CommitAsync / RollbackAsync",
+   "Commit edilmezse dispose sırasında otomatik rollback",
+   "TransactionScope ve async akış ayarı",
+   "Sadece tek veritabanında geçerli; mikroserviste Saga/Outbox"
+  ],
+  "kw": [
+   "transaction",
+   "rollback",
+   "commit",
+   "begintransaction",
+   "transactionscope",
+   "savechanges"
+  ],
+  "code": "await using var tx = await _db.Database.BeginTransactionAsync();\ntry {\n  _db.Orders.Add(order);\n  await _db.SaveChangesAsync();\n  await _db.Database.ExecuteSqlRawAsync(\"UPDATE Stock SET Qty = Qty - 1 WHERE ProductId = {0}\", order.ProductId);\n  await tx.CommitAsync();\n} catch {\n  await tx.RollbackAsync();\n  throw;\n}",
+  "mcq": [
+   {
+    "q": "EF Core'da tek bir SaveChanges() çağrısı içinde 3 kayıt ekleniyor ve üçüncüsü hata veriyor. Ne olur?",
+    "o": [
+     "Hiçbir kayıt kaydedilmez, çünkü SaveChanges işlemleri tek bir transaction içinde yapar",
+     "İlk iki kayıt kaydedilir, üçüncüsü kaydedilmez",
+     "İlk iki kayıt kaydedilir ve üçüncüsü otomatik olarak tekrar denenir",
+     "Tüm kayıtlar kaydedilir, hata sadece loglanır"
+    ],
+    "e": "SaveChanges varsayılan olarak atomiktir; açık transaction yalnızca birden fazla işlemi birleştirmek için gerekir."
+   }
+  ],
+  "life": "Transaction bir banka havalesidir: senden para çıkar ve karşıya girer. Ya ikisi birden olur ya hiçbiri — yarıda elektrik kesilirse para havada kalmaz, rollback ile hesabına geri döner.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "💸",
+    "c": "blue",
+    "t": "Para transferi: A'dan düş, B'ye ekle."
+   },
+   {
+    "e": "💥",
+    "c": "red",
+    "t": "Düşme yapıldı, ekleme sırasında hata çıktı. Para kayboldu!"
+   },
+   {
+    "e": "📦",
+    "c": "yellow",
+    "t": "BeginTransaction: iki işlem tek paket olur."
+   },
+   {
+    "e": "↩️",
+    "c": "green",
+    "t": "Hata olursa Rollback, hepsi geri alınır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Tek SaveChanges zaten transaction'dır; birden çoğu için açıkça başlat."
+   }
+  ]
+ },
+ {
+  "id": "ef7",
+  "cat": "EF Core & LINQ",
+  "prio": 2,
+  "q": "EF Core'da migration nedir? Code-first ve database-first farkı?",
+  "a": "Code-first yaklaşımında model (entity sınıfları ve DbContext konfigürasyonu) önce kodda yazılır, veritabanı şeması bundan üretilir. Database-first yaklaşımında ise mevcut bir veritabanından Scaffold-DbContext ile entity sınıfları üretilir; genelde var olan (legacy) veritabanlarıyla çalışırken kullanılır.\n\nMigration, code-first'te model değişikliklerinin veritabanı şemasına kontrollü ve versiyonlu şekilde uygulanmasıdır. 'dotnet ef migrations add AddPriceColumn' komutu, mevcut model ile son snapshot arasındaki farkı bulup Up() (değişikliği uygula) ve Down() (geri al) metotları içeren bir C# dosyası üretir. 'dotnet ef database update' ile veritabanına uygulanır; uygulanan migration'lar __EFMigrationsHistory tablosunda tutulur.\n\nİyi pratikler: Migration dosyaları kaynak kontrolüne eklenir ve kod incelemesinden geçer. Production'a uygulama başlangıcında Database.Migrate() ile değil, CI/CD'de üretilen idempotent SQL script'i (dotnet ef migrations script --idempotent) veya migration bundle ile uygulanması daha güvenlidir. Kolon silme/yeniden adlandırma gibi veri kaybettirebilecek değişiklikler dikkatle incelenmelidir.",
+  "points": [
+   "Code-first: önce kod, şema üretilir; Database-first: mevcut DB'den scaffold",
+   "Migration: model değişikliğinin versiyonlu şema değişikliği",
+   "Up/Down metotları, __EFMigrationsHistory tablosu",
+   "migrations add / database update komutları",
+   "Production'da idempotent script veya bundle; veri kaybı riskine dikkat"
+  ],
+  "kw": [
+   "migration",
+   "code first",
+   "database first",
+   "scaffold",
+   "efmigrationshistory"
+  ],
+  "mcq": [
+   {
+    "q": "EF Core hangi migration'ların veritabanına uygulandığını nereden bilir?",
+    "o": [
+     "Veritabanındaki __EFMigrationsHistory tablosundan",
+     "Proje klasöründeki appsettings.json dosyasından",
+     "DbContext'in constructor parametrelerinden",
+     "Her seferinde tüm migration'ları yeniden uygulayarak"
+    ],
+    "e": "Her uygulanan migration'ın Id'si bu tabloya yazılır; database update sadece eksik olanları uygular."
+   }
+  ],
+  "level": "junior",
+  "story": [
+   {
+    "e": "🧬",
+    "c": "blue",
+    "t": "Migration: veritabanı şemasının versiyon kontrolü."
+   },
+   {
+    "e": "➕",
+    "c": "yellow",
+    "t": "Modele bir alan eklersin, Add-Migration komutu farkı bir C# dosyasına yazar."
+   },
+   {
+    "e": "⬆️",
+    "c": "green",
+    "t": "Update-Database bu değişikliği DB'ye uygular. Down ile geri alınır."
+   },
+   {
+    "e": "💻",
+    "c": "yellow",
+    "t": "Code-first: önce sınıflar, DB onlardan üretilir."
+   },
+   {
+    "e": "🗄️",
+    "c": "yellow",
+    "t": "Database-first: var olan DB'den sınıflar üretilir (scaffold)."
+   }
+  ]
+ },
+ {
+  "id": "ef8",
+  "cat": "EF Core & LINQ",
+  "prio": 2,
+  "q": "LINQ'te Select ile SelectMany, GroupBy ve Join nasıl kullanılır?",
+  "a": "Select, her elemanı başka bir şekle dönüştürür (projeksiyon); eleman sayısı değişmez. Örneğin users.Select(u => u.Email) bir e-posta listesi verir. Veritabanı sorgularında sadece gereken kolonları seçmek için en önemli araçtır.\n\nSelectMany, her elemandan bir koleksiyon üretir ve sonuçları tek bir düz listeye birleştirir (flatten). Örneğin orders.SelectMany(o => o.Items) tüm siparişlerin kalemlerini tek listede verir. Select kullansaydınız liste listesi (IEnumerable<List<Item>>) elde ederdiniz.\n\nGroupBy, elemanları bir anahtara göre gruplar; her grup Key ve elemanlarını içerir. Toplam ve sayım için Select ile birlikte kullanılır: orders.GroupBy(o => o.CustomerId).Select(g => new { g.Key, Total = g.Sum(x => x.Amount) }). EF Core bunu SQL GROUP BY'a çevirir.\n\nJoin, iki koleksiyonu eşleşen anahtarlarla birleştirir (inner join). EF Core'da navigation property'ler tanımlıysa açık Join yerine navigation kullanmak daha okunaklıdır. Left join için GroupJoin + SelectMany + DefaultIfEmpty kombinasyonu kullanılır (.NET 10 ile LeftJoin metodu da eklendi).",
+  "points": [
+   "Select: her elemanı dönüştürür (projeksiyon)",
+   "SelectMany: iç koleksiyonları tek düz listeye açar",
+   "GroupBy: anahtara göre gruplar, Sum/Count ile birlikte",
+   "Join: anahtarla inner join; EF'te navigation tercih edilir",
+   "Left join: GroupJoin + DefaultIfEmpty"
+  ],
+  "kw": [
+   "select",
+   "selectmany",
+   "groupby",
+   "join",
+   "linq",
+   "projeksiyon"
+  ],
+  "code": "var totals = orders\n  .GroupBy(o => o.CustomerId)\n  .Select(g => new { CustomerId = g.Key, Count = g.Count(), Total = g.Sum(o => o.Amount) })\n  .OrderByDescending(x => x.Total);\n\nvar allItems = orders.SelectMany(o => o.Items); // List<Item>",
+  "mcq": [
+   {
+    "q": "Her biri bir Items listesi içeren siparişlerden tüm kalemleri tek bir düz liste olarak almak için hangi metot kullanılır?",
+    "o": [
+     "SelectMany",
+     "Select",
+     "GroupBy",
+     "Aggregate"
+    ],
+    "e": "Select liste listesi döndürür; SelectMany iç koleksiyonları düzleştirir."
+   }
+  ],
+  "level": "mid",
+  "story": [
+   {
+    "e": "🎯",
+    "c": "blue",
+    "t": "Select: her elemanı bir şeye dönüştürür."
+   },
+   {
+    "e": "🧺",
+    "c": "yellow",
+    "t": "SelectMany: liste içindeki listeleri tek listeye düzleştirir. Örnek: tüm siparişlerin tüm ürünleri."
+   },
+   {
+    "e": "🗂️",
+    "c": "yellow",
+    "t": "GroupBy: anahtara göre gruplar, ardından Count ve Sum hesaplanır."
+   },
+   {
+    "e": "🔗",
+    "c": "yellow",
+    "t": "Join: iki koleksiyonu ortak anahtarla eşleştirir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "EF'te genelde navigation property ile Join'e gerek kalmaz."
+   }
+  ]
+ }
+]

@@ -1,0 +1,395 @@
+[
+ {
+  "id": "sd1",
+  "cat": "Sistem Tasarımı",
+  "prio": 3,
+  "q": "Bir sistem tasarımı sorusuna (ör. 'URL kısaltıcı tasarla') nasıl yaklaşırsın?",
+  "a": "Sistem tasarımı mülakatında tek bir doğru cevap yoktur; değerlendirilen şey gereksinimleri netleştirme, ödünleşimleri (trade-off) gerekçelendirme ve yapılandırılmış düşünmedir. Önerilen akış:\n\n1. Gereksinimleri netleştir (5 dk): Fonksiyonel gereksinimler: Uzun URL'den kısa URL üretme, kısa URL'ye gidince yönlendirme, özel takma ad, süre sonu, tıklama istatistikleri gerekli mi? Fonksiyonel olmayan gereksinimler: Yüksek erişilebilirlik, düşük gecikme (yönlendirme < 100 ms), kısa kodlar tahmin edilememeli mi? Kapsam dışı olanları açıkça belirt.\n\n2. Kapasite tahmini (back-of-the-envelope): Günde 100 milyon yeni URL ise yazma ≈ 1.200/sn; okuma/yazma oranı 100:1 ise okuma ≈ 120.000/sn. 5 yılda 100M × 365 × 5 ≈ 180 milyar kayıt; kayıt başına 500 byte ise ≈ 90 TB. Bu rakamlar sistemin okuma ağırlıklı olduğunu ve cache'in kritik olduğunu gösterir.\n\n3. API tasarımı: POST /api/urls { longUrl, customAlias?, expiresAt? } → { shortUrl }; GET /{code} → 301 veya 302 yönlendirme. (301 kalıcıdır ve tarayıcı önbelleğe alır, sunucu yükü azalır ama istatistik kaybolur; 302 her seferinde sunucuya gelir.)\n\n4. Yüksek seviye tasarım: İstemci → load balancer → stateless uygulama sunucuları → cache (Redis) → veritabanı. Analitik için tıklama event'leri bir kuyruğa (Kafka) yazılıp asenkron işlenir.\n\n5. Detaylar ve ödünleşimler: Kısa kod üretimi: Base62 (a-z, A-Z, 0-9) ile 7 karakter ≈ 3,5 trilyon kombinasyon. Seçenekler: (a) Benzersiz artan bir sayıyı (dağıtık ID üreteci veya her sunucuya ayrılmış id blokları) Base62'ye çevirmek: çakışma yoktur ama tahmin edilebilir. (b) URL'nin hash'inin (MD5/SHA) ilk 7 karakterini almak: çakışma kontrolü gerekir. Veritabanı: Basit key-value erişim deseni ve devasa ölçek nedeniyle NoSQL (Cassandra, DynamoDB) veya kısa kod üzerinden shard edilmiş SQL. Cache: Popüler URL'ler Redis'te (LRU); okumaların büyük kısmı cache'ten karşılanır.\n\n6. Ölçekleme ve darboğazlar: Uygulama sunucularını yatay ölçekleme, veritabanı replikasyonu ve sharding, CDN/edge'de yönlendirme, rate limiting (kötüye kullanım), tek hata noktalarını giderme, izleme ve alarm. Son olarak tasarımı özetle ve zaman kalırsa iyileştirmeleri tartış.",
+  "points": [
+   "Gereksinimleri netleştir: fonksiyonel + fonksiyonel olmayan, kapsam dışı",
+   "Kapasite tahmini: istek/sn, okuma/yazma oranı, depolama",
+   "API tasarımı ve yüksek seviye mimari (LB → stateless app → cache → DB → kuyruk)",
+   "Detay ve trade-off: ID üretimi (Base62 sayaç vs hash), veritabanı seçimi, cache, 301 vs 302",
+   "Ölçekleme: replikasyon, sharding, CDN, rate limit, SPOF, izleme"
+  ],
+  "kw": [
+   "sistem tasarımı",
+   "system design",
+   "url kısaltıcı",
+   "url shortener",
+   "kapasite tahmini",
+   "ölçeklenebilirlik",
+   "mimari tasarım"
+  ],
+  "mcq": [
+   {
+    "q": "Sistem tasarımı mülakatında ilk yapılması gereken adım hangisidir?",
+    "o": [
+     "Fonksiyonel ve fonksiyonel olmayan gereksinimleri ve ölçeği soru sorarak netleştirmek",
+     "Hemen veritabanı şemasını çizip tabloları ve ilişkileri belirlemek",
+     "Önce kullanılacak programlama dilini ve framework'ü seçip gerekçelendirmek",
+     "Kafka ve Kubernetes gibi popüler teknolojileri listeleyip mimariye eklemek"
+    ],
+    "e": "Gereksinim ve ölçek bilinmeden yapılan tasarım ya aşırı karmaşık ya da yetersiz olur."
+   },
+   {
+    "q": "URL kısaltıcıda 7 karakterlik Base62 kod yaklaşık kaç farklı kombinasyon sağlar?",
+    "o": [
+     "Yaklaşık 3,5 trilyon (62⁷)",
+     "Yaklaşık 10 milyon",
+     "Yaklaşık 62 × 7 = 434",
+     "Yaklaşık 1 milyar"
+    ],
+    "e": "62⁷ ≈ 3,52 × 10¹²; yıllarca yetecek kadar benzersiz kod sağlar."
+   }
+  ],
+  "life": "Sistem tasarımı bir ev inşa etmeye benzer: önce ihtiyaç sorulur (kaç kişi yaşayacak = gereksinim, kullanıcı sayısı), sonra kaba plan (oda yerleşimi = yüksek seviye mimari), sonra detaylar (tesisat = DB şeması, API), en son 'misafir 100 kişi olursa?' (ölçekleme, darboğaz). Direkt tuğla dizmeye başlayan mimar mülakatı kaybeder.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🔗",
+    "c": "blue",
+    "t": "'URL kısaltıcı tasarla.'"
+   },
+   {
+    "e": "❓",
+    "c": "yellow",
+    "t": "1. Gereksinimleri sor: günde kaç istek? Okuma/yazma oranı?"
+   },
+   {
+    "e": "🧮",
+    "c": "yellow",
+    "t": "2. Kapasite tahmini: depolama ve QPS."
+   },
+   {
+    "e": "🗺️",
+    "c": "yellow",
+    "t": "3. API ve yüksek seviye çizim: LB, servis, DB, cache."
+   },
+   {
+    "e": "🔍",
+    "c": "yellow",
+    "t": "4. Derinleş: kod üretimi (Base62), ölçek, darboğazlar."
+   },
+   {
+    "e": "⚖️",
+    "c": "green",
+    "t": "Her kararı trade-off'uyla anlat."
+   }
+  ]
+ },
+ {
+  "id": "sd2",
+  "cat": "Sistem Tasarımı",
+  "prio": 3,
+  "q": "Dikey ve yatay ölçekleme nedir? Veritabanı nasıl ölçeklenir (replication, sharding)?",
+  "a": "Dikey ölçekleme (scale up): Mevcut sunucuya daha fazla kaynak eklemektir (daha güçlü CPU, daha fazla RAM, daha hızlı disk). Basittir; uygulama kodunda değişiklik gerektirmez. Ancak donanımın fiziksel bir üst sınırı vardır, maliyet doğrusal olmayan şekilde artar ve sunucu hâlâ tek hata noktasıdır; yükseltme sırasında kesinti gerekebilir.\n\nYatay ölçekleme (scale out): Daha fazla sunucu ekleyip yükü aralarında dağıtmaktır (load balancer ile). Teorik olarak sınırsız ölçeklenir, yedeklilik ve hata toleransı sağlar, sıradan donanımla çalışır. Ancak uygulamanın stateless tasarlanması gerekir (oturum verisi sunucu belleğinde değil Redis gibi paylaşılan bir yerde tutulmalı) ve dağıtık sistem karmaşıklığı getirir. Web/uygulama sunucuları stateless yapılarak kolayca yatay ölçeklenir; asıl zorluk durum tutan veritabanındadır.\n\nVeritabanı ölçekleme teknikleri: (1) Önce temel optimizasyonlar: doğru index'ler, sorgu iyileştirme, connection pooling ve cache (Redis) ile veritabanına giden okuma yükünü azaltmak. (2) Replication (çoğaltma): Bir primary (master) sunucu tüm yazmaları alır; değişiklikler bir veya daha fazla replica'ya (read replica) kopyalanır ve okumalar replica'lara dağıtılır. Okuma ağırlıklı sistemlerde çok etkilidir ve primary çökerse bir replica terfi ettirilerek yüksek erişilebilirlik sağlanır (failover). Dezavantajı: Asenkron replikasyonda replication lag nedeniyle replica'lar biraz geriden gelir; kullanıcı az önce yazdığı veriyi göremeyebilir (read-your-writes sorunu; kritik okumalar primary'den yapılır). Yazma ölçeğini artırmaz. (3) Sharding (yatay bölümleme / partitioning): Veri bir shard key'e göre birden fazla veritabanı sunucusuna bölünür; her shard verinin bir alt kümesini tutar (ör. UserId'ye göre). Hem okuma hem yazma ölçeklenir. Stratejiler: Aralık tabanlı (range: A-M bir shard'da; sıcak nokta riski), hash tabanlı (hash(userId) % N; dengeli dağılım ama yeniden dengeleme zor, consistent hashing yardımcı olur) ve dizin tabanlı (lookup tablosu). Dezavantajları: Shard'lar arası JOIN ve transaction çok zorlaşır; kötü bir shard key seçimi sıcak noktalar (hot spot) yaratır; yeniden dengeleme (resharding) karmaşıktır. (4) Dikey bölümleme: Tabloları veya kolonları işlevlerine göre ayrı veritabanlarına ayırmak (mikroservislerde servis başına veritabanı). (5) CQRS ile okuma ve yazma için ayrı, ayrı optimize edilmiş veri depoları.",
+  "points": [
+   "Dikey: daha güçlü sunucu; basit ama sınırlı, pahalı, SPOF",
+   "Yatay: daha fazla sunucu; sınırsız ölçek, yedeklilik; stateless uygulama gerekir",
+   "Önce index, sorgu optimizasyonu, connection pooling, cache",
+   "Replication: primary yazar, replica'lar okur; failover; replication lag; yazmayı ölçeklemez",
+   "Sharding: shard key ile bölme (range, hash, dizin); okuma+yazma ölçeklenir; cross-shard JOIN zor, hot spot riski"
+  ],
+  "kw": [
+   "ölçekleme",
+   "scaling",
+   "yatay ölçekleme",
+   "dikey ölçekleme",
+   "horizontal scaling",
+   "vertical scaling",
+   "sharding",
+   "replication",
+   "read replica",
+   "partitioning"
+  ],
+  "mcq": [
+   {
+    "q": "Read replica eklemek veritabanının hangi yükünü ölçekler?",
+    "o": [
+     "Okuma yükünü; yazmalar hâlâ tek primary sunucuya gider",
+     "Yazma yükünü; okumalar primary'de kalır",
+     "Hem okuma hem yazma yükünü eşit şekilde",
+     "Sadece disk alanını"
+    ],
+    "e": "Yazma ölçeği için sharding gerekir. Replica'lar asenkron güncellenirse kısa süreli gecikme (replication lag) olur."
+   },
+   {
+    "q": "Sharding'in en önemli dezavantajlarından biri hangisidir?",
+    "o": [
+     "Farklı shard'lardaki veriler arasında JOIN ve transaction yapmanın çok zorlaşması",
+     "Okuma performansının her durumda düşmesi ve index'lerin kullanılamaması",
+     "Tüm verinin yeniden tek bir sunucuda toplanmak zorunda kalınması",
+     "Index kullanımının tamamen imkânsız hale gelmesi ve sorguların tarama yapması"
+    ],
+    "e": "Bu yüzden shard key, sorguların çoğunun tek bir shard'da çözüleceği şekilde seçilmelidir."
+   },
+   {
+    "q": "Bir sosyal medya uygulamasında kullanıcı yeni gönderisini paylaştıktan hemen sonra sayfayı yenilediğinde gönderiyi göremiyor. Read replica kullanılıyorsa en olası neden nedir?",
+    "o": [
+     "Replication lag – okuma, değişikliğin henüz kopyalanmadığı bir replica'dan yapıldı",
+     "Gönderinin veritabanına hiç kaydedilmemesi ve işlemin sessizce başarısız olması",
+     "Tarayıcının JavaScript'i desteklememesi ve sayfanın güncellenememesi",
+     "Primary veritabanının çökmesi ve tüm yazma işlemlerinin reddedilmesi"
+    ],
+    "e": "Read-your-writes tutarlılığı için kullanıcının kendi yazdığı veri kısa süre primary'den okunabilir."
+   }
+  ],
+  "life": "Dikey ölçekleme dükkandaki tek garsonu daha hızlı bir garsonla değiştirmektir — bir sınırı var. Yatay ölçekleme yeni garsonlar işe almaktır — sınırsıza yakın ama koordinasyon gerekir. Replication: Bir kitabın fotokopileri; herkes okuyabilir ama yazı aslına yapılır. Sharding: Kütüphaneyi A–M ve N–Z diye iki binaya bölmek.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📈",
+    "c": "blue",
+    "t": "Trafik 10 katına çıktı."
+   },
+   {
+    "e": "💪",
+    "c": "yellow",
+    "t": "Dikey: sunucuyu büyüt. Basit ama tavanı var."
+   },
+   {
+    "e": "🧑‍🤝‍🧑",
+    "c": "green",
+    "t": "Yatay: sunucu ekle, LB arkasına koy. Uygulama stateless olmalı."
+   },
+   {
+    "e": "📚",
+    "c": "yellow",
+    "t": "DB okumaları için read replica'lar."
+   },
+   {
+    "e": "🧩",
+    "c": "yellow",
+    "t": "Yazma ve boyut için sharding: veriyi anahtara göre parçala."
+   }
+  ]
+ },
+ {
+  "id": "sd3",
+  "cat": "Sistem Tasarımı",
+  "prio": 2,
+  "q": "CDN nedir? Caching hangi katmanlarda yapılabilir?",
+  "a": "CDN (Content Delivery Network), dünyanın farklı bölgelerine dağılmış edge (uç) sunuculardan oluşan bir ağdır. Statik içerik (resim, video, CSS, JavaScript, font) ve giderek artan şekilde dinamik içerik, kullanıcıya coğrafi olarak en yakın sunucudan sunulur. Faydaları: Gecikme (latency) azalır, çünkü veri daha kısa fiziksel mesafe kat eder; ana sunucunun (origin) yükü ve bant genişliği maliyeti büyük ölçüde azalır; trafik ani artışları emilir; DDoS saldırılarına karşı bir koruma katmanı sağlanır. Örnekler: Cloudflare, Akamai, AWS CloudFront, Azure Front Door.\n\nNasıl çalışır: Kullanıcı bir dosya istediğinde DNS onu en yakın edge sunucusuna yönlendirir. Dosya edge'in önbelleğinde varsa (cache hit) doğrudan döner; yoksa (cache miss) edge dosyayı origin'den alır, önbelleğe koyar ve döner. Önbellekte ne kadar kalacağı Cache-Control başlıklarıyla belirlenir. Güncellemeler için dosya adına içerik hash'i eklenir (app.3f9a2c.js; cache busting) veya CDN'de purge/invalidation yapılır.\n\nCaching katmanları (istemciden veritabanına doğru): (1) Tarayıcı önbelleği: Cache-Control: max-age, ETag ve Last-Modified başlıkları ile; ETag sayesinde içerik değişmediyse sunucu 304 Not Modified döner ve gövde tekrar gönderilmez. (2) CDN / edge önbelleği. (3) Reverse proxy önbelleği (Nginx, Varnish). (4) Uygulama önbelleği: Sunucu içi in-memory cache (IMemoryCache; çok hızlı ama her sunucuda ayrı ve tutarsız olabilir) ve dağıtık cache (Redis; tüm sunucular paylaşır). ASP.NET Core'da output caching ve response caching middleware'leri de vardır. (5) Veritabanı önbelleği: Veritabanının kendi buffer pool'u ve sorgu planı önbelleği; materialized view'lar.\n\nTemel zorluk cache invalidation'dır (Phil Karlton: 'Bilgisayar biliminde sadece iki zor şey vardır: cache invalidation ve isimlendirme'). Strateji seçimi, verinin ne kadar sık değiştiğine ve ne kadar eski veriye (staleness) tahammül edilebileceğine bağlıdır. Kişiye özel veya hassas yanıtlar paylaşılan önbelleklerde (CDN) saklanmamalıdır (Cache-Control: private, no-store).",
+  "points": [
+   "CDN: coğrafi dağıtılmış edge sunucular; düşük gecikme, origin yükü azalır, DDoS koruması",
+   "Cache hit/miss, Cache-Control, cache busting (dosya adına hash), purge",
+   "Katmanlar: tarayıcı (max-age, ETag/304) → CDN → reverse proxy → uygulama (in-memory, Redis) → veritabanı",
+   "In-memory hızlı ama sunucuya özel; Redis paylaşımlı",
+   "Cache invalidation zor; kişisel/hassas veri paylaşılan cache'e konmaz (private, no-store)"
+  ],
+  "kw": [
+   "cdn",
+   "content delivery network",
+   "caching katmanları",
+   "cache-control",
+   "etag",
+   "browser cache",
+   "edge",
+   "cloudflare"
+  ],
+  "mcq": [
+   {
+    "q": "Bir web sitesinin JavaScript dosyası güncellendiğinde, kullanıcıların tarayıcı ve CDN önbelleğindeki eski sürümü almaması için yaygın yöntem nedir?",
+    "o": [
+     "Dosya adına içeriğin hash'ini eklemek (ör. app.3f9a2c.js) – cache busting",
+     "Kullanıcılardan tarayıcı önbelleğini elle temizlemelerini istemek",
+     "Dosyayı her zaman Cache-Control: max-age=31536000 ile ve aynı adla sunmak",
+     "CDN kullanmayı tamamen bırakmak"
+    ],
+    "e": "Yeni içerik yeni bir URL demektir; böylece uzun önbellek süreleri güvenle kullanılabilir."
+   },
+   {
+    "q": "Sunucunun 304 Not Modified yanıtı ne anlama gelir?",
+    "o": [
+     "İstemcinin elindeki önbellek kopyası hâlâ geçerlidir; gövde tekrar gönderilmez",
+     "İstenen kaynak sunucuda bulunamadı ve istemci önbelleği silmelidir",
+     "İstenen kaynak başka bir adrese kalıcı olarak taşındı",
+     "Sunucu geçici olarak hizmet veremiyor ve istemci tekrar denemelidir"
+    ],
+    "e": "Tarayıcı ETag veya Last-Modified ile koşullu istek gönderir; içerik değişmediyse bant genişliği tasarrufu sağlanır."
+   }
+  ],
+  "life": "CDN, bir ürünün merkez depodan değil mahallendeki şubeden gelmesidir: İstanbul'daki kullanıcı videoyu Amerika'dan değil İstanbul'daki sunucudan alır. Cache katmanları da evdeki dolap (tarayıcı), mahalle bakkalı (CDN), toptancı (uygulama cache'i) ve fabrikadır (DB).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🌍",
+    "c": "blue",
+    "t": "Sunucun İstanbul'da, kullanıcı Tokyo'da. Her resim 300 ms gecikmeyle geliyor."
+   },
+   {
+    "e": "📦",
+    "c": "green",
+    "t": "CDN: statik içeriğin kopyasını kullanıcıya yakın uç sunuculara koyar."
+   },
+   {
+    "e": "🗂️",
+    "c": "yellow",
+    "t": "Cache katmanları: tarayıcı, CDN, reverse proxy, uygulama (Redis), DB."
+   },
+   {
+    "e": "⏰",
+    "c": "yellow",
+    "t": "Cache-Control, ETag ve TTL ile tazelik yönetilir."
+   },
+   {
+    "e": "🧹",
+    "c": "red",
+    "t": "Zor kısım invalidation: dosya adını versiyonla (app.v3.js)."
+   }
+  ]
+ },
+ {
+  "id": "sd4",
+  "cat": "Sistem Tasarımı",
+  "prio": 2,
+  "q": "Idempotency nedir? Neden önemlidir, nasıl sağlanır?",
+  "a": "Idempotency, bir işlemi bir veya birden fazla kez uygulamanın sistem üzerinde AYNI sonucu (aynı son durumu) doğurmasıdır. Matematikteki f(f(x)) = f(x) gibi. Örneğin 'kullanıcının e-postasını x@y.com olarak ayarla' idempotent'tir; 'bakiyeye 100 TL ekle' değildir; iki kez çalışırsa 200 TL eklenir.\n\nNeden önemli: Dağıtık sistemlerde ağ hataları kaçınılmazdır. İstemci bir istek gönderir, sunucu işlemi yapar ama yanıt yolda kaybolur (timeout). İstemci işlemin yapılıp yapılmadığını bilemez ve tekrar dener (retry). İşlem idempotent değilse müşteriden iki kez ödeme alınır veya iki sipariş oluşur. Benzer şekilde mesaj kuyrukları (RabbitMQ, Kafka) genelde 'at-least-once' teslimat garantisi verir; aynı mesaj birden fazla kez işlenebilir. 'Exactly-once' teslimatı ağ üzerinden garanti etmek pratikte imkânsızdır; bunun yerine at-least-once teslimat + idempotent işleme ile 'exactly-once etkisi' elde edilir.\n\nHTTP'de: GET, PUT, DELETE ve HEAD tanım gereği idempotent olmalıdır; POST idempotent değildir. PATCH duruma göre değişir.\n\nNasıl sağlanır: (1) Idempotency key: İstemci her mantıksal işlem için benzersiz bir anahtar (UUID) üretir ve isteği bu anahtarla gönderir (Idempotency-Key başlığı; Stripe ve ödeme API'leri bu yöntemi kullanır). Sunucu anahtarı ve işlemin sonucunu saklar; aynı anahtarla tekrar istek gelirse işlemi yeniden yapmadan saklanan yanıtı döner. Anahtar kaydı işlemle aynı transaction'da veya unique constraint ile korunarak eşzamanlı iki isteğin ikisinin birden işlenmesi engellenir. (2) Mesaj tüketicilerinde işlenen mesaj Id'lerini bir tabloda (Inbox) tutup tekrar gelenleri atlamak. (3) Doğal benzersizlik: Veritabanında unique constraint (ör. aynı OrderId için tek ödeme kaydı). (4) İşlemleri mutlak değerlerle tasarlamak: 'Bakiyeyi 100 artır' yerine 'şu transfer Id'li hareketi kaydet' veya 'durumu Paid yap'. (5) Koşullu güncelleme / optimistic concurrency: UPDATE ... WHERE Status = 'Pending' veya versiyon numarası kontrolü.",
+  "points": [
+   "Bir veya çok kez uygulamak aynı son durumu verir",
+   "Retry, timeout ve at-least-once mesaj teslimatı nedeniyle kritik",
+   "HTTP: GET, PUT, DELETE idempotent; POST değil",
+   "Idempotency key (UUID) + sonucu saklama + unique constraint",
+   "Inbox/işlenmiş mesaj tablosu, mutlak değerli işlemler, koşullu güncelleme"
+  ],
+  "kw": [
+   "idempotency",
+   "idempotent",
+   "idempotency key",
+   "exactly once",
+   "at least once",
+   "retry",
+   "tekrar deneme",
+   "çift ödeme"
+  ],
+  "mcq": [
+   {
+    "q": "Bir ödeme API'sine gönderilen istek zaman aşımına uğradı ve istemci tekrar denedi. Müşteriden iki kez ödeme alınmasını önlemenin en sağlam yolu hangisidir?",
+    "o": [
+     "İstemcinin her ödeme için benzersiz bir idempotency key göndermesi, sunucunun aynı anahtarla gelen isteğe saklı sonucu dönmesi",
+     "İstemcinin zaman aşımında hiçbir zaman tekrar denememesi ve kullanıcıya hata göstermesi",
+     "Timeout süresini çok uzun tutarak yanıtın mutlaka gelmesini beklemek",
+     "Ödeme işlemini GET metoduyla yaparak tarayıcı önbelleğinden yararlanmak"
+    ],
+    "e": "Tekrar denemeler kaçınılmazdır; doğru çözüm işlemi idempotent hale getirmektir."
+   },
+   {
+    "q": "Aşağıdaki işlemlerden hangisi idempotent'tir?",
+    "o": [
+     "Siparişin durumunu 'Kargolandı' olarak ayarlamak",
+     "Sepetteki ürün miktarını 1 artırmak",
+     "Hesaba 50 TL eklemek",
+     "Yeni bir yorum kaydı oluşturmak"
+    ],
+    "e": "Durumu belirli bir değere ayarlamak tekrarlansa da aynı sonucu verir; artırma ve oluşturma işlemleri her tekrarda durumu değiştirir."
+   }
+  ],
+  "life": "Idempotency asansör çağırma butonudur: 1 kez de bassan 10 kez de bassan bir asansör gelir. Ödeme butonu da böyle olmalı: ağ koptu diye kullanıcı tekrar basınca iki kez para çekilmemeli — bunun için her işleme bir 'idempotency key' (sipariş fişi numarası) verilir.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "💳",
+    "c": "blue",
+    "t": "Kullanıcı 'Öde' butonuna bastı, ağ koptu ve tekrar bastı."
+   },
+   {
+    "e": "😱",
+    "c": "red",
+    "t": "İki kez para çekildi!"
+   },
+   {
+    "e": "🔑",
+    "c": "yellow",
+    "t": "Idempotency key: istemci her işlem için benzersiz bir ID gönderir."
+   },
+   {
+    "e": "🗄️",
+    "c": "green",
+    "t": "Sunucu bu ID'yi görmüşse işlemi tekrar yapmaz, önceki sonucu döner."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "GET, PUT ve DELETE doğası gereği idempotent'tir, POST değildir."
+   }
+  ]
+ },
+ {
+  "id": "sd5",
+  "cat": "Sistem Tasarımı",
+  "prio": 2,
+  "q": "Optimistic ve pessimistic concurrency (iyimser ve kötümser kilitleme) nedir?",
+  "a": "İki kullanıcı aynı kaydı aynı anda düzenlediğinde 'lost update' (kayıp güncelleme) sorunu oluşabilir: İkisi de stok = 10 değerini okur, biri 1 adet satıp 9, diğeri 2 adet satıp 8 yazar; son yazan kazanır ve stok 7 olması gerekirken 8 kalır. Bunu önlemenin iki yaklaşımı vardır.\n\nPessimistic concurrency (kötümser kilitleme): 'Çakışma muhtemeldir' varsayımıyla, veriyi okurken kilitler; kilit bırakılana kadar başkaları o kaydı değiştiremez (bazen okuyamaz da). SQL'de SELECT ... FOR UPDATE (PostgreSQL/MySQL) veya WITH (UPDLOCK, ROWLOCK) (SQL Server) kullanılır. Avantajı: Çakışma hiç oluşmaz, veri tutarlılığı kesindir. Dezavantajları: Kilitler eşzamanlılığı düşürür, diğer işlemler bekler, uzun süreli kilitler performansı öldürür ve deadlock riski artar. Kilit tutulurken kullanıcı etkileşimi beklenmemelidir. Kısa süreli, çakışmanın sık olduğu ve tutarlılığın kritik olduğu yerlerde (bilet/koltuk rezervasyonu, banka hesabı bakiyesi) uygundur.\n\nOptimistic concurrency (iyimser kilitleme): 'Çakışma nadirdir' varsayımıyla veriyi kilitlemeden okur. Kayıtta bir versiyon numarası veya zaman damgası (SQL Server'da rowversion) tutulur. Güncelleme sırasında versiyonun okunduğu andan beri değişmediği kontrol edilir: UPDATE Products SET Stock = 9, Version = Version + 1 WHERE Id = 5 AND Version = 3. Etkilenen satır sayısı 0 ise başka biri arada değiştirmiştir; işlem reddedilir ve uygulama veriyi yeniden okuyup tekrar dener veya kullanıcıya 'kayıt başkası tarafından değiştirildi' der. EF Core'da bir property'ye [ConcurrencyCheck] veya [Timestamp] (rowversion) eklenir; çakışmada DbUpdateConcurrencyException fırlatılır. Web API'lerde ETag ve If-Match başlıkları ile aynı mantık uygulanır (çakışmada 412 Precondition Failed). Avantajları: Kilit yoktur, yüksek eşzamanlılık ve ölçeklenebilirlik sağlar, uzun süren kullanıcı düzenlemeleri için uygundur. Dezavantajı: Çakışma sık olursa çok sayıda başarısız deneme ve tekrar olur.\n\nSeçim: Çakışma olasılığı düşük ve okuma ağırlıklı senaryolarda (çoğu web uygulaması, profil/ürün düzenleme) optimistic; çakışma yüksek ve tekrar denemenin pahalı olduğu kısa kritik işlemlerde pessimistic. Basit sayaç güncellemelerinde atomik ifadeler (UPDATE ... SET Stock = Stock - 1 WHERE Stock > 0) her iki yaklaşıma da gerek bırakmayabilir.",
+  "points": [
+   "Lost update: iki işlem aynı veriyi okuyup üzerine yazar",
+   "Pessimistic: okurken kilitle (SELECT FOR UPDATE / UPDLOCK); çakışma yok ama eşzamanlılık düşer, deadlock riski",
+   "Optimistic: kilitsiz oku, güncellerken versiyon kontrolü; 0 satır etkilenirse çakışma",
+   "EF Core [Timestamp]/[ConcurrencyCheck] → DbUpdateConcurrencyException; HTTP ETag/If-Match → 412",
+   "Düşük çakışmada optimistic, yüksek çakışmalı kısa kritik işlemde pessimistic; atomik UPDATE alternatifi"
+  ],
+  "kw": [
+   "optimistic concurrency",
+   "pessimistic concurrency",
+   "iyimser kilitleme",
+   "kötümser kilitleme",
+   "lost update",
+   "rowversion",
+   "concurrency token",
+   "etag",
+   "dbupdateconcurrencyexception"
+  ],
+  "code": "public class Product {\n  public int Id { get; set; }\n  public int Stock { get; set; }\n  [Timestamp] public byte[] RowVersion { get; set; } = default!;\n}\ntry {\n  product.Stock -= qty;\n  await _db.SaveChangesAsync();   // WHERE Id = @id AND RowVersion = @old\n} catch (DbUpdateConcurrencyException) {\n  // veriyi yeniden oku ve tekrar dene veya kullanıcıya bildir\n}",
+  "mcq": [
+   {
+    "q": "Optimistic concurrency'de güncelleme sırasında başka bir kullanıcının kaydı değiştirdiği nasıl anlaşılır?",
+    "o": [
+     "WHERE koşulundaki versiyon (rowversion) eşleşmediği için UPDATE 0 satır etkiler",
+     "Veritabanı kaydı okurken kilitlediği için ikinci kullanıcı bekler",
+     "İkinci kullanıcının okuma isteği reddedilir",
+     "Çakışma anlaşılamaz, son yazan her zaman kazanır"
+    ],
+    "e": "Kilitleyerek bekletme pessimistic yaklaşımdır. Optimistic'te çakışma, yazma anında versiyon kontrolüyle tespit edilir."
+   },
+   {
+    "q": "Konser biletlerinin satışa açıldığı ilk dakikalarda binlerce kişinin aynı koltukları almaya çalıştığı bir sistemde koltuk ayırma için hangi yaklaşım daha uygundur?",
+    "o": [
+     "Kısa süreli pessimistic kilit veya atomik koşullu güncelleme – çakışma çok yüksek olduğu için",
+     "Hiçbir kontrol yapmamak; son yazan kazansın",
+     "Optimistic concurrency ile kullanıcıların sürekli tekrar denemesini beklemek en iyisidir",
+     "Koltuk bilgisini sadece istemcide tutmak"
+    ],
+    "e": "Çakışma oranı yüksek olduğunda optimistic yaklaşım çok sayıda başarısız deneme üretir."
+   }
+  ],
+  "life": "Pessimistic locking: Toplantı odasını rezerve edip kapıyı kilitlemek; kimse giremez, sen işini bitirene kadar herkes bekler. Optimistic locking: Ortak bir Google Doc'ta çalışırken kaydederken 'sen açtıktan sonra biri değiştirdi mi?' diye bakılması (version/rowversion); çakışma nadirse çok daha verimlidir.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📝",
+    "c": "blue",
+    "t": "Ali ve Ayşe aynı kaydı aynı anda düzenliyor."
+   },
+   {
+    "e": "🔒",
+    "c": "yellow",
+    "t": "Pessimistic: düzenlemeye başlayan kaydı kilitler, diğeri bekler."
+   },
+   {
+    "e": "🤞",
+    "c": "yellow",
+    "t": "Optimistic: kilit yok. Kaydederken versiyon (RowVersion) kontrol edilir."
+   },
+   {
+    "e": "💥",
+    "c": "red",
+    "t": "Versiyon değişmişse ikinci kaydeden çakışma hatası alır (DbUpdateConcurrencyException)."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Çakışma nadirse optimistic, sık ve pahalıysa pessimistic."
+   }
+  ]
+ }
+]

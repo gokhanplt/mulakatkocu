@@ -1,0 +1,783 @@
+[
+ {
+  "id": "ms1",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "Mikroservis mimarisi nedir? Avantajları ve dezavantajları nelerdir?",
+  "a": "Mikroservis mimarisi, bir uygulamanın her biri belirli bir iş yeteneğinden (sipariş, ödeme, stok, bildirim) sorumlu, bağımsız geliştirilip dağıtılabilen küçük servislerden oluşmasıdır. Her servis kendi veritabanına sahiptir (database per service), diğer servislerin veritabanına doğrudan erişmez; servisler iyi tanımlanmış API'ler (REST, gRPC) veya mesaj kuyrukları (RabbitMQ, Kafka) üzerinden haberleşir. Servis sınırları genelde DDD'deki bounded context'lere göre çizilir.\n\nAvantajları: Bağımsız dağıtım (ödeme servisindeki değişiklik için tüm sistem yeniden yayınlanmaz); bağımsız ölçeklenme (sadece yoğun olan servisin instance sayısı artırılır); hata izolasyonu (bir servisin çökmesi tüm sistemi durdurmaz, circuit breaker ile sınırlanır); teknoloji çeşitliliği; küçük ve özerk takımlar.\n\nDezavantajları: Dağıtık sistem karmaşıklığı: ağ gecikmesi ve ağ hataları her çağrıda olasıdır. Dağıtık transaction yoktur; tutarlılık Saga ve eventual consistency ile sağlanır. Gözlemlenebilirlik zorlaşır: merkezi loglama, distributed tracing (OpenTelemetry, Jaeger) ve metrikler şarttır. Operasyonel yük artar: container'lar, Kubernetes, CI/CD, servis keşfi, API Gateway, konfigürasyon yönetimi. Entegrasyon testleri zorlaşır ve servisler arası sözleşme (contract) uyumu korunmalıdır.\n\nNe zaman: Büyük, birden fazla takımın çalıştığı ve parçaları farklı hızda değişen veya ölçeklenen sistemlerde. Küçük ekip ve yeni ürün için genelde önce modular monolith ile başlamak önerilir.",
+  "points": [
+   "Bağımsız deploy edilen, tek iş yeteneğine odaklı servisler",
+   "Database per service; REST/gRPC veya mesajlaşma ile iletişim",
+   "Avantaj: bağımsız deploy/ölçek, hata izolasyonu, takım özerkliği",
+   "Dezavantaj: ağ hataları, dağıtık tutarlılık (Saga), gözlemlenebilirlik, operasyon yükü",
+   "Küçük ekipte önce modular monolith"
+  ],
+  "kw": [
+   "mikroservis",
+   "microservice",
+   "mikroservis mimarisi",
+   "database per service",
+   "bounded context"
+  ],
+  "fu": "Mikroservisler birbirleriyle senkron mu asenkron mu haberleşmeli?",
+  "fa": "İkisinin de yeri var. Senkron (REST/gRPC) çağrı, anında yanıt gereken sorgular için basittir ama zamansal bağımlılık (temporal coupling) yaratır: çağrılan servis çökükse çağıran da hata verir ve gecikmeler zincirleme toplanır. Asenkron mesajlaşma (RabbitMQ/Kafka ile event yayınlama) servisleri gevşek bağlar, yük dalgalanmalarını kuyrukla emer ve bir servis geçici olarak kapalıyken bile sistemin çalışmasını sağlar; bedeli eventual consistency ve daha zor hata ayıklamadır. Genel kural: komut/sorgu yanıtı hemen gerekiyorsa senkron (retry, timeout ve circuit breaker ile), 'bir şey oldu, ilgilenenler haberdar olsun' durumlarında asenkron event.",
+  "mcq": [
+   {
+    "q": "Mikroservis mimarisinde 'database per service' ilkesi neyi ifade eder?",
+    "o": [
+     "Her servisin kendi verisine sahip olması ve diğer servislerin bu veritabanına doğrudan değil, servisin API'si üzerinden erişmesi",
+     "Tüm servislerin tutarlılık için tek bir merkezi veritabanını ortak kullanması",
+     "Her tablonun ayrı bir veritabanı sunucusunda tutulması ve servislerin hepsine erişmesi",
+     "Servislerin kalıcı veri tutmaması ve tüm durumu bellekte saklaması"
+    ],
+    "e": "Bu ilke servislerin bağımsız değişebilmesini sağlar; şema değişikliği diğer servisleri bozmaz."
+   },
+   {
+    "q": "Aşağıdakilerden hangisi mikroservis mimarisinin bir DEZAVANTAJIDIR?",
+    "o": [
+     "Servisler arası tutarlılığın dağıtık transaction yerine Saga ve eventual consistency ile sağlanmak zorunda olması",
+     "Servislerin bağımsız olarak, sadece yoğun olanların ölçeklenebilmesi",
+     "Bir servisteki değişikliğin tüm sistemi yeniden dağıtmayı gerektirmemesi",
+     "Takımların kendi servislerinde farklı teknolojiler seçebilmesi"
+    ],
+    "e": "Diğer şıklar mikroservislerin avantajlarıdır."
+   }
+  ],
+  "life": "Mikroservis bir yemek alanındaki (food court) bağımsız büfelerdir: pideci kapansa dönerci çalışmaya devam eder, her büfe kendi elemanını işe alır (bağımsız deploy/ölçek). Ama müşteri bir menüyü üç büfeden toplamak zorunda kalırsa koordinasyon, ödeme ve gecikme sorun olur — dağıtık sistemin bedeli budur.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🏬",
+    "c": "blue",
+    "t": "Monolit: tüm mağaza tek binada."
+   },
+   {
+    "e": "🏘️",
+    "c": "yellow",
+    "t": "Mikroservis: her reyon ayrı dükkân, ayrı ekip, ayrı DB."
+   },
+   {
+    "e": "🚀",
+    "c": "green",
+    "t": "Artı: bağımsız deploy, bağımsız ölçek, hata izolasyonu."
+   },
+   {
+    "e": "🕸️",
+    "c": "red",
+    "t": "Eksi: ağ gecikmesi, dağıtık transaction, izlemenin zorluğu."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Ekip ve ölçek ihtiyacı yoksa önce modüler monolit."
+   }
+  ]
+ },
+ {
+  "id": "ms2",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "Saga pattern nedir? Mikroservislerde veri tutarlılığı ve rollback nasıl sağlanır?",
+  "a": "Mikroservislerde her servisin kendi veritabanı olduğu için tek bir ACID transaction ile birden fazla servisin verisini atomik olarak güncellemek mümkün değildir. Two-phase commit (2PC) teorik olarak mümkündür ama servisleri birbirine kilitler, erişilebilirliği düşürür ve modern mesajlaşma sistemlerince desteklenmez.\n\nSaga pattern, büyük bir iş işlemini her biri kendi servisinde yerel (local) transaction olan adımlar dizisine böler. Bir adım başarısız olursa, daha önce tamamlanmış adımlar 'telafi edici işlemler' (compensating transactions) ile geri alınır. Örneğin sipariş akışı: Order servisi siparişi 'Pending' oluşturur → Stock servisi stoğu rezerve eder → Payment servisi ödemeyi alır. Ödeme başarısız olursa Stock servisi rezervasyonu iptal eder, Order servisi siparişi 'Cancelled' yapar. Telafi işlemi teknik bir rollback değil, iş seviyesinde bir geri alma işlemidir (ör. iade, iptal).\n\nİki uygulama yöntemi vardır. Choreography (koreografi): Merkezi bir koordinatör yoktur; her servis bir event yayınlar (OrderCreated) ve ilgili servisler bunu dinleyip kendi işini yapar ve yeni event yayınlar. Basittir ve gevşek bağlıdır ama adım sayısı arttıkça akışı takip etmek zorlaşır ve döngüsel bağımlılık riski oluşur. Orchestration (orkestrasyon): Merkezi bir orchestrator (saga state machine) her adımda hangi servisin ne yapacağını komutlarla söyler ve durumu tutar. Akış tek yerde görünür, karmaşık süreçler için daha uygundur; MassTransit State Machine, NServiceBus, Temporal gibi araçlarla yapılır.\n\nTamamlayıcı desenler: Outbox pattern (event'in veritabanı değişikliğiyle aynı transaction'da güvenle kaydedilmesi), idempotent consumer'lar (aynı mesaj iki kez gelirse yan etki tekrarlanmaz) ve semantik kilitler (Pending gibi ara durumlar). Saga'larda izolasyon yoktur; diğer işlemler ara durumları görebilir.",
+  "points": [
+   "Servisler arası ACID transaction yok; 2PC pratik değil",
+   "Saga: yerel transaction adımları + hata durumunda compensating transaction",
+   "Telafi iş seviyesinde geri almadır (iptal, iade)",
+   "Choreography: event tabanlı, merkezsiz; Orchestration: merkezi koordinatör",
+   "Outbox, idempotent consumer ve eventual consistency ile birlikte"
+  ],
+  "kw": [
+   "saga",
+   "saga pattern",
+   "compensating transaction",
+   "choreography",
+   "orchestration",
+   "dağıtık transaction",
+   "rollback",
+   "eventual consistency",
+   "2pc"
+  ],
+  "code": "// Orchestration fikri (sözde kod)\nasync Task PlaceOrder(Order o) {\n  await orders.CreatePending(o);\n  if (!await stock.Reserve(o)) { await orders.Cancel(o); return; }\n  if (!await payment.Charge(o)) {\n    await stock.Release(o);   // compensating\n    await orders.Cancel(o);   // compensating\n    return;\n  }\n  await orders.Confirm(o);\n}",
+  "fu": "Choreography ile orchestration arasında nasıl seçim yaparsın?",
+  "fa": "Az adımlı (2-4 servis), basit ve doğrusal akışlarda choreography yeterlidir ve servisleri gevşek bağlı tutar. Adım sayısı arttığında, koşullu dallanmalar, zaman aşımları ve karmaşık telafi mantığı olduğunda orchestration tercih edilir; çünkü akış tek bir yerde okunabilir, durum merkezi olarak izlenir ve hata ayıklamak kolaylaşır. Orchestrator'ın tek hata noktası olmaması için durumunu kalıcı olarak saklaması gerekir.",
+  "mcq": [
+   {
+    "q": "Saga pattern'de bir adım başarısız olduğunda önceki adımlar nasıl geri alınır?",
+    "o": [
+     "Her tamamlanmış adım için tanımlanmış telafi edici işlemler (compensating transactions) ters sırayla çalıştırılır",
+     "Tüm servislerin veritabanları tek bir dağıtık transaction ile otomatik rollback edilir",
+     "Önceki adımlar geri alınmaz, sadece hata loglanır",
+     "Mesaj kuyruğu tüm mesajları otomatik olarak siler"
+    ],
+    "e": "Saga'da global rollback yoktur; her servis kendi telafi işlemini iş mantığı olarak uygular."
+   },
+   {
+    "q": "Saga'nın choreography ile uygulanmasının özelliği hangisidir?",
+    "o": [
+     "Merkezi koordinatör yoktur; servisler event yayınlayıp birbirlerinin event'lerine tepki verir",
+     "Merkezi bir orchestrator tüm adımları sırayla komutlarla yönetir ve durumu tutar",
+     "Tüm servisler tutarlılık için tek bir ortak veritabanını ve transaction'ı paylaşır",
+     "Servisler sadece senkron HTTP çağrılarıyla, zincirleme şekilde haberleşir"
+    ],
+    "e": "Merkezi koordinatörün olduğu yaklaşım orchestration'dır."
+   }
+  ],
+  "life": "Saga bir tatil planıdır: uçak bileti, otel ve araç kiralama farklı firmalardan alınır. Otel dolu çıkarsa, alınan uçak biletini iptal edersin (compensating transaction). Tek bir 'geri al' tuşu yoktur, her adımın kendi iptal adımı vardır. Orchestration: bir seyahat acentesi her şeyi yönetir. Choreography: herkes bir önceki adımın haberine göre hareket eder.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "✈️",
+    "c": "blue",
+    "t": "Tatil rezervasyonu: uçak + otel + araç, üç ayrı servis."
+   },
+   {
+    "e": "💥",
+    "c": "red",
+    "t": "Uçak ve otel tamam, araç başarısız oldu."
+   },
+   {
+    "e": "↩️",
+    "c": "yellow",
+    "t": "Saga: her adımın bir telafi (compensation) işlemi vardır."
+   },
+   {
+    "e": "🔙",
+    "c": "green",
+    "t": "Otel iptal, uçak iptal. Sistem tutarlı hale geri döner."
+   },
+   {
+    "e": "🎻",
+    "c": "yellow",
+    "t": "Koreografi: olaylarla. Orkestrasyon: merkezi bir yönetici."
+   }
+  ]
+ },
+ {
+  "id": "ms3",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "RabbitMQ nedir? Exchange, queue ve binding kavramlarını anlat.",
+  "a": "RabbitMQ, AMQP protokolünü uygulayan açık kaynaklı bir mesaj aracısıdır (message broker). Üretici (producer) mesajı doğrudan alıcıya göndermez, RabbitMQ'ya bırakır; tüketici (consumer) mesajı kendi hızında alıp işler. Bu sayede servisler zamansal olarak birbirinden bağımsız olur (asenkron iletişim), yük dalgalanmaları kuyrukta tamponlanır, ağır işler arka plana alınır ve bir servis geçici olarak kapalıyken mesajlar kaybolmaz.\n\nTemel kavramlar: Producer mesajı bir exchange'e gönderir, kuyruğa doğrudan değil. Exchange, mesajı routing key ve binding kurallarına göre bir veya daha fazla queue'ya yönlendirir. Queue, mesajların tüketilene kadar bekletildiği yerdir. Binding, bir exchange ile queue arasındaki yönlendirme kuralıdır.\n\nExchange türleri: Direct: routing key birebir eşleşen kuyruğa gönderir (ör. 'pdf.create'). Fanout: routing key'e bakmaz, bağlı tüm kuyruklara kopyalar (yayın/broadcast; OrderCreated event'ini hem e-posta hem stok servisine göndermek). Topic: joker karakterli desenlerle eşleştirir ('order.*.tr', 'log.#'). Headers: mesaj başlıklarına göre yönlendirir.\n\nGüvenilirlik: Kuyruk ve mesajlar durable/persistent işaretlenirse RabbitMQ yeniden başlatıldığında kaybolmaz; publisher confirms ile mesajın broker'a ulaştığı doğrulanır; consumer manual ack ile mesajı başarıyla işledikten sonra onaylar. Prefetch count (QoS) ile bir consumer'a aynı anda kaç mesaj verileceği sınırlanır. Aynı kuyruğu dinleyen birden fazla consumer varsa mesajlar aralarında round-robin dağıtılır (competing consumers). .NET'te genelde MassTransit gibi bir soyutlama ile kullanılır; retry, outbox ve saga desteği sağlar.\n\nKullanım: E-posta/SMS gönderimi, PDF/rapor üretimi, sipariş sonrası işlemler, servisler arası event iletimi.",
+  "points": [
+   "AMQP mesaj aracısı; asenkron, gevşek bağlı iletişim",
+   "Producer → Exchange → (binding/routing key) → Queue → Consumer",
+   "Exchange türleri: direct, fanout, topic, headers",
+   "Durable kuyruk + persistent mesaj + publisher confirms + manual ack",
+   "Prefetch, competing consumers; .NET'te MassTransit"
+  ],
+  "kw": [
+   "rabbitmq",
+   "message broker",
+   "mesaj kuyruğu",
+   "exchange",
+   "queue",
+   "binding",
+   "amqp",
+   "fanout",
+   "topic exchange",
+   "masstransit"
+  ],
+  "mcq": [
+   {
+    "q": "RabbitMQ'da bir event'i ona bağlı tüm kuyruklara routing key'e bakmadan kopyalayan exchange türü hangisidir?",
+    "o": [
+     "Fanout",
+     "Direct",
+     "Topic",
+     "Headers"
+    ],
+    "e": "Fanout yayın (broadcast) yapar. Direct birebir key eşleşmesi, Topic ise desen eşleşmesi kullanır."
+   },
+   {
+    "q": "RabbitMQ'da producer mesajı ilk olarak nereye gönderir?",
+    "o": [
+     "Bir exchange'e; exchange binding kurallarına göre kuyruklara yönlendirir",
+     "Doğrudan consumer'ın belleğine; broker sadece bağlantıyı aracılık eder",
+     "Doğrudan bir kuyruğa; exchange kavramı sadece Kafka'da bulunur",
+     "Önce bir veritabanı tablosuna; RabbitMQ oradan periyodik olarak okur"
+    ],
+    "e": "Producer kuyruğu doğrudan bilmek zorunda değildir; yönlendirme exchange'in sorumluluğudur."
+   },
+   {
+    "q": "Aynı kuyruğu dinleyen 3 consumer olduğunda bir mesaj kaç consumer tarafından işlenir?",
+    "o": [
+     "Yalnızca biri tarafından; mesajlar consumer'lar arasında dağıtılır (competing consumers)",
+     "Üçü tarafından da; aynı kuyruktaki her consumer mesajın kendi kopyasını alır",
+     "Hiçbiri tarafından; bir kuyrukta birden fazla consumer olması hata verir",
+     "Mesaj üç parçaya bölünür ve her consumer'a bir parçası gönderilir"
+    ],
+    "e": "Her consumer'ın kopya alması isteniyorsa her birinin kendi kuyruğu olmalı ve fanout exchange'e bağlanmalıdır."
+   }
+  ],
+  "life": "RabbitMQ bir postanedir. Exchange postane memurudur, mektubu adrese göre ayırır. Queue her mahallenin posta kutusudur. Binding 'Kadıköy mektupları bu kutuya' kuralıdır. Fanout: herkese aynı broşür; Direct: tam adres; Topic: 'istanbul.*' gibi bölgesel dağıtım.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📮",
+    "c": "blue",
+    "t": "RabbitMQ bir postane gibi çalışır."
+   },
+   {
+    "e": "✉️",
+    "c": "yellow",
+    "t": "Producer mektubu exchange'e verir."
+   },
+   {
+    "e": "🔀",
+    "c": "yellow",
+    "t": "Exchange, binding kurallarına göre kuyruklara dağıtır (direct, topic, fanout)."
+   },
+   {
+    "e": "📬",
+    "c": "yellow",
+    "t": "Queue mesajı tutar, consumer alır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Gönderen ve alıcı birbirini tanımaz: gevşek bağlılık."
+   }
+  ]
+ },
+ {
+  "id": "ms4",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "RabbitMQ'da bir mesaj işlenemezse ne olur? Dead letter queue nedir?",
+  "a": "Mesajın ne olacağı onaylama (acknowledgement) moduna bağlıdır.\n\nAuto-ack modunda mesaj consumer'a teslim edildiği anda kuyruktan silinir. Consumer işlerken çökerse veya exception fırlatırsa mesaj kaybolur. Bu yüzden önemli iş mesajları için önerilmez.\n\nManual ack modunda (autoAck: false) consumer mesajı başarıyla işledikten sonra BasicAck gönderir ve ancak o zaman mesaj silinir. Ack gönderilmeden consumer'ın bağlantısı koparsa mesaj 'unacked' durumundan çıkıp kuyruğa geri döner ve başka bir consumer'a verilir. İşleme başarısız olursa consumer BasicNack veya BasicReject gönderir: requeue: true ise mesaj kuyruğa geri girer; requeue: false ise kuyrukta bir Dead Letter Exchange (DLX) tanımlıysa mesaj oraya, oradan da dead letter queue'ya (DLQ) yönlendirilir; DLX yoksa silinir. Mesajın TTL'i dolması veya kuyruğun maksimum uzunluğu aşması da dead-lettering sebebidir.\n\nPoison message sorunu: Hatalı formatta olduğu için her denemede başarısız olan bir mesaj requeue: true ile sürekli kuyruğa dönerse sonsuz döngü oluşur ve kuyruğu tıkar. Çözüm: Sınırlı sayıda yeniden deneme (retry, tercihen artan beklemeyle exponential backoff; geçici hatalar için), sonra mesajı DLQ'ya göndermek. DLQ izlenir, alarm kurulur, hatanın nedeni düzeltildikten sonra mesajlar elle veya bir araçla tekrar işlenir. MassTransit bunu hazır sunar: UseMessageRetry ve hatalı mesajlar için _error kuyruğu.\n\nAyrıca 'at-least-once' teslimat nedeniyle aynı mesaj birden fazla kez gelebileceği için consumer'lar idempotent olmalıdır (işlenen mesaj Id'lerini saklamak gibi).",
+  "points": [
+   "Auto-ack: teslimde silinir, hata olursa mesaj kaybolur",
+   "Manual ack: BasicAck sonrası silinir; bağlantı koparsa kuyruğa döner",
+   "Nack/Reject requeue:true → geri kuyruğa; requeue:false → DLX/DLQ (yoksa silinir)",
+   "Poison message: sınırlı retry + exponential backoff + DLQ",
+   "At-least-once teslimat → consumer idempotent olmalı"
+  ],
+  "kw": [
+   "dead letter queue",
+   "dlq",
+   "dlx",
+   "ack",
+   "nack",
+   "poison message",
+   "retry",
+   "manual ack",
+   "rabbitmq hata"
+  ],
+  "code": "channel.BasicQos(0, prefetchCount: 10, global: false);\nconsumer.ReceivedAsync += async (_, ea) => {\n  try {\n    await HandleAsync(ea.Body);\n    await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);\n  } catch (Exception) {\n    // retry limiti aşıldıysa DLQ'ya gitsin\n    await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);\n  }\n};\nawait channel.BasicConsumeAsync(\"orders\", autoAck: false, consumer);",
+  "mcq": [
+   {
+    "q": "Manual ack modunda consumer mesajı işlerken çöker ve ack gönderemezse mesaja ne olur?",
+    "o": [
+     "Bağlantı koptuğunda mesaj kuyruğa geri döner ve tekrar teslim edilir",
+     "Mesaj kalıcı olarak silinir",
+     "Mesaj otomatik olarak dead letter queue'ya gider",
+     "Mesaj producer'a geri gönderilir"
+    ],
+    "e": "Ack alınmamış (unacked) mesajlar bağlantı kapandığında yeniden kuyruğa alınır; bu yüzden consumer idempotent olmalıdır."
+   },
+   {
+    "q": "Bozuk formatlı bir mesaj her işlenmeye çalışıldığında hata veriyor ve requeue:true ile sürekli kuyruğa dönüyor. Doğru çözüm nedir?",
+    "o": [
+     "Sınırlı sayıda retry'dan sonra mesajı requeue:false ile dead letter queue'ya göndermek ve DLQ'yu izlemek",
+     "Prefetch değerini artırarak consumer'ın aynı anda daha fazla mesaj almasını sağlamak",
+     "Auto-ack moduna geçerek mesajın teslim edildiği anda silinmesini sağlamak",
+     "Kuyruğu silip aynı isimle yeniden oluşturarak tüm mesajları temizlemek"
+    ],
+    "e": "Poison message sonsuz döngü yaratır; DLQ hem kuyruğu açar hem de mesajı inceleme için saklar."
+   }
+  ],
+  "life": "Dead letter queue postanedeki 'adres bulunamadı' rafıdır: teslim edilemeyen mektuplar çöpe atılmaz, ayrı bir rafa konur; sonra biri bakıp sorunu çözer. Retry ise kapıyı birkaç kez çalmaktır; sonsuza kadar çalarsan postacı kilitlenir (poison message).",
+  "level": "mid",
+  "story": [
+   {
+    "e": "📨",
+    "c": "blue",
+    "t": "Consumer mesajı aldı ama işlerken hata verdi."
+   },
+   {
+    "e": "🔁",
+    "c": "yellow",
+    "t": "Nack/requeue: tekrar denenir."
+   },
+   {
+    "e": "♾️",
+    "c": "red",
+    "t": "Bozuk mesaj sonsuz döngüye girerse kuyruk tıkanır."
+   },
+   {
+    "e": "☠️",
+    "c": "yellow",
+    "t": "Belli bir denemeden sonra Dead Letter Queue'ya gider."
+   },
+   {
+    "e": "🔍",
+    "c": "green",
+    "t": "DLQ'da incelenir, düzeltilir ve gerekirse tekrar işlenir."
+   }
+  ]
+ },
+ {
+  "id": "ms5",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "Kafka nedir? RabbitMQ'dan farkı nedir?",
+  "a": "Apache Kafka, dağıtık bir event streaming platformudur. Mesajları (event'leri) topic'lere yazar; her topic paralellik için partition'lara bölünür. Her partition, sıralı ve değişmez (append-only) bir log'dur; her mesajın partition içinde bir offset numarası vardır. Mesajlar okunduktan sonra silinmez; yapılandırılan saklama süresi (retention, ör. 7 gün) veya boyutu boyunca diskte tutulur. Consumer'lar consumer group olarak çalışır: bir partition, grup içinde yalnızca tek bir consumer'a atanır; böylece ölçekleme partition sayısıyla sınırlıdır. Her consumer group nerede kaldığını (offset) kendisi takip eder; bu sayede farklı gruplar aynı veriyi bağımsız okuyabilir ve bir grup offset'i geri sararak geçmiş event'leri yeniden işleyebilir (replay).\n\nRabbitMQ ile farkları: (1) Model: RabbitMQ akıllı broker / basit consumer'dır; mesajı yönlendirir (exchange), teslim eder ve onaylandıktan sonra siler. Kafka basit broker / akıllı consumer'dır; mesajı log'a yazar, okuma konumunu consumer yönetir. (2) Saklama: RabbitMQ'da mesaj tüketilince silinir; Kafka'da retention süresince kalır ve tekrar okunabilir. (3) Sıralama: Kafka partition içinde sıralamayı garanti eder (aynı key, ör. OrderId, aynı partition'a gider); RabbitMQ'da birden fazla consumer veya requeue ile sıra bozulabilir. (4) Performans: Kafka saniyede milyonlarca mesaj gibi çok yüksek throughput için tasarlanmıştır. (5) Yönlendirme: RabbitMQ esnek routing (topic/header exchange), öncelik kuyrukları, mesaj bazlı TTL ve DLQ sunar.\n\nNe zaman hangisi: RabbitMQ – iş kuyrukları (task queue), karmaşık yönlendirme, mesaj başına onay, düşük gecikmeli komutlar. Kafka – event sourcing, log/aktivite toplama, gerçek zamanlı analitik, stream processing, event'lerin birden fazla sistem tarafından bağımsız ve tekrar okunması gereken durumlar.",
+  "points": [
+   "Kafka: dağıtık, append-only log; topic → partition → offset",
+   "Mesajlar okununca silinmez, retention süresince kalır; replay mümkün",
+   "Consumer group: partition başına tek consumer; offset'i consumer yönetir",
+   "Sıralama partition içinde garanti (key ile partition seçimi)",
+   "RabbitMQ: akıllı broker, routing, ack sonrası silme; Kafka: yüksek throughput, stream, event log"
+  ],
+  "kw": [
+   "kafka",
+   "apache kafka",
+   "partition",
+   "offset",
+   "consumer group",
+   "event streaming",
+   "topic",
+   "rabbitmq kafka farkı"
+  ],
+  "mcq": [
+   {
+    "q": "Kafka'da aynı siparişe ait event'lerin sırasının korunması nasıl sağlanır?",
+    "o": [
+     "Event'ler aynı key (ör. OrderId) ile gönderilir; böylece aynı partition'a düşer ve partition içinde sıra garanti edilir",
+     "Topic'e tek bir consumer group bağlanarak; birden fazla grup sırayı bozar",
+     "Mesajlara öncelik değeri atanarak; Kafka öncelik sırasına göre teslim eder",
+     "Ek bir şey gerekmez; Kafka sıralamayı tüm topic genelinde her zaman garanti eder"
+    ],
+    "e": "Kafka sıralama garantisi sadece partition seviyesindedir; farklı partition'lardaki mesajların sırası garanti edilmez."
+   },
+   {
+    "q": "Kafka'nın RabbitMQ'dan temel farklarından biri hangisidir?",
+    "o": [
+     "Kafka'da mesajlar tüketildikten sonra silinmez; retention süresince saklanır ve yeniden okunabilir",
+     "Kafka mesajları exchange'ler üzerinden binding kurallarıyla kuyruklara yönlendirir",
+     "Kafka'da her mesaj tüketildikten sonra ack ile onaylanır ve diskten silinir",
+     "Kafka sadece senkron HTTP iletişimi destekler, asenkron mesajlaşma yapmaz"
+    ],
+    "e": "Exchange/queue modeli ve ack sonrası silme RabbitMQ'ya aittir."
+   },
+   {
+    "q": "Bir topic'te 4 partition ve aynı consumer group'ta 6 consumer varsa ne olur?",
+    "o": [
+     "4 consumer birer partition alır, 2 consumer boşta bekler",
+     "6 consumer da mesajları eşit paylaşır",
+     "Her mesaj 6 consumer'a da gönderilir",
+     "Kafka hata verir ve consumer'ları reddeder"
+    ],
+    "e": "Bir grup içinde paralellik partition sayısıyla sınırlıdır; fazla consumer'lar yedekte kalır."
+   }
+  ],
+  "life": "RabbitMQ bir kargo şirketidir: paket teslim edilince deposundan çıkar. Kafka ise bir gazete arşividir: her şey sırayla kaydedilir ve silinmez; isteyen herkes kendi kaldığı sayfadan (offset) okur, hatta geçmişe dönüp yeniden okuyabilir.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "📮",
+    "c": "blue",
+    "t": "RabbitMQ: postane. Mesaj teslim edilince kuyruktan silinir."
+   },
+   {
+    "e": "📼",
+    "c": "blue",
+    "t": "Kafka: kayıt defteri. Mesajlar log'da kalır, tekrar okunabilir."
+   },
+   {
+    "e": "🧑‍🤝‍🧑",
+    "c": "yellow",
+    "t": "Kafka'da her consumer grubu kendi offset'ini tutar."
+   },
+   {
+    "e": "🌊",
+    "c": "green",
+    "t": "Kafka: yüksek hacimli olay akışı, replay, analitik."
+   },
+   {
+    "e": "🎯",
+    "c": "green",
+    "t": "RabbitMQ: karmaşık yönlendirme, iş kuyrukları."
+   }
+  ]
+ },
+ {
+  "id": "ms6",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "Redis nedir? Hangi amaçlarla kullanılır? Caching stratejileri nelerdir?",
+  "a": "Redis, veriyi RAM'de tutan, son derece hızlı (milisaniye altı) bir key-value veri deposudur. Basit string'lerin yanında List, Set, Sorted Set, Hash, Stream gibi veri yapılarını destekler. Komutları tek bir ana thread'de sırayla işlediği için tekil komutlar atomiktir. Kalıcılık için RDB (belirli aralıklarla snapshot) ve AOF (her yazma işlemini log'lama) seçenekleri vardır; replikasyon ve Redis Cluster ile ölçeklenir.\n\nKullanım alanları: Dağıtık cache (en yaygın; veritabanı yükünü azaltmak), oturum (session) saklama, rate limiting (INCR + EXPIRE), dağıtık kilit (SET NX PX veya Redlock; birden fazla instance'ta bir işin tek kez yapılmasını sağlamak), liderlik tabloları (Sorted Set), pub/sub ve SignalR backplane, basit kuyruklar.\n\nCaching stratejileri: Cache-aside (lazy loading, en yaygın): Uygulama önce cache'e bakar; yoksa veritabanından okur, cache'e yazar ve döner. Write-through: Yazma hem cache'e hem veritabanına aynı anda yapılır; cache her zaman güncel ama yazma yavaşlar. Write-behind (write-back): Önce cache'e yazılır, veritabanına asenkron aktarılır; hızlı ama veri kaybı riski var.\n\nCache invalidation (geçersiz kılma) en zor kısımdır: TTL (expiration) vermek, veri güncellendiğinde ilgili key'i silmek veya event ile cache'i güncellemek. Bilinen sorunlar: Cache stampede (popüler bir key'in süresi dolunca binlerce isteğin aynı anda veritabanına gitmesi; kilit veya TTL'ye rastgele sapma eklemek çözer), cache penetration (var olmayan key'lerin sürekli sorgulanması; boş sonucu da kısa süre cache'lemek). Eviction politikaları (allkeys-lru gibi) bellek dolduğunda hangi key'lerin atılacağını belirler. .NET'te IDistributedCache veya .NET 9+ HybridCache (in-memory + Redis, stampede koruması) kullanılır.",
+  "points": [
+   "RAM'de çalışan hızlı key-value store; string, list, set, sorted set, hash",
+   "Tek thread komut işleme → komutlar atomik; RDB/AOF kalıcılık",
+   "Kullanım: cache, session, rate limit, distributed lock, leaderboard, pub/sub",
+   "Stratejiler: cache-aside, write-through, write-behind",
+   "Invalidation + TTL; stampede ve penetration sorunları; eviction politikaları"
+  ],
+  "kw": [
+   "redis",
+   "cache",
+   "önbellek",
+   "caching",
+   "cache aside",
+   "distributed cache",
+   "in memory",
+   "distributed lock",
+   "cache invalidation"
+  ],
+  "code": "public async Task<Product?> GetAsync(int id) {\n  var key = $\"product:{id}\";\n  var cached = await _cache.GetStringAsync(key);\n  if (cached != null) return JsonSerializer.Deserialize<Product>(cached);\n  var p = await _db.Products.FindAsync(id);          // cache-aside\n  if (p != null)\n    await _cache.SetStringAsync(key, JsonSerializer.Serialize(p),\n      new DistributedCacheEntryOptions { AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(10) });\n  return p;\n}",
+  "mcq": [
+   {
+    "q": "Cache-aside stratejisinde veri cache'te yoksa ne olur?",
+    "o": [
+     "Uygulama veriyi veritabanından okur, cache'e yazar ve döndürür",
+     "Cache veriyi kendisi otomatik olarak veritabanından yükler",
+     "İstek hata ile sonuçlanır",
+     "Uygulama boş sonuç döndürür"
+    ],
+    "e": "Cache-aside'da cache pasiftir; yükleme sorumluluğu uygulamadadır."
+   },
+   {
+    "q": "Popüler bir cache key'inin süresi dolduğu anda binlerce isteğin aynı anda veritabanına gitmesine ne ad verilir?",
+    "o": [
+     "Cache stampede",
+     "Cache hit",
+     "Write-behind",
+     "Eviction"
+    ],
+    "e": "Çözüm: tek bir isteğin yüklemesine izin veren kilit, TTL'lere rastgele sapma eklemek veya HybridCache gibi koruma sağlayan kütüphaneler."
+   }
+  ],
+  "life": "Redis cebindeki not kağıdıdır: sık sorulan telefon numarasını her seferinde rehbere (DB) bakmak yerine cebinden okursun. Ama numara değişirse not eskir (cache invalidation) — bu yüzden notlara son kullanma tarihi (TTL) koyarsın. Cache-aside: Önce cebe bak, yoksa rehberden bul, cebe yaz.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🐢",
+    "c": "blue",
+    "t": "Ürün sayfası her istekte DB'ye gidiyor."
+   },
+   {
+    "e": "⚡",
+    "c": "green",
+    "t": "Redis: bellek içi key-value deposu, milisaniye altı yanıt."
+   },
+   {
+    "e": "📋",
+    "c": "yellow",
+    "t": "Cache-aside: cache'e bak, yoksa DB'den çek ve cache'e yaz."
+   },
+   {
+    "e": "⏰",
+    "c": "yellow",
+    "t": "TTL ve invalidation ile bayat veriyi engelle."
+   },
+   {
+    "e": "🧰",
+    "c": "green",
+    "t": "Ayrıca: oturum, dağıtık kilit, rate limit sayacı, pub/sub."
+   }
+  ]
+ },
+ {
+  "id": "ms7",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 3,
+  "q": "Outbox pattern nedir? Hangi problemi çözer?",
+  "a": "Problem (dual write): Bir servis hem kendi veritabanını güncellemeli hem de bir event yayınlamalıdır (ör. siparişi kaydet ve OrderCreated event'ini RabbitMQ'ya gönder). Bu iki işlem tek bir transaction'da yapılamaz, çünkü veritabanı ve mesaj aracısı ayrı sistemlerdir. Önce veritabanına yazıp sonra mesaj gönderirseniz ve uygulama arada çökerse veya broker'a ulaşılamazsa sipariş kaydedilmiş ama event hiç gönderilmemiş olur; diğer servisler siparişten habersiz kalır. Tersi sırayla yaparsanız event gider ama veritabanı işlemi geri alınabilir ve var olmayan bir sipariş için event yayınlanmış olur.\n\nÇözüm: Outbox pattern'de event, iş verisiyle AYNI veritabanı transaction'ı içinde 'Outbox' adlı bir tabloya yazılır. Transaction commit edilirse hem sipariş hem event kalıcı olur; rollback olursa ikisi de yazılmaz; atomiklik garanti edilir. Ardından ayrı bir arka plan işlemi (outbox relay/processor, BackgroundService) Outbox tablosunda henüz gönderilmemiş kayıtları okur, mesaj aracısına yayınlar ve başarılı olunca kaydı 'gönderildi' olarak işaretler veya siler. Alternatif olarak Change Data Capture (Debezium) ile veritabanı log'undan okunabilir.\n\nÖnemli sonuç: Relay mesajı gönderip işaretlemeden önce çökerse mesaj tekrar gönderilir; yani at-least-once teslimat sağlanır. Bu yüzden alıcı tarafta Inbox pattern veya idempotent consumer (işlenen mesaj Id'lerini bir tabloda tutup tekrarları atlamak) gerekir. MassTransit ve NServiceBus EF Core ile hazır transactional outbox desteği sunar.",
+  "points": [
+   "Dual write problemi: DB yazma + mesaj gönderme atomik değil",
+   "Event, iş verisiyle aynı transaction'da Outbox tablosuna yazılır",
+   "Arka plan relay'i Outbox'ı okuyup broker'a yayınlar, işaretler",
+   "At-least-once teslimat → idempotent consumer / Inbox pattern",
+   "Hazır destek: MassTransit, NServiceBus; alternatif CDC (Debezium)"
+  ],
+  "kw": [
+   "outbox",
+   "outbox pattern",
+   "transactional outbox",
+   "dual write",
+   "inbox pattern",
+   "idempotent consumer",
+   "at least once"
+  ],
+  "mcq": [
+   {
+    "q": "Outbox pattern hangi problemi çözer?",
+    "o": [
+     "Veritabanı değişikliği ile event yayınlamanın atomik olmaması (dual write) nedeniyle event kaybı veya hayalet event oluşması",
+     "Veritabanı sorgularının yavaş çalışması ve sık okunan verinin önbelleğe alınamaması",
+     "Mesajların consumer tarafında farklı partition'larda sırasız işlenmesi",
+     "API isteklerinin kimlik doğrulaması yapılmadan yetkisiz kullanıcılarca yapılması"
+    ],
+    "e": "Event veritabanı transaction'ına dahil edilerek iş verisiyle aynı anda kalıcı hale getirilir."
+   },
+   {
+    "q": "Outbox relay'i bir mesajı yayınladıktan sonra, kaydı 'gönderildi' olarak işaretlemeden çökerse ne olur ve nasıl ele alınır?",
+    "o": [
+     "Mesaj tekrar gönderilir; consumer'ların idempotent olması gerekir",
+     "Mesaj kalıcı olarak kaybolur; manuel müdahale şarttır",
+     "Veritabanı transaction'ı otomatik olarak geri alınır",
+     "Broker mesajı otomatik olarak tekilleştirir, ek önlem gerekmez"
+    ],
+    "e": "Outbox at-least-once teslimat sağlar; exactly-once etkisi idempotent consumer ile elde edilir."
+   }
+  ],
+  "life": "Outbox: Sipariş alan bir restoran, sipariş fişini hem kasaya kaydeder hem de 'mutfağa gidecekler' tepsisine koyar — aynı hareketle (tek transaction). Garson (background worker) tepsiyi düzenli olarak mutfağa taşır. Garson geç kalsa bile fiş kaybolmaz; 'kasaya yazdım ama mutfak duymadı' sorunu çözülür.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "💾",
+    "c": "blue",
+    "t": "Sipariş DB'ye yazıldı, ardından 'SiparisOlustu' mesajı yollanacak."
+   },
+   {
+    "e": "💥",
+    "c": "red",
+    "t": "Mesaj gönderilmeden servis çöktü. Diğer servisler habersiz kaldı."
+   },
+   {
+    "e": "📤",
+    "c": "yellow",
+    "t": "Outbox: mesaj aynı transaction içinde bir Outbox tablosuna yazılır."
+   },
+   {
+    "e": "🔄",
+    "c": "yellow",
+    "t": "Arka plan işi tabloyu okur ve mesajı broker'a iletir."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Veri ve mesaj ya birlikte kaydedilir ya hiç kaydedilmez."
+   }
+  ]
+ },
+ {
+  "id": "ms8",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 2,
+  "q": "API Gateway nedir? Circuit breaker, retry ve timeout gibi dayanıklılık desenlerini anlat.",
+  "a": "API Gateway, istemciler ile mikroservisler arasında duran tek giriş noktasıdır. İstemci onlarca servisin adresini bilmek yerine gateway'e istek atar; gateway isteği doğru servise yönlendirir (routing). Ayrıca kimlik doğrulama (JWT doğrulama), rate limiting, SSL sonlandırma, CORS, loglama, response caching ve birden fazla servisin yanıtını tek yanıtta birleştirme (aggregation) gibi kesişen işleri tek yerde yapar. .NET dünyasında YARP ve Ocelot, bulutta Azure API Management, AWS API Gateway, ayrıca Kong ve NGINX yaygındır. Farklı istemciler (mobil, web) için ayrı gateway'ler kurmaya BFF (Backend for Frontend) denir. Gateway'in tek hata noktası ve darboğaz olmaması için yedekli çalıştırılması gerekir.\n\nDayanıklılık (resilience) desenleri, dağıtık sistemde kaçınılmaz olan ağ ve servis hatalarına karşı kullanılır. .NET'te Polly kütüphanesi ve Microsoft.Extensions.Http.Resilience ile uygulanır.\n\nTimeout: Bir çağrının sonsuza kadar beklemesini engeller; yavaş bir servisin çağıranın thread'lerini ve bağlantılarını tüketmesini önler. Retry: Geçici hatalarda (timeout, 503, ağ kopması) işlemi tekrar dener. Exponential backoff (1s, 2s, 4s...) ve jitter (rastgele sapma) ile yapılmalıdır, aksi halde tüm istemciler aynı anda tekrar deneyip servisi daha da boğar (retry storm). Yalnızca idempotent işlemler güvenle tekrar denenebilir; 400 gibi kalıcı hatalar tekrar denenmez. Circuit breaker: Bir servis sürekli hata veriyorsa belirli bir eşikten sonra devre 'açılır' (Open) ve bir süre boyunca çağrılar hiç yapılmadan hemen hata döner (fail fast); böylece çöken servise toparlanma fırsatı verilir ve kaynaklar boşa harcanmaz. Süre dolunca 'yarı açık' (Half-Open) durumda birkaç deneme çağrısına izin verilir; başarılı olursa devre kapanır (Closed). Bulkhead: Bir bağımlılığa ayrılan eşzamanlı çağrı sayısını sınırlayarak bir servisin sorununun tüm uygulamanın kaynaklarını tüketmesini önler. Fallback: Hata durumunda varsayılan değer veya cache'teki veri döndürülür.",
+  "points": [
+   "API Gateway: tek giriş noktası, routing, auth, rate limit, aggregation; YARP/Ocelot; BFF",
+   "Timeout: sonsuz beklemeyi engeller",
+   "Retry: geçici hatalar için, exponential backoff + jitter, sadece idempotent işlemler",
+   "Circuit breaker: Closed → Open (fail fast) → Half-Open",
+   "Bulkhead ve fallback; .NET'te Polly / Http.Resilience"
+  ],
+  "kw": [
+   "api gateway",
+   "circuit breaker",
+   "retry",
+   "timeout",
+   "polly",
+   "resilience",
+   "ocelot",
+   "yarp",
+   "bff",
+   "bulkhead",
+   "exponential backoff"
+  ],
+  "mcq": [
+   {
+    "q": "Circuit breaker 'Open' durumundayken servise yapılan çağrılara ne olur?",
+    "o": [
+     "Çağrı uzak servise hiç gönderilmeden hemen hata (veya fallback) döner",
+     "Çağrılar normal şekilde servise gönderilir",
+     "Çağrılar kuyruğa alınıp devre kapanınca gönderilir",
+     "Çağrılar başka bir rastgele servise yönlendirilir"
+    ],
+    "e": "Fail fast: çöken servise yük bindirmeden kaynaklar korunur; süre dolunca Half-Open ile deneme yapılır."
+   },
+   {
+    "q": "Retry politikasında exponential backoff ve jitter kullanılmasının amacı nedir?",
+    "o": [
+     "Tüm istemcilerin aynı anda tekrar deneyerek zaten zorlanan servisi daha da boğmasını (retry storm) önlemek",
+     "Her denemeyi bir öncekinden daha hızlı yaparak toplam bekleme süresini kısaltmak",
+     "Kalıcı hataları (ör. 400 Bad Request) zamanla geçici hatalara dönüştürmek",
+     "Tekrar deneme sayısını sınırsız yapıp işlemin mutlaka başarılı olmasını sağlamak"
+    ],
+    "e": "Artan bekleme süresi ve rastgele sapma, tekrar denemeleri zamana yayar."
+   }
+  ],
+  "life": "API Gateway bir AVM'nin danışma ve güvenlik girişidir: herkes tek kapıdan girer, kimlik bakılır, doğru mağazaya yönlendirilir. Circuit breaker evdeki sigortadır: bir cihaz kısa devre yapınca sigorta atar, tüm ev yanmaz; bir süre sonra tekrar denersin (half-open). Retry: meşgul çalan telefonu birkaç kez daha aramak; timeout: 30 saniye çalıp açılmazsa kapatmak.",
+  "level": "senior",
+  "story": [
+   {
+    "e": "🚪",
+    "c": "blue",
+    "t": "API Gateway: tüm istemciler için tek giriş kapısı. Yönlendirme, auth ve rate limit burada."
+   },
+   {
+    "e": "⏱️",
+    "c": "yellow",
+    "t": "Timeout: sonsuza kadar bekleme."
+   },
+   {
+    "e": "🔁",
+    "c": "yellow",
+    "t": "Retry: geçici hatada üstel bekleme süreleriyle tekrar dene."
+   },
+   {
+    "e": "⚡",
+    "c": "red",
+    "t": "Ama servis tamamen çöktüyse retry onu daha da boğar."
+   },
+   {
+    "e": "🔌",
+    "c": "green",
+    "t": "Circuit breaker: art arda hata gelince devreyi aç, bir süre hiç çağırma, sonra dene. (Polly)"
+   }
+  ]
+ },
+ {
+  "id": "ms9",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 2,
+  "q": "Docker ve Kubernetes nedir? Container ile sanal makine farkı nedir?",
+  "a": "Docker, uygulamayı tüm bağımlılıklarıyla (runtime, kütüphaneler, konfigürasyon) birlikte container image olarak paketleyip her ortamda aynı şekilde çalıştırmayı sağlayan bir container platformudur. 'Benim makinemde çalışıyordu' sorununu çözer. Dockerfile ile image tanımlanır; image katmanlardan (layer) oluşur ve önbelleklenir. Multi-stage build ile SDK içeren build aşaması ile sadece runtime içeren küçük çalıştırma image'ı ayrılır. Image'lar bir registry'de (Docker Hub, Azure Container Registry) saklanır. Docker Compose ile birden fazla container (API + SQL Server + Redis + RabbitMQ) tek bir dosyayla birlikte ayağa kaldırılır.\n\nContainer ile sanal makine (VM) farkı: VM, hypervisor üzerinde kendi tam işletim sistemini (çekirdek dahil) çalıştırır; ağırdır (GB'larca), dakikalar içinde açılır ama güçlü izolasyon sağlar. Container ise ana makinenin işletim sistemi çekirdeğini paylaşır; Linux namespace'leri (izolasyon) ve cgroups (kaynak sınırlama) ile ayrılmış bir process'tir. Hafiftir (MB'lar), saniyeler içinde başlar ve aynı sunucuda çok daha fazla çalıştırılabilir; izolasyonu VM kadar güçlü değildir.\n\nKubernetes (K8s), çok sayıda container'ı birden fazla sunucuda yöneten bir container orkestrasyon platformudur. Temel kavramlar: Pod (bir veya birkaç container'ın birlikte çalıştığı en küçük birim), Deployment (istenen pod sayısını ve güncelleme stratejisini tanımlar; rolling update ile kesintisiz dağıtım ve geri alma), Service (pod'lara sabit bir ağ adresi ve yük dengeleme sağlar), Ingress (dış HTTP trafiğini servislere yönlendirir), ConfigMap ve Secret (konfigürasyon ve gizli bilgiler), HPA (CPU/bellek yüküne göre otomatik yatay ölçekleme). Kubernetes çöken pod'ları otomatik yeniden başlatır (self-healing), liveness/readiness probe'larıyla sağlık kontrolü yapar; ASP.NET Core'da bunlar için Health Checks endpoint'leri (/health) eklenir.",
+  "points": [
+   "Docker: uygulama + bağımlılıklar = image; Dockerfile, layer, multi-stage build, registry",
+   "Docker Compose ile çoklu container",
+   "Container çekirdeği paylaşır (namespace + cgroups), hafif ve hızlı; VM kendi OS'ini çalıştırır",
+   "Kubernetes: Pod, Deployment (rolling update), Service, Ingress, ConfigMap/Secret, HPA",
+   "Self-healing, liveness/readiness probe, Health Checks"
+  ],
+  "kw": [
+   "docker",
+   "kubernetes",
+   "k8s",
+   "container",
+   "konteyner",
+   "sanal makine",
+   "vm",
+   "pod",
+   "deployment",
+   "docker compose"
+  ],
+  "mcq": [
+   {
+    "q": "Container'ların sanal makinelere göre daha hafif ve hızlı başlamasının temel nedeni nedir?",
+    "o": [
+     "Container'lar ana makinenin işletim sistemi çekirdeğini paylaşır; her biri ayrı bir işletim sistemi çalıştırmaz",
+     "Container'lar sadece derlenmiş C kodu çalıştırabildiği ve yorumlayıcı gerektirmediği için",
+     "Container'lar diske hiç yazmadığı ve tüm veriyi bellekte tuttuğu için",
+     "Container'lar donanımı hypervisor olmadan, daha verimli şekilde sanallaştırdığı için"
+    ],
+    "e": "VM'ler tam bir misafir işletim sistemi taşır; container'lar ise izole edilmiş process'lerdir."
+   },
+   {
+    "q": "Kubernetes'te bir grup pod'a sabit bir ağ adresi ve yük dengeleme sağlayan nesne hangisidir?",
+    "o": [
+     "Service",
+     "ConfigMap",
+     "Secret",
+     "Namespace"
+    ],
+    "e": "Pod'lar geçicidir ve IP'leri değişir; Service onların önünde sabit bir erişim noktası sunar."
+   }
+  ],
+  "life": "Sanal makine her müstakil ev için ayrı temel, çatı, tesisat kurmaktır (her VM'in kendi işletim sistemi). Container ise bir apartmanın daireleridir: temel ve tesisat ortak (kernel), daireler birbirinden ayrı. Docker daireyi standart bir konteyner gibi paketler; Kubernetes ise site yönetimidir: hangi daire boşalsa yenisini açar, yük artınca yeni daire ekler.",
+  "level": "mid",
+  "story": [
+   {
+    "e": "🏠",
+    "c": "blue",
+    "t": "Sanal makine: her uygulamaya ayrı bir ev, kendi işletim sistemiyle. Ağırdır."
+   },
+   {
+    "e": "📦",
+    "c": "green",
+    "t": "Container: aynı binada daireler; çekirdek ortak, hafif ve hızlı."
+   },
+   {
+    "e": "🐳",
+    "c": "yellow",
+    "t": "Docker: uygulamayı ve bağımlılıklarını tek bir image'a paketler. 'Bende çalışıyordu' biter."
+   },
+   {
+    "e": "☸️",
+    "c": "yellow",
+    "t": "Kubernetes: yüzlerce container'ı yönetir. Ölçekler, düşeni yeniden başlatır."
+   },
+   {
+    "e": "✅",
+    "c": "green",
+    "t": "Docker paketler, Kubernetes yönetir."
+   }
+  ]
+ },
+ {
+  "id": "ms10",
+  "cat": "Mikroservis & Dağıtık",
+  "prio": 2,
+  "q": "Elasticsearch nedir? Ne zaman kullanılır?",
+  "a": "Elasticsearch, Apache Lucene üzerine kurulmuş, dağıtık, JSON doküman tabanlı bir arama ve analitik motorudur. Temel gücü inverted index (ters dizin) yapısıdır: Her kelimenin hangi dokümanlarda geçtiğini tutan bir dizin; kitabın sonundaki dizine benzer. Doküman eklenirken metin analyzer'dan geçer: küçük harfe çevirme, kelimelere bölme (tokenization), gereksiz kelimeleri atma ve köklere indirme (stemming). Böylece 'koşuyor' araması 'koşmak' içeren dokümanları da bulabilir.\n\nNe zaman kullanılır: Tam metin arama (e-ticarette ürün arama, döküman arama), yazım hatalarına toleranslı (fuzzy) arama, otomatik tamamlama, alaka düzeyine göre sıralama (relevance scoring, BM25), facet/filtre (marka, fiyat aralığı sayıları), log analizi ve izleme (ELK stack: Elasticsearch + Logstash + Kibana), metrik ve zaman serisi analizi.\n\nİlişkisel veritabanındaki LIKE '%kelime%' sorgusu index kullanamaz, tüm tabloyu tarar, alaka sıralaması ve yazım toleransı sunmaz; Elasticsearch bu ihtiyaçlar için tasarlanmıştır. Kavramlar: Index (veritabanına benzer doküman koleksiyonu), Document (JSON kayıt), Shard (index'in dağıtılmış parçası, yatay ölçek), Replica (yedek kopya, yüksek erişilebilirlik ve okuma ölçeği).\n\nDikkat: Elasticsearch birincil (source of truth) veritabanı olarak önerilmez; transaction desteği yoktur ve near real-time çalışır (yazılan veri yaklaşık 1 saniye sonra aranabilir olur). Tipik mimaride veri SQL veritabanında tutulur, değişiklikler event'ler veya CDC ile Elasticsearch'e senkronize edilir (CQRS okuma modeli olarak).",
+  "points": [
+   "Lucene tabanlı dağıtık arama ve analitik motoru, JSON dokümanlar",
+   "Inverted index + analyzer (tokenization, stemming)",
+   "Kullanım: tam metin arama, fuzzy, autocomplete, facet, log analizi (ELK)",
+   "LIKE '%x%' yerine; relevance scoring",
+   "Kavramlar: index, document, shard, replica; birincil DB değil, near real-time"
+  ],
+  "kw": [
+   "elasticsearch",
+   "full text search",
+   "tam metin arama",
+   "inverted index",
+   "elk",
+   "kibana",
+   "lucene"
+  ],
+  "mcq": [
+   {
+    "q": "Elasticsearch'ün tam metin aramada hızlı olmasını sağlayan temel veri yapısı nedir?",
+    "o": [
+     "Inverted index – her kelimenin geçtiği dokümanların listesi",
+     "B+ ağacı ile clustered index",
+     "Bağlı liste (linked list)",
+     "Her sorguda tüm dokümanları sırayla tarayan full scan"
+    ],
+    "e": "Inverted index, kelimeden dokümanlara doğrudan erişim sağlar."
+   },
+   {
+    "q": "Elasticsearch'ün uygulamadaki tek ve birincil veritabanı olarak kullanılmaması önerisinin nedeni nedir?",
+    "o": [
+     "Transaction desteği olmaması ve near real-time çalışması; verinin asıl kaynağı genelde ilişkisel veritabanında tutulur",
+     "Elasticsearch'ün JSON doküman formatını desteklememesi ve şema zorunlu tutması",
+     "Elasticsearch'e veri yazılamaması, sadece dış kaynaklardan okunabilmesi",
+     "Elasticsearch'ün yalnızca tek bir sunucuda çalışabilmesi ve ölçeklenememesi"
+    ],
+    "e": "Elasticsearch arama ve analitik için optimize edilmiştir; ACID garantileri gereken veri için uygun değildir."
+   }
+  ],
+  "level": "senior",
+  "story": [
+   {
+    "e": "🔎",
+    "c": "blue",
+    "t": "10 milyon ürün içinde 'kırmızı spor ayakkabı' araması."
+   },
+   {
+    "e": "🐢",
+    "c": "red",
+    "t": "SQL'deki LIKE '%...%' yavaş kalır ve yazım hatasını affetmez."
+   },
+   {
+    "e": "📚",
+    "c": "yellow",
+    "t": "Elasticsearch: inverted index; her kelime hangi dokümanlarda geçiyor, önceden bilinir."
+   },
+   {
+    "e": "✨",
+    "c": "green",
+    "t": "Tam metin arama, fuzzy eşleşme, alaka sıralaması ve filtreler."
+   },
+   {
+    "e": "📊",
+    "c": "yellow",
+    "t": "Log analizi (ELK) için de kullanılır. Ana veri kaynağı değil, arama kopyasıdır."
+   }
+  ]
+ }
+]
