@@ -2,6 +2,7 @@
  {
   "id": "sql1",
   "cat": "Veritabanı & SQL",
+  "t": "Index: clustered / non-clustered",
   "prio": 3,
   "q": "Index nedir? Clustered ve non-clustered index farkı nedir?",
   "a": "Index, tablodaki verilere tüm tabloyu taramadan (table scan) hızlı erişmek için oluşturulan ek bir veri yapısıdır; kitabın sonundaki dizin gibi çalışır. SQL Server ve çoğu ilişkisel veritabanında B+ ağacı (B-tree) yapısında tutulur; bu sayede arama O(n) yerine O(log n) maliyetle yapılır.\n\nClustered index, tablodaki verinin fiziksel olarak hangi sırayla saklanacağını belirler; index'in yaprak düğümleri verinin kendisidir. Bu yüzden bir tabloda yalnızca BİR clustered index olabilir. SQL Server'da primary key varsayılan olarak clustered index olur. Aralık sorgularında (BETWEEN, ORDER BY) çok verimlidir. Artan değerli bir anahtar (identity) seçmek, ekleme sırasında sayfa bölünmelerini (page split) azaltır; rastgele GUID ise parçalanmaya yol açar.\n\nNon-clustered index ayrı bir yapıdır: index'lenen kolonların sıralı kopyasını ve asıl satıra işaret eden bir pointer (clustered key veya RID) tutar. Bir tabloda birden fazla olabilir. Sorgu index'te olmayan bir kolona ihtiyaç duyarsa asıl tabloya ek bir okuma (key lookup) yapılır; bunu önlemek için INCLUDE ile kolonlar eklenerek covering index oluşturulur.\n\nMaliyeti: Index'ler okumayı hızlandırır ama INSERT, UPDATE, DELETE işlemlerini yavaşlatır (her index de güncellenir) ve disk alanı kaplar. Bu yüzden WHERE, JOIN ve ORDER BY'da sık kullanılan, seçiciliği (selectivity) yüksek kolonlara index konmalıdır. Kolona fonksiyon uygulamak (WHERE YEAR(Date) = 2026) veya LIKE '%abc' gibi başta joker kullanmak index kullanımını engeller.",
@@ -93,6 +94,7 @@
  {
   "id": "sql2",
   "cat": "Veritabanı & SQL",
+  "t": "JOIN türleri",
   "prio": 3,
   "q": "JOIN türlerini anlat.",
   "a": "JOIN, iki veya daha fazla tablodaki satırları ilişkili kolonlar üzerinden birleştirir.\n\nINNER JOIN: Yalnızca her iki tabloda da eşleşen satırları döndürür. Siparişi olmayan müşteriler ve müşterisi olmayan siparişler sonuçta yer almaz. En sık kullanılan türdür; sadece JOIN yazmak INNER JOIN demektir.\n\nLEFT (OUTER) JOIN: Sol tablodaki TÜM satırları ve sağ tablodan eşleşenleri döndürür; eşleşme yoksa sağ tablonun kolonları NULL gelir. 'Hiç sipariş vermemiş müşteriler' sorusu LEFT JOIN + WHERE o.Id IS NULL ile bulunur.\n\nRIGHT (OUTER) JOIN: LEFT JOIN'in tersidir; sağ tablonun tüm satırları gelir. Tablolar yer değiştirilip LEFT JOIN yazılabildiği için pratikte nadiren kullanılır.\n\nFULL (OUTER) JOIN: Her iki tablonun tüm satırlarını getirir; eşleşmeyen taraflar NULL olur. İki veri kaynağını karşılaştırırken (mutabakat) kullanılır.\n\nCROSS JOIN: Kartezyen çarpım; sol tablonun her satırı sağ tablonun her satırıyla eşleşir (100 x 50 = 5000 satır). Kombinasyon üretmek için kullanılır.\n\nSELF JOIN: Bir tablonun kendisiyle birleştirilmesidir; örneğin Employees tablosunda çalışanı yöneticisiyle eşleştirmek (e.ManagerId = m.Id).\n\nDikkat: LEFT JOIN'de sağ tabloya ait koşulu WHERE'e yazmak, NULL satırları elediği için onu fiilen INNER JOIN'e çevirir; bu koşul ON'a yazılmalıdır.",
@@ -173,6 +175,7 @@
  {
   "id": "sql3",
   "cat": "Veritabanı & SQL",
+  "t": "Sorgunun mantıksal çalışma sırası",
   "prio": 3,
   "q": "Bir SQL sorgusunun mantıksal çalışma sırası nedir?",
   "a": "SQL sorgusu yazıldığı sırayla (SELECT ... FROM ... WHERE ...) değil, şu mantıksal sırayla işlenir:\n\n1. FROM (ve JOIN'ler): Hangi tablolardan veri alınacağı ve nasıl birleştirileceği belirlenir.\n2. WHERE: Satırlar tek tek filtrelenir. Henüz gruplama yapılmadığı için burada aggregate fonksiyonlar (SUM, COUNT) kullanılamaz.\n3. GROUP BY: Kalan satırlar belirtilen kolonlara göre gruplanır.\n4. HAVING: Gruplar filtrelenir; aggregate fonksiyonlar burada kullanılabilir.\n5. SELECT: Döndürülecek kolonlar ve ifadeler hesaplanır, takma adlar (alias) burada tanımlanır. DISTINCT burada uygulanır.\n6. ORDER BY: Sonuç sıralanır. SELECT'ten sonra geldiği için SELECT'te tanımlanan alias'lar ORDER BY'da kullanılabilir, ama WHERE'de kullanılamaz.\n7. OFFSET/FETCH (TOP / LIMIT): Döndürülecek satır sayısı sınırlanır.\n\nBu sıranın pratik sonuçları: WHERE'de SELECT alias'ı kullanmak hata verir. GROUP BY kullanıldığında SELECT'te yalnızca GROUP BY'daki kolonlar veya aggregate fonksiyonlar yer alabilir. Örneğin 'SELECT * FROM Customer WHERE CustomerId = 2 GROUP BY Name' sorgusu hata verir, çünkü * içindeki kolonlar ne gruplanmış ne de aggregate edilmiştir. Not: Bu mantıksal sıradır; veritabanı optimizer'ı fiziksel olarak farklı bir sırada çalıştırabilir ama sonuç aynı olur.",
@@ -243,6 +246,7 @@
  {
   "id": "sql4",
   "cat": "Veritabanı & SQL",
+  "t": "WHERE ile HAVING",
   "prio": 3,
   "q": "WHERE ile HAVING farkı nedir?",
   "a": "WHERE, gruplama yapılmadan ÖNCE tek tek satırları filtreler. Aggregate fonksiyonlar (SUM, COUNT, AVG, MAX) WHERE'de kullanılamaz, çünkü bu aşamada henüz gruplar oluşmamıştır.\n\nHAVING, GROUP BY ile oluşturulan grupları filtreler ve aggregate fonksiyonlarla birlikte kullanılır. Örneğin 'toplam siparişi 10.000 TL'yi geçen müşteriler' sorusunda müşterilere göre gruplayıp HAVING SUM(Amount) > 10000 yazılır.\n\nPerformans: Satır bazlı bir koşul (ör. Status = 'Completed') mümkünse WHERE'de yazılmalıdır; böylece gruplamaya daha az satır girer. Aynı koşulu HAVING'e yazmak mantıksal olarak çalışabilir ama gereksiz satırlar önce gruplanır. Bir sorguda ikisi birlikte kullanılabilir: WHERE ile satırlar ön elenir, GROUP BY ile gruplanır, HAVING ile gruplar elenir.",
@@ -305,6 +309,7 @@
  {
   "id": "sql5",
   "cat": "Veritabanı & SQL",
+  "t": "Normalizasyon (pratik)",
   "prio": 3,
   "q": "Normalizasyon nedir? 1NF, 2NF, 3NF'i açıkla. Denormalizasyon ne zaman yapılır?",
   "a": "Normalizasyon, veritabanı tablolarını veri tekrarını (redundancy) azaltacak ve güncelleme anomalilerini önleyecek şekilde düzenleme sürecidir. Anomaliler: Aynı bilgi birden fazla yerde tutulursa güncellemede bir yeri unutmak tutarsızlık yaratır (update anomaly); bir bilgiyi eklemek için ilgisiz başka bir bilgiye ihtiyaç duyulur (insert anomaly); bir satırı silmek istemeden başka bir bilgiyi de yok eder (delete anomaly).\n\n1NF (Birinci Normal Form): Her hücre atomik (bölünemez) tek bir değer içerir; tekrarlayan gruplar veya virgülle ayrılmış listeler olmaz ('Telefonlar: 555-1, 555-2' yerine ayrı bir telefon tablosu). Her satır benzersiz şekilde tanımlanabilir (primary key).\n\n2NF: 1NF'tedir ve anahtar olmayan her kolon, birleşik (composite) primary key'in TAMAMINA bağlıdır; parçasına bağlı kolon olmaz. Örneğin (OrderId, ProductId) anahtarlı OrderItems tablosunda ProductName yalnızca ProductId'ye bağlıdır; Products tablosuna taşınmalıdır.\n\n3NF: 2NF'tedir ve anahtar olmayan kolonlar arasında geçişli bağımlılık (transitive dependency) yoktur; anahtar olmayan bir kolon başka bir anahtar olmayan kolona bağlı olmamalıdır. Örneğin Employees tablosunda DepartmentId ve DepartmentName birlikte tutulursa DepartmentName, DepartmentId üzerinden çalışana bağlıdır; Departments tablosuna taşınmalıdır. Özet: 'Anahtara, anahtarın tamamına ve anahtardan başka hiçbir şeye bağlı ol.' BCNF, 3NF'in daha katı bir versiyonudur.\n\nDenormalizasyon: Okuma performansı için bilinçli olarak tekrar eklemektir (sık kullanılan bir toplamı veya adı tabloda tutmak). Raporlama, veri ambarı (star schema), okuma ağırlıklı sistemler ve CQRS okuma modellerinde kullanılır; bedeli tutarlılığı korumanın zorlaşmasıdır.",
@@ -380,6 +385,7 @@
  {
   "id": "sql6",
   "cat": "Veritabanı & SQL",
+  "t": "ACID ve izolasyon seviyeleri",
   "prio": 3,
   "q": "ACID nedir? Transaction isolation level'ları nelerdir?",
   "a": "ACID, veritabanı transaction'larının güvenilirliğini tanımlayan dört özelliktir.\n\nAtomicity (bölünmezlik): Transaction içindeki işlemlerin ya hepsi başarılı olur ya da hiçbiri uygulanmaz. Para transferinde bir hesaptan düşüp diğerine eklenmeme durumu olamaz.\nConsistency (tutarlılık): Transaction veritabanını bir geçerli durumdan başka bir geçerli duruma taşır; tüm kısıtlar (constraint, foreign key) korunur.\nIsolation (yalıtım): Eşzamanlı transaction'lar birbirinin ara durumlarını görmez, sanki sırayla çalışıyormuş gibi davranır (seviyesi ayarlanabilir).\nDurability (kalıcılık): Commit edilen veri, sistem çökse bile kaybolmaz (transaction log / write-ahead log sayesinde).\n\nEşzamanlılık sorunları: Dirty read (commit edilmemiş veriyi okumak), Non-repeatable read (aynı satırı iki kez okuyunca farklı değer görmek, çünkü arada başkası güncelledi), Phantom read (aynı sorguyu tekrar çalıştırınca yeni eklenmiş satırları görmek).\n\nIsolation level'lar (gevşekten katıya): Read Uncommitted: dirty read'e izin verir, en hızlı ama en riskli (NOLOCK). Read Committed: sadece commit edilmiş veri okunur; SQL Server ve PostgreSQL'in varsayılanı; non-repeatable ve phantom read olabilir. Repeatable Read: okunan satırlar transaction boyunca değiştirilemez; phantom read olabilir. Serializable: en katı seviye; tüm anomaliler engellenir ama kilitlenme ve performans maliyeti en yüksektir. SQL Server'da ayrıca Snapshot isolation (ve READ_COMMITTED_SNAPSHOT) satır versiyonlama ile okuyucuların yazıcıları bloklamamasını sağlar. Seviye yükseldikçe tutarlılık artar, eşzamanlılık azalır.",
@@ -454,6 +460,7 @@
  {
   "id": "sql7",
   "cat": "Veritabanı & SQL",
+  "t": "SP, function, view, trigger farkı",
   "prio": 2,
   "q": "Stored procedure, function, view ve trigger farkları nedir?",
   "a": "Stored procedure: Veritabanında saklanan, parametre alabilen, birden fazla SQL ifadesi içerebilen derlenmiş bir koddur. INSERT/UPDATE/DELETE yapabilir, transaction yönetebilir, birden fazla sonuç kümesi döndürebilir, output parametreleri olabilir. EXEC ile çağrılır; SELECT içinde kullanılamaz. Execution plan önbelleğe alınır; ağ trafiğini azaltır ve yetkilendirmeyi (sadece SP'yi çalıştırma izni vermek) kolaylaştırır.\n\nFunction (fonksiyon): Mutlaka bir değer döndürür: skaler fonksiyon tek bir değer, table-valued fonksiyon bir tablo döndürür. SELECT, WHERE ve JOIN içinde kullanılabilir. Veritabanı durumunu değiştiremez (INSERT/UPDATE/DELETE yapamaz, yan etkisizdir) ve içinde transaction yönetilemez. Dikkat: Skaler fonksiyonlar büyük sorgularda satır başına çalıştığı için performansı ciddi düşürebilir.\n\nView: Kaydedilmiş bir SELECT sorgusudur; sanal bir tablo gibi sorgulanır. Karmaşık JOIN'leri gizlemek ve kullanıcılara sadece belirli kolonları göstermek (güvenlik) için kullanılır. Normalde veri tutmaz; indexed (materialized) view ise sonucu fiziksel olarak saklar.\n\nTrigger: Bir tabloda INSERT, UPDATE veya DELETE olduğunda otomatik olarak çalışan özel bir prosedürdür (AFTER veya INSTEAD OF). Audit log tutmak veya karmaşık bütünlük kuralları için kullanılır. Ancak görünmez yan etkiler yarattığı, hata ayıklamayı zorlaştırdığı ve toplu işlemlerde performansı düşürdüğü için dikkatli kullanılmalıdır; bu iş mantığı genelde uygulama katmanında (ör. EF Core SaveChanges interceptor) tercih edilir.",
@@ -516,6 +523,7 @@
  {
   "id": "sql8",
   "cat": "Veritabanı & SQL",
+  "t": "Execution plan ve yavaş sorgu",
   "prio": 2,
   "q": "Execution plan nedir? Yavaş bir sorguyu nasıl analiz edersin?",
   "a": "Execution plan (yürütme planı), veritabanı query optimizer'ının bir sorguyu nasıl çalıştıracağını gösteren adım adım plandır: hangi index'leri kullanacağı, tabloları hangi sırayla ve hangi algoritmayla (Nested Loop, Hash Match, Merge Join) birleştireceği, kaç satır tahmin ettiği. Optimizer, istatistiklere (veri dağılımı) dayanarak maliyeti en düşük planı seçer ve önbelleğe alır.\n\nSQL Server'da 'Display Estimated Execution Plan' (tahmini) ve 'Include Actual Execution Plan' (gerçek) ile görülür; PostgreSQL'de EXPLAIN ANALYZE kullanılır.\n\nAnaliz adımları: (1) Önce sorunun gerçekten sorguda olduğunu doğrula: SET STATISTICS IO, TIME ON ile mantıksal okuma (logical reads) ve süreyi ölç. (2) Planda yüksek maliyetli operatörlere bak: Table Scan veya Clustered Index Scan (index eksik veya kullanılamıyor), Key Lookup (covering index ile giderilir), Sort ve Hash Match (büyük bellek kullanımı, tempdb'ye taşma uyarıları). (3) Tahmini ve gerçek satır sayıları arasında büyük fark varsa istatistikler güncel değildir (UPDATE STATISTICS) veya parameter sniffing vardır. (4) Implicit conversion uyarılarına bak: Kolon VARCHAR iken NVARCHAR parametre göndermek index kullanımını bozar. (5) Sorguyu düzelt: Eksik index ekle, kolona fonksiyon uygulamaktan kaçın, SELECT * yerine gereken kolonları seç, gereksiz JOIN'leri kaldır, büyük IN listeleri veya OR yerine alternatifler düşün. Değişiklikten sonra tekrar ölç.",
@@ -590,6 +598,7 @@
  {
   "id": "sql9",
   "cat": "Veritabanı & SQL",
+  "t": "SQL / NoSQL ve CAP",
   "prio": 3,
   "q": "SQL ile NoSQL veritabanları arasındaki fark nedir? CAP teoremi nedir?",
   "a": "İlişkisel (SQL) veritabanları (SQL Server, PostgreSQL, MySQL, Oracle) veriyi önceden tanımlı şemaya sahip tablolarda tutar; tablolar arasında foreign key ilişkileri ve JOIN'ler vardır. ACID transaction'ları güçlü şekilde destekler. Tipik olarak dikey ölçeklenir (daha güçlü sunucu); yatay ölçekleme (sharding) mümkündür ama zordur. Veri tutarlılığının kritik olduğu, ilişkili ve yapılandırılmış veriler için idealdir: finans, sipariş, stok.\n\nNoSQL veritabanları esnek şemalıdır ve yatay ölçeklenmeye (çok sayıda sunucuya dağıtma) göre tasarlanmıştır. Türleri: Document (MongoDB, Couchbase – JSON benzeri dokümanlar; ürün kataloğu, içerik yönetimi), Key-Value (Redis, DynamoDB – cache, oturum), Wide-column (Cassandra, HBase – çok yüksek yazma hacmi, zaman serisi, IoT), Graph (Neo4j – sosyal ağ, öneri sistemleri, ilişkilerin kendisinin önemli olduğu veri). Genelde ilişkiler JOIN yerine veriyi gömerek (embedding) veya denormalize ederek modellenir ve birçoğu eventual consistency sunar.\n\nCAP teoremi: Dağıtık bir sistemde ağ bölünmesi (Partition) olduğunda Consistency (her okuma en son yazılan değeri görür) ile Availability (her istek bir yanıt alır) arasında seçim yapılmak zorundadır; üçü aynı anda tam garanti edilemez. Ağ bölünmesi kaçınılmaz olduğu için pratikte seçim CP (ör. MongoDB varsayılan, HBase: tutarlılık için bazı istekleri reddeder) ile AP (Cassandra, DynamoDB: her zaman yanıt verir ama eski veri dönebilir) arasındadır.\n\nSeçim veriye ve erişim desenine göre yapılır; birçok sistem ikisini birlikte kullanır (polyglot persistence): siparişler PostgreSQL'de, cache Redis'te, arama Elasticsearch'te.",
@@ -665,6 +674,7 @@
  {
   "id": "sql10",
   "cat": "Veritabanı & SQL",
+  "t": "UNION, UNION ALL, EXISTS, IN",
   "prio": 2,
   "q": "UNION ile UNION ALL farkı nedir? EXISTS ile IN farkı nedir?",
   "a": "UNION ve UNION ALL, iki veya daha fazla SELECT sorgusunun sonuçlarını alt alta birleştirir. Her iki sorguda kolon sayısı ve uyumlu veri tipleri aynı olmalıdır; kolon adları ilk sorgudan alınır.\n\nUNION tekrar eden satırları kaldırır (DISTINCT uygular). Bunun için sonuçları sıralaması veya hash'lemesi gerekir; bu da ek maliyettir. UNION ALL ise tüm satırları tekrarlarıyla birlikte döndürür ve tekrar kontrolü yapmadığı için daha hızlıdır. Tekrar olmayacağı biliniyorsa veya tekrarlar isteniyorsa UNION ALL tercih edilmelidir.\n\nIN, bir değerin bir liste veya alt sorgu sonucunda olup olmadığını kontrol eder. EXISTS ise alt sorgunun en az bir satır döndürüp döndürmediğini kontrol eder ve ilk eşleşmeyi bulduğunda durur (short-circuit). Modern optimizer'lar çoğu durumda ikisini benzer planlara çevirir. Ancak önemli bir fark NOT IN ile NULL davranışıdır: Alt sorgu sonucunda tek bir NULL bile varsa NOT IN hiçbir satır döndürmez, çünkü 'x <> NULL' sonucu UNKNOWN'dır. NOT EXISTS bu tuzağa düşmez; bu yüzden 'olmayanları bul' sorgularında NOT EXISTS (veya LEFT JOIN ... IS NULL) tercih edilmelidir.",
@@ -737,6 +747,7 @@
  {
   "id": "sql11",
   "cat": "Veritabanı & SQL",
+  "t": "Veritabanında deadlock",
   "prio": 2,
   "q": "Deadlock nedir? Veritabanında nasıl önlenir?",
   "a": "Deadlock (kilitlenme), iki veya daha fazla işlemin, her birinin diğerinin tuttuğu bir kaynağı (kilidi) beklediği ve hiçbirinin ilerleyemediği durumdur. Örnek: Transaction A önce Hesap1'i kilitleyip sonra Hesap2'yi kilitlemek ister; aynı anda Transaction B önce Hesap2'yi kilitleyip sonra Hesap1'i ister. İkisi de sonsuza kadar birbirini bekler.\n\nDeadlock oluşması için dört koşulun (Coffman koşulları) aynı anda sağlanması gerekir: karşılıklı dışlama (mutual exclusion), tut ve bekle (hold and wait), kaynağın zorla alınamaması (no preemption) ve döngüsel bekleme (circular wait). Bunlardan birini kırmak deadlock'u önler.\n\nVeritabanında: SQL Server bir deadlock monitor ile döngüyü tespit eder ve geri alma maliyeti en düşük transaction'ı 'kurban' (victim) seçip rollback eder; uygulama 1205 hata kodunu alır. Önleme yöntemleri: (1) Kaynaklara her zaman aynı sırayla erişmek (döngüsel beklemeyi kırar; ör. hesapları her zaman küçük Id'den büyüğe kilitlemek). (2) Transaction'ları kısa tutmak; transaction içinde kullanıcı girdisi veya dış servis çağrısı beklememek. (3) Uygun index'ler eklemek; index eksikse sorgu daha fazla satırı tarar ve kilitler. (4) Mümkünse daha düşük isolation level veya Snapshot/RCSI kullanmak (okuyucular yazıcıları bloklamaz). (5) Deadlock hatasında işlemi kısa bir beklemeyle yeniden denemek (retry). Analiz için SQL Server'da Extended Events system_health oturumundaki deadlock graph incelenir.",
@@ -800,6 +811,7 @@
  {
   "id": "sql12",
   "cat": "Veritabanı & SQL",
+  "t": "Anahtarlar ve kısıtlar",
   "prio": 2,
   "q": "Primary key, foreign key, unique ve diğer kısıtlar (constraints) nelerdir?",
   "a": "Kısıtlar, veritabanının veri bütünlüğünü uygulama hatalarından bağımsız olarak garanti eden kurallardır.\n\nPrimary Key (birincil anahtar): Tablodaki her satırı benzersiz şekilde tanımlar. NULL olamaz ve tekrar edemez; tabloda yalnızca bir tane olur (birden fazla kolondan oluşabilir: composite key). SQL Server'da varsayılan olarak clustered index oluşturur. Seçenekler: artan INT/BIGINT identity (küçük, sıralı, index dostu) veya GUID (dağıtık sistemlerde merkezi koordinasyon olmadan üretilebilir ama rastgele GUID clustered index'te parçalanmaya yol açar; sıralı GUID/UUIDv7 bu sorunu azaltır). Doğal anahtar (TC kimlik no) yerine genelde yapay (surrogate) anahtar tercih edilir.\n\nForeign Key (yabancı anahtar): Bir tablodaki kolonun başka bir tablonun primary key'ine referans vermesidir ve referans bütünlüğünü sağlar: var olmayan bir müşteriye sipariş eklenemez. ON DELETE CASCADE (üst kayıt silinince alt kayıtlar da silinir), SET NULL veya NO ACTION davranışları tanımlanabilir. Foreign key kolonlarına index eklemek JOIN ve silme performansı için önemlidir.\n\nUnique: Kolondaki değerlerin tekrar etmemesini sağlar (ör. e-posta); primary key'den farklı olarak bir tabloda birden fazla olabilir ve SQL Server'da tek bir NULL'a izin verir. Uygulama kodundaki 'önce var mı diye kontrol et, sonra ekle' yaklaşımı eşzamanlı isteklerde başarısız olabilir; unique constraint bu yarış durumunda son savunmadır.\n\nDiğerleri: NOT NULL, CHECK (Price > 0, Age BETWEEN 0 AND 150) ve DEFAULT (CreatedAt DEFAULT GETUTCDATE()).",

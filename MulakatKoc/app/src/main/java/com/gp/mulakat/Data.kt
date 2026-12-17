@@ -28,6 +28,8 @@ data class Question(
     val level: String = "mid",
     /** ozel | akademik | ortak (iki modda da görünür) */
     val track: String = "ozel",
+    /** Konu anlatımı ekranındaki kısa konu başlığı. */
+    val title: String? = null,
 )
 
 private fun JSONArray?.strings(): List<String> =
@@ -54,6 +56,7 @@ private fun parseQuestion(o: JSONObject, defaultTrack: String): Question {
         },
         level = o.optString("level", "mid"),
         track = o.optString("track", defaultTrack),
+        title = o.optString("t").ifBlank { null },
         story = o.optJSONArray("story").let { arr ->
             if (arr == null) emptyList() else (0 until arr.length()).map { i ->
                 val sc = arr.getJSONObject(i)
@@ -162,5 +165,8 @@ class Notes(ctx: Context) {
     fun setMarks(id: String, v: Set<String>) = prefs.edit().putStringSet("mark_$id", v).apply()
     fun note(id: String): String = prefs.getString("note_$id", "")!!
     fun setNote(id: String, v: String) = prefs.edit().putString("note_$id", v).apply()
+    /** Üstü çizilen cümleler ("biliyorum / gereksiz"): çalışma notuna girmez. */
+    fun strikes(id: String): Set<String> = prefs.getStringSet("strike_$id", emptySet())!!.toSet()
+    fun setStrikes(id: String, v: Set<String>) = prefs.edit().putStringSet("strike_$id", v).apply()
     fun hasAny(id: String) = marks(id).isNotEmpty() || note(id).isNotBlank()
 }

@@ -2,6 +2,7 @@
  {
   "id": "ak_al1",
   "cat": "Algoritmalar",
+  "t": "Algoritma kavramı ve özellikleri",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -60,8 +61,60 @@
   "fa": "n<2 ise asal değil. i=2'den √n'e kadar: n mod i = 0 ise asal değil, dur. Döngü bitti ise asal. √n'e kadar bakmak yeter çünkü n=a·b ise çarpanlardan biri √n'den küçük veya eşittir; karmaşıklık O(√n)."
  },
  {
+  "id": "ak_al16",
+  "cat": "Algoritmalar",
+  "t": "Döngü değişmezi ve doğruluk ispatı",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Döngü değişmezi (loop invariant) nedir? Bir algoritmanın doğruluğu nasıl ispatlanır? Insertion sort üzerinden açıklayın.",
+  "a": "Döngü değişmezi, bir döngünün her iterasyonunun başında (ve sonunda) doğru olan bir önermedir. Algoritmanın doğruluğunu ispatlamak için üç özellik gösterilir (matematiksel tümevarıma benzer):\n\nBaşlangıç (initialization): Döngünün ilk iterasyonundan önce değişmez doğrudur. Koruma (maintenance): Bir iterasyondan önce doğruysa, sonraki iterasyondan önce de doğru kalır. Sonlanma (termination): Döngü bittiğinde değişmez, algoritmanın doğru olduğunu gösteren yararlı bir sonuç verir. Ek olarak döngünün mutlaka sonlandığı (örneğin azalan bir sayaçla) gösterilmelidir.\n\nInsertion sort: Her adımda A[j] anahtarı alınır, solundaki sıralı alt dizide kendisinden büyük elemanlar bir sağa kaydırılarak uygun yere yerleştirilir. Değişmez: for döngüsünün her iterasyonu başında A[0..j−1] alt dizisi, başlangıçta bu konumlarda bulunan elemanlardan oluşur ve sıralıdır. Başlangıç: j = 1 iken A[0..0] tek elemanlıdır, sıralıdır. Koruma: A[j] doğru yere yerleştirildiğinde A[0..j] sıralı olur. Sonlanma: j = n olduğunda A[0..n−1] yani tüm dizi sıralıdır.\n\nInsertion sort analizi: en iyi Θ(n) (sıralı dizi), en kötü ve ortalama Θ(n²) (ters sıralı dizide n(n−1)/2 karşılaştırma). Kararlı, yerinde ve çevrimiçidir (online); küçük veya neredeyse sıralı dizilerde çok etkilidir, bu yüzden hibrit sıralamalarda (Timsort, introsort) kullanılır.\n\nDiğer doğruluk teknikleri: matematiksel tümevarım (özyinelemeli algoritmalar için), çelişki ile ispat, Hoare mantığı (önkoşul {P} komut {Q} sonkoşul).",
+  "points": [
+   "Döngü değişmezi: her iterasyon başında doğru olan önerme",
+   "Üç adım: başlangıç, koruma, sonlanma",
+   "Insertion sort değişmezi: A[0..j−1] sıralı",
+   "Insertion sort: en iyi Θ(n), en kötü Θ(n²), kararlı, yerinde, online",
+   "Özyinelemede tümevarım; Hoare üçlüsü {P} S {Q}"
+  ],
+  "kw": [
+   "döngü değişmezi",
+   "loop invariant",
+   "doğruluk",
+   "correctness",
+   "insertion sort",
+   "araya ekleme",
+   "tümevarım",
+   "hoare"
+  ],
+  "life": "Elinde iskambil kartlarını dizerken her yeni kartı soldaki dizili kartların arasına doğru yere sokarsın. Her an 'elimin solundaki kartlar sıralı' cümlesi doğrudur: bu cümle döngü değişmezidir.",
+  "mcq": [
+   {
+    "q": "Döngü değişmezi ile doğruluk ispatında hangi üç özellik gösterilir?",
+    "o": [
+     "Başlangıç, koruma, sonlanma",
+     "Giriş, işlem, çıkış",
+     "Temel durum, özyineleme, birleştirme",
+     "Sonluluk, kesinlik, etkinlik"
+    ],
+    "e": "Tümevarımdaki taban durum ve adım ile benzerdir; ayrıca sonlanmada sonuç türetilir."
+   },
+   {
+    "q": "Insertion sort'un ters sıralı n elemanlı bir dizide yaptığı karşılaştırma sayısı nedir?",
+    "o": [
+     "n(n−1)/2",
+     "n − 1",
+     "n log n",
+     "2n"
+    ],
+    "e": "j'inci eleman j kez karşılaştırılır: 1 + 2 + … + (n−1)."
+   }
+  ],
+  "code": "void insertionSort(int A[], int n) {\n    for (int j = 1; j < n; j++) {     // değişmez: A[0..j-1] sıralı\n        int key = A[j], i = j - 1;\n        while (i >= 0 && A[i] > key) {\n            A[i + 1] = A[i];\n            i--;\n        }\n        A[i + 1] = key;\n    }\n}"
+ },
+ {
   "id": "ak_al2",
   "cat": "Algoritmalar",
+  "t": "Asimptotik notasyonlar (O, Ω, Θ)",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -124,6 +177,7 @@
  {
   "id": "ak_al3",
   "cat": "Algoritmalar",
+  "t": "Rekürans bağıntıları ve Master teoremi",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -183,8 +237,119 @@
   "fa": "Hanoi kuleleri: n diski taşımak için n−1 diski yardımcıya, en büyüğü hedefe, n−1 diski hedefe taşırız. Açılımla T(n) = 2ⁿ − 1 = Θ(2ⁿ)."
  },
  {
+  "id": "ak_al13",
+  "cat": "Algoritmalar",
+  "t": "Amortize analiz",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Amortize analiz nedir? Dinamik dizi (ArrayList) örneği ile toplama, muhasebe ve potansiyel yöntemlerini açıklayın.",
+  "a": "Amortize analiz, bir veri yapısı üzerindeki n işlemlik bir dizinin toplam maliyetinin işlem başına ortalamasını en kötü durumda garanti eder. Ortalama durum analizinden farkı olasılık kullanmamasıdır: pahalı işlemler nadirdir ve maliyetleri ucuz işlemlere yayılır.\n\nÖrnek: Dolunca kapasitesi iki katına çıkarılan dinamik dizi. Normal ekleme O(1); dolu iken ekleme tüm elemanların yeni diziye kopyalanmasını gerektirir, O(n). Tek işlem için en kötü durum O(n) olmasına rağmen n ekleme toplamda O(n) sürer, işlem başına amortize O(1)'dir.\n\n1) Toplama (aggregate) yöntemi: n işlemin toplam maliyeti T(n) hesaplanıp n'e bölünür. Kopyalamalar 1 + 2 + 4 + … + 2^k < 2n; ekleme ile toplam < 3n → amortize 3 = O(1).\n\n2) Muhasebe (accounting / banker's) yöntemi: Her işleme gerçek maliyetinden farklı bir amortize ücret biçilir; fazlası 'kredi' olarak veri yapısında saklanır ve sonraki pahalı işlemleri öder. Kredi hiç negatif olmamalıdır. Dinamik dizide her eklemeye 3 birim: 1 kendi eklemesi, 1 kendi ileride kopyalanması, 1 eski bir elemanın kopyalanması için.\n\n3) Potansiyel (potential / physicist's) yöntemi: Veri yapısının durumu için Φ potansiyel fonksiyonu tanımlanır (Φ(D₀) = 0, Φ ≥ 0). Amortize maliyet = gerçek maliyet + ΔΦ. Dinamik dizi için Φ = 2·(eleman sayısı) − kapasite.\n\nDiğer örnekler: çok-pop'lu yığın (multipop), ikili sayaç artırma, Union-Find, splay ağaçları, Fibonacci yığını.",
+  "points": [
+   "İşlem dizisinin en kötü durumda ortalama maliyeti; olasılık yok",
+   "Dinamik dizi: tek ekleme en kötü O(n), amortize O(1)",
+   "Toplama: toplam maliyet / n",
+   "Muhasebe: fazla ücret kredi olarak saklanır, kredi ≥ 0",
+   "Potansiyel: amortize = gerçek + ΔΦ",
+   "Örnekler: multipop yığın, ikili sayaç, splay, Union-Find"
+  ],
+  "kw": [
+   "amortize analiz",
+   "amortized",
+   "dinamik dizi",
+   "potansiyel yöntemi",
+   "muhasebe yöntemi",
+   "toplama yöntemi"
+  ],
+  "life": "Her ay bir miktar kenara para koyarsın; yılda bir gelen büyük sigorta faturası birikimden ödenir. Fatura ayı pahalı görünse de aylık ortalama maliyetin sabittir: muhasebe yöntemi tam olarak budur.",
+  "mcq": [
+   {
+    "q": "Kapasitesi dolunca iki katına çıkan bir dinamik diziye n eleman eklemenin işlem başına amortize maliyeti nedir?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "e": "Toplam kopyalama maliyeti 2n'den azdır; n'e bölününce sabit."
+   },
+   {
+    "q": "Amortize analizi ortalama durum analizinden ayıran özellik nedir?",
+    "o": [
+     "Olasılık varsayımı kullanmaz, en kötü durum dizisi için garanti verir",
+     "Sadece en iyi durumla ilgilenir",
+     "Girdinin rastgele olduğunu varsayar",
+     "Bellek karmaşıklığını ölçer"
+    ],
+    "e": "Amortize sonuç herhangi bir işlem dizisi için geçerlidir."
+   }
+  ]
+ },
+ {
+  "id": "ak_al14",
+  "cat": "Algoritmalar",
+  "t": "Arama algoritmaları ve seçim problemi",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Arama algoritmalarını (doğrusal, ikili, interpolasyon) ve seçim problemini (k'ıncı en küçük eleman, quickselect) açıklayın.",
+  "a": "Doğrusal (sıralı) arama: Elemanlar baştan sona tek tek karşılaştırılır. Sırasız verilerde ve bağlı listelerde kullanılır. En kötü ve ortalama O(n), en iyi O(1). Ortalama başarılı aramada (n+1)/2 karşılaştırma yapılır. Gözcü (sentinel) eleman ile döngü içindeki sınır kontrolü kaldırılabilir.\n\nİkili arama: Sıralı ve doğrudan erişimli (dizi) veride ortadaki elemana bakılır; aranan küçükse sol, büyükse sağ yarıda devam edilir. O(log n); n = 1.000.000 için en fazla 20 karşılaştırma. Bağlı listede doğrudan erişim olmadığından verimsizdir. Orta indeks taşmaya karşı mid = low + (high − low)/2 ile hesaplanır.\n\nİnterpolasyon araması: Sıralı ve düzgün dağılımlı verilerde, aranan değerin muhtemel konumunu tahmin eder: pos = low + (x − A[low])·(high − low)/(A[high] − A[low]). Ortalama O(log log n), en kötü (dengesiz dağılım) O(n). Telefon rehberinde 'Y' harfini sona yakın açmak gibidir.\n\nSeçim problemi: Sırasız dizide k'ıncı en küçük elemanı (örneğin ortancayı) bulmak. Sıralayıp almak O(n log n). Quickselect (Hoare): quicksort'taki gibi bölümleme yapılır ama yalnızca k'nın bulunduğu tarafa özyinelenir; ortalama O(n), en kötü O(n²). Ortancaların ortancası (median of medians, BFPRT) pivot seçimiyle en kötü durumda da O(n) garanti edilir. Ayrıca k küçükse boyutu k olan bir yığın ile O(n log k).",
+  "points": [
+   "Doğrusal arama O(n), sırasız veri ve bağlı liste",
+   "İkili arama O(log n), sıralı + doğrudan erişim şart",
+   "mid = low + (high−low)/2 (taşma önlemi)",
+   "İnterpolasyon: düzgün dağılımda O(log log n), en kötü O(n)",
+   "Quickselect: ortalama O(n), en kötü O(n²)",
+   "Median of medians: en kötü O(n)"
+  ],
+  "kw": [
+   "doğrusal arama",
+   "ikili arama",
+   "binary search",
+   "interpolasyon araması",
+   "quickselect",
+   "seçim problemi",
+   "median of medians",
+   "k'ıncı en küçük"
+  ],
+  "life": "İkili arama, sözlükte kelime aramaya benzer: ortadan açarsın, kelime öncedeyse sol yarıya gidersin. İnterpolasyon ise 'Z' ile başlayan kelimeyi aramak için sözlüğü doğrudan sonlarından açmaktır.",
+  "mcq": [
+   {
+    "q": "1024 elemanlı sıralı bir dizide ikili arama en fazla kaç karşılaştırma yapar?",
+    "o": [
+     "11",
+     "10",
+     "512",
+     "1024"
+    ],
+    "e": "⌊log₂1024⌋ + 1 = 11 (10 yarılamada aralık 1 elemana iner, son kontrol ile 11)."
+   },
+   {
+    "q": "İkili aramanın bağlı listede verimli olmamasının nedeni nedir?",
+    "o": [
+     "Ortadaki elemana doğrudan (O(1)) erişilemez",
+     "Bağlı listeler sıralanamaz",
+     "Bağlı listede karşılaştırma yapılamaz",
+     "Bellek yetmez"
+    ],
+    "e": "Ortaya ulaşmak O(n) sürer, toplam süre O(n) olur."
+   },
+   {
+    "q": "Quickselect algoritmasının ortalama zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n)",
+     "O(log n)",
+     "O(n log n)",
+     "O(n²)"
+    ],
+    "e": "Her adımda yalnızca bir tarafa inilir: n + n/2 + n/4 + … ≈ 2n."
+   }
+  ]
+ },
+ {
   "id": "ak_al4",
   "cat": "Algoritmalar",
+  "t": "Böl ve fethet: merge sort, quicksort",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -248,6 +413,7 @@
  {
   "id": "ak_al5",
   "cat": "Algoritmalar",
+  "t": "Sıralama alt sınırı ve doğrusal sıralamalar",
   "track": "akademik",
   "level": "senior",
   "prio": 2,
@@ -307,6 +473,7 @@
  {
   "id": "ak_al6",
   "cat": "Algoritmalar",
+  "t": "Dinamik programlama: LCS, sırt çantası",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -370,6 +537,7 @@
  {
   "id": "ak_al7",
   "cat": "Algoritmalar",
+  "t": "Açgözlü algoritmalar ve Huffman",
   "track": "akademik",
   "level": "mid",
   "prio": 2,
@@ -427,8 +595,59 @@
   ]
  },
  {
+  "id": "ak_al12",
+  "cat": "Algoritmalar",
+  "t": "Geri izleme ve dal-sınır",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Geri izleme (backtracking) ve dal-sınır (branch and bound) yöntemlerini N-vezir problemi üzerinden açıklayın.",
+  "a": "Geri izleme, çözüm uzayını (durum uzayı ağacını) derinlik öncelikli olarak tarar; kısmi çözüm adım adım genişletilir ve kısıtları ihlal ettiği anlaşıldığı anda o dal budanır (pruning), bir önceki karar noktasına geri dönülür. Kaba kuvvete göre çok daha az düğüm üretir ancak en kötü durum genellikle yine üsteldir.\n\nN-vezir problemi: N×N satranç tahtasına birbirini tehdit etmeyen N vezir yerleştirmek (aynı satır, sütun veya çaprazda iki vezir olamaz). Her satıra bir vezir koyulur. Satır r için sütunlar sırayla denenir; vezir güvenliyse (sütun ve iki çapraz boşsa) bir sonraki satıra geçilir; hiçbir sütun uygun değilse geri dönülüp önceki satırdaki vezir bir sonraki sütuna kaydırılır. Çapraz kontrolü: |r1 − r2| = |c1 − c2|. 8-vezir için 92 çözüm vardır.\n\nDiğer geri izleme örnekleri: Sudoku, labirent, alt küme toplamı, graf boyama, Hamilton çevrimi, permütasyon/kombinasyon üretimi.\n\nDal-sınır (branch and bound), optimizasyon problemleri içindir. Her düğüm için ulaşılabilecek en iyi değere dair bir sınır (bound) hesaplanır; bu sınır şimdiye dek bulunan en iyi çözümden kötüyse dal budanır. Genellikle BFS veya en iyi öncelikli (best-first, öncelik kuyruğu) dolaşım kullanılır. Örnekler: TSP, 0/1 sırt çantası, atama problemi.\n\nFark: geri izleme kısıt ihlalinde budar (uygunluk), dal-sınır sınır değerine göre budar (optimallik).",
+  "points": [
+   "Geri izleme: DFS ile durum uzayı ağacı, kısıt ihlalinde buda ve geri dön",
+   "N-vezir: satır satır yerleştir, sütun ve çapraz kontrolü",
+   "Çapraz koşulu |r1−r2| = |c1−c2|; 8 vezirin 92 çözümü",
+   "Dal-sınır: optimizasyon, sınır değeriyle budama, best-first",
+   "Örnekler: Sudoku, TSP, knapsack"
+  ],
+  "kw": [
+   "geri izleme",
+   "backtracking",
+   "dal sınır",
+   "branch and bound",
+   "n vezir",
+   "n-queens",
+   "budama",
+   "pruning"
+  ],
+  "life": "Labirentte bir yola girip çıkmaza varınca son yol ayrımına geri dönüp diğer yolu denemek geri izlemedir; zaten bildiğin en kısa yoldan uzun olacağı belli olan koridorlara hiç girmemek dal-sınırdır.",
+  "mcq": [
+   {
+    "q": "Geri izleme algoritmaları durum uzayı ağacını genellikle hangi dolaşımla tarar?",
+    "o": [
+     "Derinlik öncelikli (DFS)",
+     "Genişlik öncelikli (BFS)",
+     "Seviye sırası",
+     "Rastgele"
+    ],
+    "e": "Kısmi çözüm derinleştirilir, uygunsuzlukta geri dönülür."
+   },
+   {
+    "q": "N-vezir probleminde (r1,c1) ve (r2,c2) konumlarındaki vezirler hangi koşulda aynı çaprazdadır?",
+    "o": [
+     "|r1 − r2| = |c1 − c2|",
+     "r1 + c1 = r2 − c2",
+     "r1 = c2",
+     "r1·c1 = r2·c2"
+    ],
+    "e": "Çaprazda satır farkı ile sütun farkı mutlak değerce eşittir."
+   }
+  ]
+ },
+ {
   "id": "ak_al8",
   "cat": "Algoritmalar",
+  "t": "Graf dolaşma: BFS, DFS, topolojik sıra",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -489,6 +708,7 @@
  {
   "id": "ak_al9",
   "cat": "Algoritmalar",
+  "t": "En kısa yol: Dijkstra, Bellman-Ford, Floyd",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -548,6 +768,7 @@
  {
   "id": "ak_al10",
   "cat": "Algoritmalar",
+  "t": "Minimum yayılan ağaç: Prim, Kruskal",
   "track": "akademik",
   "level": "mid",
   "prio": 2,
@@ -605,8 +826,59 @@
   ]
  },
  {
+  "id": "ak_al15",
+  "cat": "Algoritmalar",
+  "t": "Metin eşleme: KMP, Rabin-Karp",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 1,
+  "q": "Metin (string) eşleme algoritmalarını açıklayın: kaba kuvvet, Knuth-Morris-Pratt (KMP) ve Rabin-Karp.",
+  "a": "Problem: n uzunluğundaki metin T içinde m uzunluğundaki desen P'nin tüm geçişlerini bulmak.\n\nKaba kuvvet (naive): Desen, metnin her olası başlangıç konumuna (n − m + 1 tane) hizalanır ve karakter karakter karşılaştırılır. En kötü O((n − m + 1)·m) ≈ O(nm), örnek: T = aaaa…a, P = aa…ab.\n\nKMP: Uyuşmazlık durumunda metin işaretçisi hiç geri gitmez. Önceden desenden önek fonksiyonu (failure / LPS dizisi) hesaplanır: π[i], P[0..i]'nin aynı zamanda soneki olan en uzun özel öneki uzunluğudur. Uyuşmazlıkta desen π değerine göre kaydırılır, zaten eşleştiği bilinen karakterler tekrar karşılaştırılmaz. Ön işleme O(m), arama O(n), toplam O(n + m). Örnek: P = ABABC için π = [0, 0, 1, 2, 0].\n\nRabin-Karp: Desenin ve metindeki her m uzunluklu pencerenin hash değeri karşılaştırılır. Kayan (rolling) hash ile bir sonraki pencerenin hash'i O(1)'de hesaplanır: h' = (d·(h − T[s]·d^(m−1)) + T[s+m]) mod q. Hash eşitse karakter karşılaştırmasıyla doğrulanır (sahte eşleşme / spurious hit olabilir). Ortalama O(n + m), en kötü O(nm). Birden çok deseni aynı anda aramada ve intihal tespitinde kullanışlıdır.\n\nAyrıca: Boyer-Moore (sağdan sola karşılaştırma, kötü karakter ve iyi sonek kuralları; pratikte çoğu zaman alt-doğrusal), sonlu otomat tabanlı eşleme, sonek ağacı/dizisi.",
+  "points": [
+   "Kaba kuvvet O(nm)",
+   "KMP: önek (LPS) fonksiyonu, metin işaretçisi geri gitmez, O(n+m)",
+   "Rabin-Karp: kayan hash, sahte eşleşme kontrolü, ortalama O(n+m)",
+   "Boyer-Moore: sağdan sola, kötü karakter kuralı",
+   "Uygulama: metin editörü arama, DNA dizileri, intihal tespiti"
+  ],
+  "kw": [
+   "string eşleme",
+   "pattern matching",
+   "KMP",
+   "Knuth-Morris-Pratt",
+   "Rabin-Karp",
+   "rolling hash",
+   "Boyer-Moore",
+   "önek fonksiyonu"
+  ],
+  "life": "Bir kitapta 'algoritma' kelimesini ararken 'algor' eşleşip 'ı' gelince en başa dönmezsin; okuduğunu hatırlayıp kaldığın yerden devam edersin. KMP'nin önek tablosu bu hafızadır.",
+  "mcq": [
+   {
+    "q": "KMP algoritmasının toplam zaman karmaşıklığı nedir (metin n, desen m)?",
+    "o": [
+     "O(n + m)",
+     "O(nm)",
+     "O(n log m)",
+     "O(m²)"
+    ],
+    "e": "Önek fonksiyonu O(m), arama O(n)."
+   },
+   {
+    "q": "Rabin-Karp'ta hash değerleri eşleştiğinde neden ayrıca karakter karşılaştırması yapılır?",
+    "o": [
+     "Farklı dizgilerin hash'i çakışabileceği için (sahte eşleşme)",
+     "Hash hesaplaması yavaş olduğu için",
+     "Desen uzunluğunu bulmak için",
+     "Metin sırasız olduğu için"
+    ],
+    "e": "Hash eşitliği eşleşmeyi garanti etmez; çakışmalar olabilir."
+   }
+  ]
+ },
+ {
   "id": "ak_al11",
   "cat": "Algoritmalar",
+  "t": "P, NP, NP-tam problemler",
   "track": "akademik",
   "level": "senior",
   "prio": 3,
@@ -669,261 +941,5 @@
   ],
   "fu": "Durma problemi (halting problem) hangi sınıftadır?",
   "fa": "Karar verilemez (undecidable) bir problemdir; hiçbir algoritma onu genel olarak çözemez. NP-zordur ama NP'de değildir, dolayısıyla NP-tam değildir."
- },
- {
-  "id": "ak_al12",
-  "cat": "Algoritmalar",
-  "track": "akademik",
-  "level": "mid",
-  "prio": 2,
-  "q": "Geri izleme (backtracking) ve dal-sınır (branch and bound) yöntemlerini N-vezir problemi üzerinden açıklayın.",
-  "a": "Geri izleme, çözüm uzayını (durum uzayı ağacını) derinlik öncelikli olarak tarar; kısmi çözüm adım adım genişletilir ve kısıtları ihlal ettiği anlaşıldığı anda o dal budanır (pruning), bir önceki karar noktasına geri dönülür. Kaba kuvvete göre çok daha az düğüm üretir ancak en kötü durum genellikle yine üsteldir.\n\nN-vezir problemi: N×N satranç tahtasına birbirini tehdit etmeyen N vezir yerleştirmek (aynı satır, sütun veya çaprazda iki vezir olamaz). Her satıra bir vezir koyulur. Satır r için sütunlar sırayla denenir; vezir güvenliyse (sütun ve iki çapraz boşsa) bir sonraki satıra geçilir; hiçbir sütun uygun değilse geri dönülüp önceki satırdaki vezir bir sonraki sütuna kaydırılır. Çapraz kontrolü: |r1 − r2| = |c1 − c2|. 8-vezir için 92 çözüm vardır.\n\nDiğer geri izleme örnekleri: Sudoku, labirent, alt küme toplamı, graf boyama, Hamilton çevrimi, permütasyon/kombinasyon üretimi.\n\nDal-sınır (branch and bound), optimizasyon problemleri içindir. Her düğüm için ulaşılabilecek en iyi değere dair bir sınır (bound) hesaplanır; bu sınır şimdiye dek bulunan en iyi çözümden kötüyse dal budanır. Genellikle BFS veya en iyi öncelikli (best-first, öncelik kuyruğu) dolaşım kullanılır. Örnekler: TSP, 0/1 sırt çantası, atama problemi.\n\nFark: geri izleme kısıt ihlalinde budar (uygunluk), dal-sınır sınır değerine göre budar (optimallik).",
-  "points": [
-   "Geri izleme: DFS ile durum uzayı ağacı, kısıt ihlalinde buda ve geri dön",
-   "N-vezir: satır satır yerleştir, sütun ve çapraz kontrolü",
-   "Çapraz koşulu |r1−r2| = |c1−c2|; 8 vezirin 92 çözümü",
-   "Dal-sınır: optimizasyon, sınır değeriyle budama, best-first",
-   "Örnekler: Sudoku, TSP, knapsack"
-  ],
-  "kw": [
-   "geri izleme",
-   "backtracking",
-   "dal sınır",
-   "branch and bound",
-   "n vezir",
-   "n-queens",
-   "budama",
-   "pruning"
-  ],
-  "life": "Labirentte bir yola girip çıkmaza varınca son yol ayrımına geri dönüp diğer yolu denemek geri izlemedir; zaten bildiğin en kısa yoldan uzun olacağı belli olan koridorlara hiç girmemek dal-sınırdır.",
-  "mcq": [
-   {
-    "q": "Geri izleme algoritmaları durum uzayı ağacını genellikle hangi dolaşımla tarar?",
-    "o": [
-     "Derinlik öncelikli (DFS)",
-     "Genişlik öncelikli (BFS)",
-     "Seviye sırası",
-     "Rastgele"
-    ],
-    "e": "Kısmi çözüm derinleştirilir, uygunsuzlukta geri dönülür."
-   },
-   {
-    "q": "N-vezir probleminde (r1,c1) ve (r2,c2) konumlarındaki vezirler hangi koşulda aynı çaprazdadır?",
-    "o": [
-     "|r1 − r2| = |c1 − c2|",
-     "r1 + c1 = r2 − c2",
-     "r1 = c2",
-     "r1·c1 = r2·c2"
-    ],
-    "e": "Çaprazda satır farkı ile sütun farkı mutlak değerce eşittir."
-   }
-  ]
- },
- {
-  "id": "ak_al13",
-  "cat": "Algoritmalar",
-  "track": "akademik",
-  "level": "senior",
-  "prio": 2,
-  "q": "Amortize analiz nedir? Dinamik dizi (ArrayList) örneği ile toplama, muhasebe ve potansiyel yöntemlerini açıklayın.",
-  "a": "Amortize analiz, bir veri yapısı üzerindeki n işlemlik bir dizinin toplam maliyetinin işlem başına ortalamasını en kötü durumda garanti eder. Ortalama durum analizinden farkı olasılık kullanmamasıdır: pahalı işlemler nadirdir ve maliyetleri ucuz işlemlere yayılır.\n\nÖrnek: Dolunca kapasitesi iki katına çıkarılan dinamik dizi. Normal ekleme O(1); dolu iken ekleme tüm elemanların yeni diziye kopyalanmasını gerektirir, O(n). Tek işlem için en kötü durum O(n) olmasına rağmen n ekleme toplamda O(n) sürer, işlem başına amortize O(1)'dir.\n\n1) Toplama (aggregate) yöntemi: n işlemin toplam maliyeti T(n) hesaplanıp n'e bölünür. Kopyalamalar 1 + 2 + 4 + … + 2^k < 2n; ekleme ile toplam < 3n → amortize 3 = O(1).\n\n2) Muhasebe (accounting / banker's) yöntemi: Her işleme gerçek maliyetinden farklı bir amortize ücret biçilir; fazlası 'kredi' olarak veri yapısında saklanır ve sonraki pahalı işlemleri öder. Kredi hiç negatif olmamalıdır. Dinamik dizide her eklemeye 3 birim: 1 kendi eklemesi, 1 kendi ileride kopyalanması, 1 eski bir elemanın kopyalanması için.\n\n3) Potansiyel (potential / physicist's) yöntemi: Veri yapısının durumu için Φ potansiyel fonksiyonu tanımlanır (Φ(D₀) = 0, Φ ≥ 0). Amortize maliyet = gerçek maliyet + ΔΦ. Dinamik dizi için Φ = 2·(eleman sayısı) − kapasite.\n\nDiğer örnekler: çok-pop'lu yığın (multipop), ikili sayaç artırma, Union-Find, splay ağaçları, Fibonacci yığını.",
-  "points": [
-   "İşlem dizisinin en kötü durumda ortalama maliyeti; olasılık yok",
-   "Dinamik dizi: tek ekleme en kötü O(n), amortize O(1)",
-   "Toplama: toplam maliyet / n",
-   "Muhasebe: fazla ücret kredi olarak saklanır, kredi ≥ 0",
-   "Potansiyel: amortize = gerçek + ΔΦ",
-   "Örnekler: multipop yığın, ikili sayaç, splay, Union-Find"
-  ],
-  "kw": [
-   "amortize analiz",
-   "amortized",
-   "dinamik dizi",
-   "potansiyel yöntemi",
-   "muhasebe yöntemi",
-   "toplama yöntemi"
-  ],
-  "life": "Her ay bir miktar kenara para koyarsın; yılda bir gelen büyük sigorta faturası birikimden ödenir. Fatura ayı pahalı görünse de aylık ortalama maliyetin sabittir: muhasebe yöntemi tam olarak budur.",
-  "mcq": [
-   {
-    "q": "Kapasitesi dolunca iki katına çıkan bir dinamik diziye n eleman eklemenin işlem başına amortize maliyeti nedir?",
-    "o": [
-     "O(1)",
-     "O(log n)",
-     "O(n)",
-     "O(n log n)"
-    ],
-    "e": "Toplam kopyalama maliyeti 2n'den azdır; n'e bölününce sabit."
-   },
-   {
-    "q": "Amortize analizi ortalama durum analizinden ayıran özellik nedir?",
-    "o": [
-     "Olasılık varsayımı kullanmaz, en kötü durum dizisi için garanti verir",
-     "Sadece en iyi durumla ilgilenir",
-     "Girdinin rastgele olduğunu varsayar",
-     "Bellek karmaşıklığını ölçer"
-    ],
-    "e": "Amortize sonuç herhangi bir işlem dizisi için geçerlidir."
-   }
-  ]
- },
- {
-  "id": "ak_al14",
-  "cat": "Algoritmalar",
-  "track": "akademik",
-  "level": "mid",
-  "prio": 2,
-  "q": "Arama algoritmalarını (doğrusal, ikili, interpolasyon) ve seçim problemini (k'ıncı en küçük eleman, quickselect) açıklayın.",
-  "a": "Doğrusal (sıralı) arama: Elemanlar baştan sona tek tek karşılaştırılır. Sırasız verilerde ve bağlı listelerde kullanılır. En kötü ve ortalama O(n), en iyi O(1). Ortalama başarılı aramada (n+1)/2 karşılaştırma yapılır. Gözcü (sentinel) eleman ile döngü içindeki sınır kontrolü kaldırılabilir.\n\nİkili arama: Sıralı ve doğrudan erişimli (dizi) veride ortadaki elemana bakılır; aranan küçükse sol, büyükse sağ yarıda devam edilir. O(log n); n = 1.000.000 için en fazla 20 karşılaştırma. Bağlı listede doğrudan erişim olmadığından verimsizdir. Orta indeks taşmaya karşı mid = low + (high − low)/2 ile hesaplanır.\n\nİnterpolasyon araması: Sıralı ve düzgün dağılımlı verilerde, aranan değerin muhtemel konumunu tahmin eder: pos = low + (x − A[low])·(high − low)/(A[high] − A[low]). Ortalama O(log log n), en kötü (dengesiz dağılım) O(n). Telefon rehberinde 'Y' harfini sona yakın açmak gibidir.\n\nSeçim problemi: Sırasız dizide k'ıncı en küçük elemanı (örneğin ortancayı) bulmak. Sıralayıp almak O(n log n). Quickselect (Hoare): quicksort'taki gibi bölümleme yapılır ama yalnızca k'nın bulunduğu tarafa özyinelenir; ortalama O(n), en kötü O(n²). Ortancaların ortancası (median of medians, BFPRT) pivot seçimiyle en kötü durumda da O(n) garanti edilir. Ayrıca k küçükse boyutu k olan bir yığın ile O(n log k).",
-  "points": [
-   "Doğrusal arama O(n), sırasız veri ve bağlı liste",
-   "İkili arama O(log n), sıralı + doğrudan erişim şart",
-   "mid = low + (high−low)/2 (taşma önlemi)",
-   "İnterpolasyon: düzgün dağılımda O(log log n), en kötü O(n)",
-   "Quickselect: ortalama O(n), en kötü O(n²)",
-   "Median of medians: en kötü O(n)"
-  ],
-  "kw": [
-   "doğrusal arama",
-   "ikili arama",
-   "binary search",
-   "interpolasyon araması",
-   "quickselect",
-   "seçim problemi",
-   "median of medians",
-   "k'ıncı en küçük"
-  ],
-  "life": "İkili arama, sözlükte kelime aramaya benzer: ortadan açarsın, kelime öncedeyse sol yarıya gidersin. İnterpolasyon ise 'Z' ile başlayan kelimeyi aramak için sözlüğü doğrudan sonlarından açmaktır.",
-  "mcq": [
-   {
-    "q": "1024 elemanlı sıralı bir dizide ikili arama en fazla kaç karşılaştırma yapar?",
-    "o": [
-     "11",
-     "10",
-     "512",
-     "1024"
-    ],
-    "e": "⌊log₂1024⌋ + 1 = 11 (10 yarılamada aralık 1 elemana iner, son kontrol ile 11)."
-   },
-   {
-    "q": "İkili aramanın bağlı listede verimli olmamasının nedeni nedir?",
-    "o": [
-     "Ortadaki elemana doğrudan (O(1)) erişilemez",
-     "Bağlı listeler sıralanamaz",
-     "Bağlı listede karşılaştırma yapılamaz",
-     "Bellek yetmez"
-    ],
-    "e": "Ortaya ulaşmak O(n) sürer, toplam süre O(n) olur."
-   },
-   {
-    "q": "Quickselect algoritmasının ortalama zaman karmaşıklığı nedir?",
-    "o": [
-     "O(n)",
-     "O(log n)",
-     "O(n log n)",
-     "O(n²)"
-    ],
-    "e": "Her adımda yalnızca bir tarafa inilir: n + n/2 + n/4 + … ≈ 2n."
-   }
-  ]
- },
- {
-  "id": "ak_al15",
-  "cat": "Algoritmalar",
-  "track": "akademik",
-  "level": "senior",
-  "prio": 1,
-  "q": "Metin (string) eşleme algoritmalarını açıklayın: kaba kuvvet, Knuth-Morris-Pratt (KMP) ve Rabin-Karp.",
-  "a": "Problem: n uzunluğundaki metin T içinde m uzunluğundaki desen P'nin tüm geçişlerini bulmak.\n\nKaba kuvvet (naive): Desen, metnin her olası başlangıç konumuna (n − m + 1 tane) hizalanır ve karakter karakter karşılaştırılır. En kötü O((n − m + 1)·m) ≈ O(nm), örnek: T = aaaa…a, P = aa…ab.\n\nKMP: Uyuşmazlık durumunda metin işaretçisi hiç geri gitmez. Önceden desenden önek fonksiyonu (failure / LPS dizisi) hesaplanır: π[i], P[0..i]'nin aynı zamanda soneki olan en uzun özel öneki uzunluğudur. Uyuşmazlıkta desen π değerine göre kaydırılır, zaten eşleştiği bilinen karakterler tekrar karşılaştırılmaz. Ön işleme O(m), arama O(n), toplam O(n + m). Örnek: P = ABABC için π = [0, 0, 1, 2, 0].\n\nRabin-Karp: Desenin ve metindeki her m uzunluklu pencerenin hash değeri karşılaştırılır. Kayan (rolling) hash ile bir sonraki pencerenin hash'i O(1)'de hesaplanır: h' = (d·(h − T[s]·d^(m−1)) + T[s+m]) mod q. Hash eşitse karakter karşılaştırmasıyla doğrulanır (sahte eşleşme / spurious hit olabilir). Ortalama O(n + m), en kötü O(nm). Birden çok deseni aynı anda aramada ve intihal tespitinde kullanışlıdır.\n\nAyrıca: Boyer-Moore (sağdan sola karşılaştırma, kötü karakter ve iyi sonek kuralları; pratikte çoğu zaman alt-doğrusal), sonlu otomat tabanlı eşleme, sonek ağacı/dizisi.",
-  "points": [
-   "Kaba kuvvet O(nm)",
-   "KMP: önek (LPS) fonksiyonu, metin işaretçisi geri gitmez, O(n+m)",
-   "Rabin-Karp: kayan hash, sahte eşleşme kontrolü, ortalama O(n+m)",
-   "Boyer-Moore: sağdan sola, kötü karakter kuralı",
-   "Uygulama: metin editörü arama, DNA dizileri, intihal tespiti"
-  ],
-  "kw": [
-   "string eşleme",
-   "pattern matching",
-   "KMP",
-   "Knuth-Morris-Pratt",
-   "Rabin-Karp",
-   "rolling hash",
-   "Boyer-Moore",
-   "önek fonksiyonu"
-  ],
-  "life": "Bir kitapta 'algoritma' kelimesini ararken 'algor' eşleşip 'ı' gelince en başa dönmezsin; okuduğunu hatırlayıp kaldığın yerden devam edersin. KMP'nin önek tablosu bu hafızadır.",
-  "mcq": [
-   {
-    "q": "KMP algoritmasının toplam zaman karmaşıklığı nedir (metin n, desen m)?",
-    "o": [
-     "O(n + m)",
-     "O(nm)",
-     "O(n log m)",
-     "O(m²)"
-    ],
-    "e": "Önek fonksiyonu O(m), arama O(n)."
-   },
-   {
-    "q": "Rabin-Karp'ta hash değerleri eşleştiğinde neden ayrıca karakter karşılaştırması yapılır?",
-    "o": [
-     "Farklı dizgilerin hash'i çakışabileceği için (sahte eşleşme)",
-     "Hash hesaplaması yavaş olduğu için",
-     "Desen uzunluğunu bulmak için",
-     "Metin sırasız olduğu için"
-    ],
-    "e": "Hash eşitliği eşleşmeyi garanti etmez; çakışmalar olabilir."
-   }
-  ]
- },
- {
-  "id": "ak_al16",
-  "cat": "Algoritmalar",
-  "track": "akademik",
-  "level": "junior",
-  "prio": 2,
-  "q": "Döngü değişmezi (loop invariant) nedir? Bir algoritmanın doğruluğu nasıl ispatlanır? Insertion sort üzerinden açıklayın.",
-  "a": "Döngü değişmezi, bir döngünün her iterasyonunun başında (ve sonunda) doğru olan bir önermedir. Algoritmanın doğruluğunu ispatlamak için üç özellik gösterilir (matematiksel tümevarıma benzer):\n\nBaşlangıç (initialization): Döngünün ilk iterasyonundan önce değişmez doğrudur. Koruma (maintenance): Bir iterasyondan önce doğruysa, sonraki iterasyondan önce de doğru kalır. Sonlanma (termination): Döngü bittiğinde değişmez, algoritmanın doğru olduğunu gösteren yararlı bir sonuç verir. Ek olarak döngünün mutlaka sonlandığı (örneğin azalan bir sayaçla) gösterilmelidir.\n\nInsertion sort: Her adımda A[j] anahtarı alınır, solundaki sıralı alt dizide kendisinden büyük elemanlar bir sağa kaydırılarak uygun yere yerleştirilir. Değişmez: for döngüsünün her iterasyonu başında A[0..j−1] alt dizisi, başlangıçta bu konumlarda bulunan elemanlardan oluşur ve sıralıdır. Başlangıç: j = 1 iken A[0..0] tek elemanlıdır, sıralıdır. Koruma: A[j] doğru yere yerleştirildiğinde A[0..j] sıralı olur. Sonlanma: j = n olduğunda A[0..n−1] yani tüm dizi sıralıdır.\n\nInsertion sort analizi: en iyi Θ(n) (sıralı dizi), en kötü ve ortalama Θ(n²) (ters sıralı dizide n(n−1)/2 karşılaştırma). Kararlı, yerinde ve çevrimiçidir (online); küçük veya neredeyse sıralı dizilerde çok etkilidir, bu yüzden hibrit sıralamalarda (Timsort, introsort) kullanılır.\n\nDiğer doğruluk teknikleri: matematiksel tümevarım (özyinelemeli algoritmalar için), çelişki ile ispat, Hoare mantığı (önkoşul {P} komut {Q} sonkoşul).",
-  "points": [
-   "Döngü değişmezi: her iterasyon başında doğru olan önerme",
-   "Üç adım: başlangıç, koruma, sonlanma",
-   "Insertion sort değişmezi: A[0..j−1] sıralı",
-   "Insertion sort: en iyi Θ(n), en kötü Θ(n²), kararlı, yerinde, online",
-   "Özyinelemede tümevarım; Hoare üçlüsü {P} S {Q}"
-  ],
-  "kw": [
-   "döngü değişmezi",
-   "loop invariant",
-   "doğruluk",
-   "correctness",
-   "insertion sort",
-   "araya ekleme",
-   "tümevarım",
-   "hoare"
-  ],
-  "life": "Elinde iskambil kartlarını dizerken her yeni kartı soldaki dizili kartların arasına doğru yere sokarsın. Her an 'elimin solundaki kartlar sıralı' cümlesi doğrudur: bu cümle döngü değişmezidir.",
-  "mcq": [
-   {
-    "q": "Döngü değişmezi ile doğruluk ispatında hangi üç özellik gösterilir?",
-    "o": [
-     "Başlangıç, koruma, sonlanma",
-     "Giriş, işlem, çıkış",
-     "Temel durum, özyineleme, birleştirme",
-     "Sonluluk, kesinlik, etkinlik"
-    ],
-    "e": "Tümevarımdaki taban durum ve adım ile benzerdir; ayrıca sonlanmada sonuç türetilir."
-   },
-   {
-    "q": "Insertion sort'un ters sıralı n elemanlı bir dizide yaptığı karşılaştırma sayısı nedir?",
-    "o": [
-     "n(n−1)/2",
-     "n − 1",
-     "n log n",
-     "2n"
-    ],
-    "e": "j'inci eleman j kez karşılaştırılır: 1 + 2 + … + (n−1)."
-   }
-  ],
-  "code": "void insertionSort(int A[], int n) {\n    for (int j = 1; j < n; j++) {     // değişmez: A[0..j-1] sıralı\n        int key = A[j], i = j - 1;\n        while (i >= 0 && A[i] > key) {\n            A[i + 1] = A[i];\n            i--;\n        }\n        A[i + 1] = key;\n    }\n}"
  }
 ]

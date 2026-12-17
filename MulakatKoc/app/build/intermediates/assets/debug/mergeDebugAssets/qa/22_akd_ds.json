@@ -2,6 +2,7 @@
  {
   "id": "ak_ds1",
   "cat": "Veri Yapıları",
+  "t": "Veri yapısı ve soyut veri tipi (ADT)",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -52,6 +53,7 @@
  {
   "id": "ak_ds2",
   "cat": "Veri Yapıları",
+  "t": "Diziler ve adres hesabı",
   "track": "akademik",
   "level": "junior",
   "prio": 2,
@@ -112,6 +114,7 @@
  {
   "id": "ak_ds3",
   "cat": "Veri Yapıları",
+  "t": "Bağlı listeler",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -173,6 +176,7 @@
  {
   "id": "ak_ds4",
   "cat": "Veri Yapıları",
+  "t": "Yığın (stack) ve ifade dönüşümü",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -234,6 +238,7 @@
  {
   "id": "ak_ds5",
   "cat": "Veri Yapıları",
+  "t": "Kuyruk ve dairesel kuyruk",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -293,8 +298,73 @@
   ]
  },
  {
+  "id": "ak_ds13",
+  "cat": "Veri Yapıları",
+  "t": "Özyineleme ve yığın ilişkisi",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Özyineleme (recursion) ve yığın ilişkisini açıklayın. Özyinelemeli ve yinelemeli (iterative) çözümleri faktöriyel, Fibonacci ve Hanoi kuleleri örnekleriyle karşılaştırın.",
+  "a": "Özyineleme, bir fonksiyonun kendini daha küçük bir girdiyle çağırmasıdır. İki bileşeni vardır: temel durum (base case): özyinelemenin durduğu, doğrudan çözülen durum; özyinelemeli durum: problemin daha küçük örneğine indirgenmesi. Temel durum yoksa veya ulaşılamıyorsa sonsuz özyineleme ve yığın taşması (stack overflow) oluşur.\n\nÇalışma zamanı yığını: Her çağrı için çağrı yığınına bir aktivasyon kaydı (stack frame) itilir: parametreler, yerel değişkenler, dönüş adresi. Çağrı bitince kayıt çekilir. Bu yüzden özyineleme derinliği d ise bellek O(d)'dir. Her özyinelemeli algoritma açık bir yığın kullanılarak yinelemeli hâle getirilebilir.\n\nFaktöriyel: n! = n·(n−1)!, 0! = 1. Özyinelemeli O(n) zaman, O(n) yığın belleği; yinelemeli döngüyle O(1) bellek. Kuyruk özyinelemesi (tail recursion): özyinelemeli çağrı fonksiyonun son işlemiyse bazı derleyiciler bunu döngüye çevirerek yığın kullanımını O(1)'e indirir.\n\nFibonacci: F(n) = F(n−1) + F(n−2), F(0) = 0, F(1) = 1. Naif özyineleme aynı alt problemleri defalarca hesaplar: O(φⁿ) ≈ O(1,618ⁿ) zaman. Memoization veya yinelemeli çözüm O(n) zaman; matris üssü yöntemiyle O(log n).\n\nHanoi kuleleri: n diski A'dan C'ye B'yi kullanarak taşımak: n−1 diski A'dan B'ye, en büyük diski A'dan C'ye, n−1 diski B'den C'ye. T(n) = 2T(n−1) + 1 → 2ⁿ − 1 hamle.\n\nÖzyinelemenin avantajı: ağaç dolaşma, böl ve fethet, geri izleme gibi doğası özyinelemeli problemlerde kısa ve anlaşılır kod. Dezavantajı: çağrı maliyeti, yığın belleği ve taşma riski. Doğrudan (A → A) ve dolaylı (A → B → A) özyineleme türleri vardır.",
+  "points": [
+   "Temel durum + özyinelemeli durum",
+   "Her çağrı yığına aktivasyon kaydı iter; derinlik d → O(d) bellek",
+   "Temel durum eksikse stack overflow",
+   "Kuyruk özyinelemesi döngüye çevrilebilir",
+   "Naif Fibonacci O(φⁿ); memoization ile O(n)",
+   "Hanoi: 2ⁿ − 1 hamle"
+  ],
+  "kw": [
+   "özyineleme",
+   "recursion",
+   "temel durum",
+   "base case",
+   "stack overflow",
+   "fibonacci",
+   "faktöriyel",
+   "hanoi kuleleri",
+   "kuyruk özyinelemesi",
+   "tail recursion"
+  ],
+  "life": "İç içe Rus bebekleri (matruşka): her bebeği açınca içinden daha küçüğü çıkar; en küçük, açılamayan bebek temel durumdur. Açtığın bebekleri masaya sırayla dizersin, sonra ters sırayla kapatırsın; o masa çağrı yığınıdır.",
+  "mcq": [
+   {
+    "q": "5 diskli Hanoi kuleleri problemi en az kaç hamlede çözülür?",
+    "o": [
+     "31",
+     "25",
+     "32",
+     "15"
+    ],
+    "e": "2⁵ − 1 = 31."
+   },
+   {
+    "q": "Naif özyinelemeli Fibonacci fonksiyonunun zaman karmaşıklığı hangisidir?",
+    "o": [
+     "Üstel, O(φⁿ)",
+     "O(n)",
+     "O(n²)",
+     "O(log n)"
+    ],
+    "e": "Her çağrı iki çağrı daha üretir ve alt problemler tekrar tekrar hesaplanır."
+   },
+   {
+    "q": "Özyinelemeli fonksiyon çağrılarında yerel değişkenler ve dönüş adresi nerede saklanır?",
+    "o": [
+     "Çağrı yığınında (stack)",
+     "Heap bölgesinde",
+     "Kuyrukta",
+     "Kayıt dosyasında"
+    ],
+    "e": "Her çağrı için bir aktivasyon kaydı (stack frame) oluşturulur."
+   }
+  ],
+  "code": "int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n\nvoid hanoi(int n, char from, char via, char to) {\n    if (n == 0) return;                 // temel durum\n    hanoi(n - 1, from, to, via);\n    printf(\"%d. disk: %c -> %c\\n\", n, from, to);\n    hanoi(n - 1, via, from, to);\n}"
+ },
+ {
   "id": "ak_ds6",
   "cat": "Veri Yapıları",
+  "t": "Ağaç terminolojisi ve dolaşma",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -361,6 +431,7 @@
  {
   "id": "ak_ds7",
   "cat": "Veri Yapıları",
+  "t": "İkili arama ağacı (BST)",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -421,6 +492,7 @@
  {
   "id": "ak_ds8",
   "cat": "Veri Yapıları",
+  "t": "AVL ve kırmızı-siyah ağaç",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -482,6 +554,7 @@
  {
   "id": "ak_ds9",
   "cat": "Veri Yapıları",
+  "t": "B-ağacı ve B+ ağacı",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -543,6 +616,7 @@
  {
   "id": "ak_ds10",
   "cat": "Veri Yapıları",
+  "t": "Heap ve heapsort",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -604,6 +678,7 @@
  {
   "id": "ak_ds11",
   "cat": "Veri Yapıları",
+  "t": "Hash ve çakışma çözümü",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -671,6 +746,7 @@
  {
   "id": "ak_ds12",
   "cat": "Veri Yapıları",
+  "t": "Graf gösterimi",
   "track": "akademik",
   "level": "mid",
   "prio": 2,
@@ -732,71 +808,9 @@
   ]
  },
  {
-  "id": "ak_ds13",
-  "cat": "Veri Yapıları",
-  "track": "akademik",
-  "level": "junior",
-  "prio": 2,
-  "q": "Özyineleme (recursion) ve yığın ilişkisini açıklayın. Özyinelemeli ve yinelemeli (iterative) çözümleri faktöriyel, Fibonacci ve Hanoi kuleleri örnekleriyle karşılaştırın.",
-  "a": "Özyineleme, bir fonksiyonun kendini daha küçük bir girdiyle çağırmasıdır. İki bileşeni vardır: temel durum (base case): özyinelemenin durduğu, doğrudan çözülen durum; özyinelemeli durum: problemin daha küçük örneğine indirgenmesi. Temel durum yoksa veya ulaşılamıyorsa sonsuz özyineleme ve yığın taşması (stack overflow) oluşur.\n\nÇalışma zamanı yığını: Her çağrı için çağrı yığınına bir aktivasyon kaydı (stack frame) itilir: parametreler, yerel değişkenler, dönüş adresi. Çağrı bitince kayıt çekilir. Bu yüzden özyineleme derinliği d ise bellek O(d)'dir. Her özyinelemeli algoritma açık bir yığın kullanılarak yinelemeli hâle getirilebilir.\n\nFaktöriyel: n! = n·(n−1)!, 0! = 1. Özyinelemeli O(n) zaman, O(n) yığın belleği; yinelemeli döngüyle O(1) bellek. Kuyruk özyinelemesi (tail recursion): özyinelemeli çağrı fonksiyonun son işlemiyse bazı derleyiciler bunu döngüye çevirerek yığın kullanımını O(1)'e indirir.\n\nFibonacci: F(n) = F(n−1) + F(n−2), F(0) = 0, F(1) = 1. Naif özyineleme aynı alt problemleri defalarca hesaplar: O(φⁿ) ≈ O(1,618ⁿ) zaman. Memoization veya yinelemeli çözüm O(n) zaman; matris üssü yöntemiyle O(log n).\n\nHanoi kuleleri: n diski A'dan C'ye B'yi kullanarak taşımak: n−1 diski A'dan B'ye, en büyük diski A'dan C'ye, n−1 diski B'den C'ye. T(n) = 2T(n−1) + 1 → 2ⁿ − 1 hamle.\n\nÖzyinelemenin avantajı: ağaç dolaşma, böl ve fethet, geri izleme gibi doğası özyinelemeli problemlerde kısa ve anlaşılır kod. Dezavantajı: çağrı maliyeti, yığın belleği ve taşma riski. Doğrudan (A → A) ve dolaylı (A → B → A) özyineleme türleri vardır.",
-  "points": [
-   "Temel durum + özyinelemeli durum",
-   "Her çağrı yığına aktivasyon kaydı iter; derinlik d → O(d) bellek",
-   "Temel durum eksikse stack overflow",
-   "Kuyruk özyinelemesi döngüye çevrilebilir",
-   "Naif Fibonacci O(φⁿ); memoization ile O(n)",
-   "Hanoi: 2ⁿ − 1 hamle"
-  ],
-  "kw": [
-   "özyineleme",
-   "recursion",
-   "temel durum",
-   "base case",
-   "stack overflow",
-   "fibonacci",
-   "faktöriyel",
-   "hanoi kuleleri",
-   "kuyruk özyinelemesi",
-   "tail recursion"
-  ],
-  "life": "İç içe Rus bebekleri (matruşka): her bebeği açınca içinden daha küçüğü çıkar; en küçük, açılamayan bebek temel durumdur. Açtığın bebekleri masaya sırayla dizersin, sonra ters sırayla kapatırsın; o masa çağrı yığınıdır.",
-  "mcq": [
-   {
-    "q": "5 diskli Hanoi kuleleri problemi en az kaç hamlede çözülür?",
-    "o": [
-     "31",
-     "25",
-     "32",
-     "15"
-    ],
-    "e": "2⁵ − 1 = 31."
-   },
-   {
-    "q": "Naif özyinelemeli Fibonacci fonksiyonunun zaman karmaşıklığı hangisidir?",
-    "o": [
-     "Üstel, O(φⁿ)",
-     "O(n)",
-     "O(n²)",
-     "O(log n)"
-    ],
-    "e": "Her çağrı iki çağrı daha üretir ve alt problemler tekrar tekrar hesaplanır."
-   },
-   {
-    "q": "Özyinelemeli fonksiyon çağrılarında yerel değişkenler ve dönüş adresi nerede saklanır?",
-    "o": [
-     "Çağrı yığınında (stack)",
-     "Heap bölgesinde",
-     "Kuyrukta",
-     "Kayıt dosyasında"
-    ],
-    "e": "Her çağrı için bir aktivasyon kaydı (stack frame) oluşturulur."
-   }
-  ],
-  "code": "int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n\nvoid hanoi(int n, char from, char via, char to) {\n    if (n == 0) return;                 // temel durum\n    hanoi(n - 1, from, to, via);\n    printf(\"%d. disk: %c -> %c\\n\", n, from, to);\n    hanoi(n - 1, via, from, to);\n}"
- },
- {
   "id": "ak_ds14",
   "cat": "Veri Yapıları",
+  "t": "Seyrek matris, Union-Find, trie",
   "track": "akademik",
   "level": "senior",
   "prio": 1,

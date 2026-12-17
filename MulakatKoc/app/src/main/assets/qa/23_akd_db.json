@@ -2,6 +2,7 @@
  {
   "id": "ak_db1",
   "cat": "Veritabanı & SQL",
+  "t": "VTYS ve ANSI/SPARC mimarisi",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -60,8 +61,73 @@
   ]
  },
  {
+  "id": "ak_db15",
+  "cat": "Veritabanı & SQL",
+  "t": "Veri modelleri ve tasarım aşamaları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Veri modellerini (hiyerarşik, ağ, ilişkisel, nesneye yönelik, NoSQL) ve veritabanı tasarım aşamalarını (gereksinim analizi, kavramsal, mantıksal, fiziksel tasarım) açıklayın.",
+  "a": "Veri modeli, veritabanının yapısını, veri türlerini, ilişkileri ve kısıtları tanımlamak için kullanılan kavramlar bütünüdür.\n\nHiyerarşik model: Veriler ağaç yapısında, ebeveyn-çocuk (1:N) ilişkileriyle düzenlenir; her çocuğun tek ebeveyni vardır. M:N ilişkiler doğrudan gösterilemez (tekrar gerekir). Örnek: IBM IMS (1960'lar). Erişim kökten başlayan yollarla yapılır.\n\nAğ (network) modeli: CODASYL/DBTG standardı; kayıtlar ve set (küme) ilişkileriyle graf yapısı; bir kaydın birden çok sahibi olabilir, M:N ilişkiler bağlantı kaydıyla gösterilir. Erişim işaretçilerle gezinerek (navigational) yapılır, programcı fiziksel yapıyı bilmelidir. Örnek: IDMS.\n\nİlişkisel model: Codd (1970); veriler tablolarda, ilişkiler ortak değerlerle (yabancı anahtar) kurulur; bildirimsel sorgulama (SQL); güçlü matematiksel temel. Bugün en yaygın modeldir (Oracle, SQL Server, PostgreSQL, MySQL).\n\nNesneye yönelik (OODB) ve nesne-ilişkisel model: Nesneler, sınıflar, kalıtım, kapsülleme ve karmaşık veri tipleri; CAD, multimedya gibi karmaşık veri alanları için. Nesne-ilişkisel (PostgreSQL, Oracle) ilişkisel modele kullanıcı tanımlı tipler ekler. Uygulama tarafında 'empedans uyumsuzluğu' ORM araçlarıyla giderilir.\n\nNoSQL: şema esnekliği ve yatay ölçeklenme odaklı; anahtar-değer, doküman, sütun ailesi, graf. Ayrıca yarı yapılandırılmış veri için XML/JSON modelleri.\n\nTasarım aşamaları: 1) Gereksinim toplama ve analiz: kullanıcılarla görüşme, veri ve işlem gereksinimlerinin belirlenmesi. 2) Kavramsal tasarım: VTYS'den bağımsız üst düzey şema (ER / EER veya UML sınıf diyagramı). 3) Mantıksal tasarım (veri modeli eşlemesi): kavramsal şemanın seçilen VTYS'nin veri modeline (ilişkisel tablolar) dönüştürülmesi ve normalizasyon. 4) Fiziksel tasarım: depolama yapıları, indeksler, parçalama, erişim yolları ve performans ayarı. Ardından uygulama (implementation), test, bakım. Veritabanı tasarımı, yazılım yaşam döngüsünün bir parçası olarak ele alınır.",
+  "points": [
+   "Hiyerarşik: ağaç, 1:N, tek ebeveyn (IMS)",
+   "Ağ: graf, CODASYL, çok sahipli kayıt, gezinmeli erişim",
+   "İlişkisel: tablolar, yabancı anahtar, bildirimsel SQL (Codd 1970)",
+   "Nesneye yönelik / nesne-ilişkisel: kalıtım, karmaşık tipler",
+   "NoSQL: anahtar-değer, doküman, sütun, graf",
+   "Tasarım: gereksinim → kavramsal (ER) → mantıksal (tablolar + normalizasyon) → fiziksel (indeks, depolama)"
+  ],
+  "kw": [
+   "veri modeli",
+   "hiyerarşik model",
+   "ağ modeli",
+   "network model",
+   "CODASYL",
+   "ilişkisel model",
+   "nesneye yönelik veritabanı",
+   "kavramsal tasarım",
+   "mantıksal tasarım",
+   "fiziksel tasarım",
+   "veritabanı tasarımı"
+  ],
+  "life": "Ev inşaatı: önce aile ihtiyaçlarını konuşursun (gereksinim), mimar kroki çizer (kavramsal), sonra belediyeye uygun proje çizilir (mantıksal), en son hangi malzemenin nereye konacağı belirlenir (fiziksel).",
+  "mcq": [
+   {
+    "q": "Her kaydın yalnızca bir ebeveyni olabilen, ağaç yapısındaki veri modeli hangisidir?",
+    "o": [
+     "Hiyerarşik model",
+     "Ağ modeli",
+     "İlişkisel model",
+     "Doküman modeli"
+    ],
+    "e": "Ağ modelinde bir kaydın birden çok sahibi olabilir."
+   },
+   {
+    "q": "ER diyagramının oluşturulduğu veritabanı tasarım aşaması hangisidir?",
+    "o": [
+     "Kavramsal tasarım",
+     "Fiziksel tasarım",
+     "Mantıksal tasarım",
+     "Uygulama"
+    ],
+    "e": "Kavramsal tasarım VTYS'den bağımsızdır; tabloya dönüşüm mantıksal tasarımda yapılır."
+   },
+   {
+    "q": "İndekslerin ve depolama yapılarının belirlendiği tasarım aşaması hangisidir?",
+    "o": [
+     "Fiziksel tasarım",
+     "Kavramsal tasarım",
+     "Gereksinim analizi",
+     "Mantıksal tasarım"
+    ],
+    "e": "Fiziksel tasarım performans ve depolama ile ilgilenir."
+   }
+  ]
+ },
+ {
   "id": "ak_db2",
   "cat": "Veritabanı & SQL",
+  "t": "Varlık-İlişki (ER) modeli",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -125,6 +191,7 @@
  {
   "id": "ak_db3",
   "cat": "Veritabanı & SQL",
+  "t": "ER'den ilişkisel şemaya dönüşüm",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -185,6 +252,7 @@
  {
   "id": "ak_db4",
   "cat": "Veritabanı & SQL",
+  "t": "İlişkisel model ve bütünlük kısıtları",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -251,6 +319,7 @@
  {
   "id": "ak_db5",
   "cat": "Veritabanı & SQL",
+  "t": "İlişkisel cebir",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -314,6 +383,7 @@
  {
   "id": "ak_db6",
   "cat": "Veritabanı & SQL",
+  "t": "Fonksiyonel bağımlılık ve anahtar bulma",
   "track": "akademik",
   "level": "senior",
   "prio": 3,
@@ -377,6 +447,7 @@
  {
   "id": "ak_db7",
   "cat": "Veritabanı & SQL",
+  "t": "Normal formlar (2NF, 3NF, BCNF, 4NF)",
   "track": "akademik",
   "level": "senior",
   "prio": 3,
@@ -453,6 +524,7 @@
  {
   "id": "ak_db8",
   "cat": "Veritabanı & SQL",
+  "t": "SQL alt dilleri, gruplama, alt sorgu",
   "track": "akademik",
   "level": "junior",
   "prio": 3,
@@ -518,8 +590,75 @@
   "code": "CREATE TABLE BOLUM (\n  BolumNo  INT PRIMARY KEY,\n  BolumAdi VARCHAR(50) NOT NULL UNIQUE\n);\nCREATE TABLE OGRENCI (\n  OgrNo   INT PRIMARY KEY,\n  Ad      VARCHAR(40) NOT NULL,\n  BolumNo INT REFERENCES BOLUM(BolumNo) ON DELETE SET NULL,\n  Ortalama DECIMAL(4,2) CHECK (Ortalama BETWEEN 0 AND 4)\n);\n-- Öğrenci sayısı 50'den fazla olan bölümler\nSELECT b.BolumAdi, COUNT(*) AS Sayi\nFROM OGRENCI o JOIN BOLUM b ON o.BolumNo = b.BolumNo\nGROUP BY b.BolumAdi HAVING COUNT(*) > 50 ORDER BY Sayi DESC;\n-- Kendi bölüm ortalamasının üzerindeki öğrenciler (bağıntılı alt sorgu)\nSELECT o.Ad FROM OGRENCI o\nWHERE o.Ortalama > (SELECT AVG(x.Ortalama) FROM OGRENCI x WHERE x.BolumNo = o.BolumNo);"
  },
  {
+  "id": "ak_db13",
+  "cat": "Veritabanı & SQL",
+  "t": "View, stored procedure, trigger, güvenlik",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Görünüm (view), saklı yordam (stored procedure), tetikleyici (trigger) ve veritabanı güvenliği (yetkilendirme, GRANT/REVOKE, SQL enjeksiyonu) konularını açıklayın.",
+  "a": "Görünüm (view): Bir SELECT sorgusuna verilen ad; veri saklamayan sanal tablodur, her erişimde sorgu çalıştırılır. Faydaları: karmaşık sorguları basitleştirme, güvenlik (kullanıcıya yalnızca belirli sütun/satırları gösterme), mantıksal veri bağımsızlığı. Tek tabloya dayanan, toplama/DISTINCT/GROUP BY içermeyen, anahtarı içeren görünümler genellikle güncellenebilir; WITH CHECK OPTION, görünüm koşulunu ihlal eden güncellemeleri engeller. Somutlaştırılmış görünüm (materialized view): sonuç fiziksel olarak saklanır, periyodik olarak yenilenir; raporlama ve veri ambarında kullanılır.\n\nSaklı yordam: Veritabanında derlenmiş olarak saklanan, parametre alabilen SQL ve prosedürel kod bloğu (PL/SQL, T-SQL). Faydaları: ağ trafiğini azaltır, yürütme planı önbelleğe alınır, iş kurallarını merkezileştirir, yetkilendirmeyi kolaylaştırır. Fonksiyon ise değer döndürür ve SELECT içinde kullanılabilir.\n\nTetikleyici (trigger): Bir tabloda INSERT, UPDATE veya DELETE olayı gerçekleştiğinde otomatik çalışan yordam. BEFORE/AFTER/INSTEAD OF; satır bazlı (FOR EACH ROW) veya ifade bazlı. Kullanım: denetim (audit) kaydı, karmaşık bütünlük kuralları, türetilmiş değerlerin güncellenmesi. Aşırı kullanımı gizli yan etkiler ve performans sorunları doğurur. ECA (Event-Condition-Action) modeline dayanır (aktif veritabanları).\n\nGüvenlik: Kimlik doğrulama (authentication) ve yetkilendirme (authorization). İsteğe bağlı erişim denetimi (DAC): GRANT SELECT, INSERT ON OGRENCI TO ali WITH GRANT OPTION; REVOKE INSERT ON OGRENCI FROM ali CASCADE. Rol tabanlı erişim denetimi (RBAC): yetkiler rollere, roller kullanıcılara verilir (CREATE ROLE). Zorunlu erişim denetimi (MAC): gizlilik seviyeleri (Bell-LaPadula: yukarı okuma yok, aşağı yazma yok). En az yetki ilkesi. Şifreleme (dinlenen ve aktarılan veri), denetim izi (audit trail), istatistiksel veritabanı güvenliği (çıkarım saldırıları).\n\nSQL enjeksiyonu: Kullanıcı girdisinin doğrudan SQL metnine eklenmesiyle saldırganın sorguyu değiştirmesidir. Örnek: \"SELECT * FROM USERS WHERE ad = '\" + girdi + \"'\" ve girdi = ' OR '1'='1. Önlem: parametreli sorgular / hazırlanmış ifadeler (prepared statement), girdi doğrulama, en az yetkili veritabanı hesabı, ORM kullanımı, hata mesajlarının gizlenmesi.",
+  "points": [
+   "View: sanal tablo, güvenlik ve basitleştirme; materialized view fiziksel saklar",
+   "WITH CHECK OPTION görünüm koşulunu korur",
+   "Saklı yordam: derlenmiş, parametreli, ağ trafiğini azaltır",
+   "Trigger: olayla otomatik çalışır, BEFORE/AFTER/INSTEAD OF, ECA",
+   "DAC: GRANT/REVOKE, WITH GRANT OPTION; RBAC; MAC",
+   "SQL enjeksiyonu → parametreli sorgu"
+  ],
+  "kw": [
+   "view",
+   "görünüm",
+   "stored procedure",
+   "saklı yordam",
+   "trigger",
+   "tetikleyici",
+   "GRANT",
+   "REVOKE",
+   "yetkilendirme",
+   "SQL injection",
+   "SQL enjeksiyonu",
+   "materialized view",
+   "RBAC"
+  ],
+  "life": "Bir hastanede sekreter, hastaların sadece ad ve randevu saatini görür; tanıları göremez. Bu, sekretere tanımlanmış bir görünümdür (view). Kapıdaki kartlı geçiş sistemi ise rol tabanlı yetkilendirmedir: 'hemşire' kartı ameliyathaneye girmez.",
+  "mcq": [
+   {
+    "q": "Görünümler (view) ile ilgili hangisi doğrudur?",
+    "o": [
+     "Varsayılan olarak veriyi fiziksel olarak saklamaz, sorgu her erişimde çalışır",
+     "Her görünüm her zaman güncellenebilir",
+     "Görünüm üzerinde yetkilendirme yapılamaz",
+     "Görünümler indeks ile aynı şeydir"
+    ],
+    "e": "Materialized view hariç, görünüm yalnızca kayıtlı bir sorgudur."
+   },
+   {
+    "q": "SQL enjeksiyonuna karşı en etkili önlem hangisidir?",
+    "o": [
+     "Parametreli sorgular (prepared statement) kullanmak",
+     "Sorguları büyük harfle yazmak",
+     "Tablolara indeks eklemek",
+     "Veritabanını normalize etmek"
+    ],
+    "e": "Parametreler veri olarak ele alınır, SQL kodu olarak yorumlanmaz."
+   },
+   {
+    "q": "Bir kullanıcıya verilen yetkiyi başkalarına da devredebilmesini sağlayan ifade hangisidir?",
+    "o": [
+     "WITH GRANT OPTION",
+     "WITH CHECK OPTION",
+     "CASCADE",
+     "ON DELETE"
+    ],
+    "e": "REVOKE ... CASCADE ile devredilen yetkiler de geri alınır."
+   }
+  ]
+ },
+ {
   "id": "ak_db9",
   "cat": "Veritabanı & SQL",
+  "t": "Eşzamanlılık denetimi ve kilitleme",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -598,6 +737,7 @@
  {
   "id": "ak_db10",
   "cat": "Veritabanı & SQL",
+  "t": "Kurtarma (recovery) ve log",
   "track": "akademik",
   "level": "mid",
   "prio": 2,
@@ -665,6 +805,7 @@
  {
   "id": "ak_db11",
   "cat": "Veritabanı & SQL",
+  "t": "Dosya organizasyonu ve indeksleme",
   "track": "akademik",
   "level": "mid",
   "prio": 3,
@@ -732,6 +873,7 @@
  {
   "id": "ak_db12",
   "cat": "Veritabanı & SQL",
+  "t": "Sorgu işleme ve optimizasyon",
   "track": "akademik",
   "level": "senior",
   "prio": 2,
@@ -792,73 +934,9 @@
   ]
  },
  {
-  "id": "ak_db13",
-  "cat": "Veritabanı & SQL",
-  "track": "akademik",
-  "level": "junior",
-  "prio": 2,
-  "q": "Görünüm (view), saklı yordam (stored procedure), tetikleyici (trigger) ve veritabanı güvenliği (yetkilendirme, GRANT/REVOKE, SQL enjeksiyonu) konularını açıklayın.",
-  "a": "Görünüm (view): Bir SELECT sorgusuna verilen ad; veri saklamayan sanal tablodur, her erişimde sorgu çalıştırılır. Faydaları: karmaşık sorguları basitleştirme, güvenlik (kullanıcıya yalnızca belirli sütun/satırları gösterme), mantıksal veri bağımsızlığı. Tek tabloya dayanan, toplama/DISTINCT/GROUP BY içermeyen, anahtarı içeren görünümler genellikle güncellenebilir; WITH CHECK OPTION, görünüm koşulunu ihlal eden güncellemeleri engeller. Somutlaştırılmış görünüm (materialized view): sonuç fiziksel olarak saklanır, periyodik olarak yenilenir; raporlama ve veri ambarında kullanılır.\n\nSaklı yordam: Veritabanında derlenmiş olarak saklanan, parametre alabilen SQL ve prosedürel kod bloğu (PL/SQL, T-SQL). Faydaları: ağ trafiğini azaltır, yürütme planı önbelleğe alınır, iş kurallarını merkezileştirir, yetkilendirmeyi kolaylaştırır. Fonksiyon ise değer döndürür ve SELECT içinde kullanılabilir.\n\nTetikleyici (trigger): Bir tabloda INSERT, UPDATE veya DELETE olayı gerçekleştiğinde otomatik çalışan yordam. BEFORE/AFTER/INSTEAD OF; satır bazlı (FOR EACH ROW) veya ifade bazlı. Kullanım: denetim (audit) kaydı, karmaşık bütünlük kuralları, türetilmiş değerlerin güncellenmesi. Aşırı kullanımı gizli yan etkiler ve performans sorunları doğurur. ECA (Event-Condition-Action) modeline dayanır (aktif veritabanları).\n\nGüvenlik: Kimlik doğrulama (authentication) ve yetkilendirme (authorization). İsteğe bağlı erişim denetimi (DAC): GRANT SELECT, INSERT ON OGRENCI TO ali WITH GRANT OPTION; REVOKE INSERT ON OGRENCI FROM ali CASCADE. Rol tabanlı erişim denetimi (RBAC): yetkiler rollere, roller kullanıcılara verilir (CREATE ROLE). Zorunlu erişim denetimi (MAC): gizlilik seviyeleri (Bell-LaPadula: yukarı okuma yok, aşağı yazma yok). En az yetki ilkesi. Şifreleme (dinlenen ve aktarılan veri), denetim izi (audit trail), istatistiksel veritabanı güvenliği (çıkarım saldırıları).\n\nSQL enjeksiyonu: Kullanıcı girdisinin doğrudan SQL metnine eklenmesiyle saldırganın sorguyu değiştirmesidir. Örnek: \"SELECT * FROM USERS WHERE ad = '\" + girdi + \"'\" ve girdi = ' OR '1'='1. Önlem: parametreli sorgular / hazırlanmış ifadeler (prepared statement), girdi doğrulama, en az yetkili veritabanı hesabı, ORM kullanımı, hata mesajlarının gizlenmesi.",
-  "points": [
-   "View: sanal tablo, güvenlik ve basitleştirme; materialized view fiziksel saklar",
-   "WITH CHECK OPTION görünüm koşulunu korur",
-   "Saklı yordam: derlenmiş, parametreli, ağ trafiğini azaltır",
-   "Trigger: olayla otomatik çalışır, BEFORE/AFTER/INSTEAD OF, ECA",
-   "DAC: GRANT/REVOKE, WITH GRANT OPTION; RBAC; MAC",
-   "SQL enjeksiyonu → parametreli sorgu"
-  ],
-  "kw": [
-   "view",
-   "görünüm",
-   "stored procedure",
-   "saklı yordam",
-   "trigger",
-   "tetikleyici",
-   "GRANT",
-   "REVOKE",
-   "yetkilendirme",
-   "SQL injection",
-   "SQL enjeksiyonu",
-   "materialized view",
-   "RBAC"
-  ],
-  "life": "Bir hastanede sekreter, hastaların sadece ad ve randevu saatini görür; tanıları göremez. Bu, sekretere tanımlanmış bir görünümdür (view). Kapıdaki kartlı geçiş sistemi ise rol tabanlı yetkilendirmedir: 'hemşire' kartı ameliyathaneye girmez.",
-  "mcq": [
-   {
-    "q": "Görünümler (view) ile ilgili hangisi doğrudur?",
-    "o": [
-     "Varsayılan olarak veriyi fiziksel olarak saklamaz, sorgu her erişimde çalışır",
-     "Her görünüm her zaman güncellenebilir",
-     "Görünüm üzerinde yetkilendirme yapılamaz",
-     "Görünümler indeks ile aynı şeydir"
-    ],
-    "e": "Materialized view hariç, görünüm yalnızca kayıtlı bir sorgudur."
-   },
-   {
-    "q": "SQL enjeksiyonuna karşı en etkili önlem hangisidir?",
-    "o": [
-     "Parametreli sorgular (prepared statement) kullanmak",
-     "Sorguları büyük harfle yazmak",
-     "Tablolara indeks eklemek",
-     "Veritabanını normalize etmek"
-    ],
-    "e": "Parametreler veri olarak ele alınır, SQL kodu olarak yorumlanmaz."
-   },
-   {
-    "q": "Bir kullanıcıya verilen yetkiyi başkalarına da devredebilmesini sağlayan ifade hangisidir?",
-    "o": [
-     "WITH GRANT OPTION",
-     "WITH CHECK OPTION",
-     "CASCADE",
-     "ON DELETE"
-    ],
-    "e": "REVOKE ... CASCADE ile devredilen yetkiler de geri alınır."
-   }
-  ]
- },
- {
   "id": "ak_db14",
   "cat": "Veritabanı & SQL",
+  "t": "Dağıtık veritabanları",
   "track": "akademik",
   "level": "senior",
   "prio": 2,
@@ -919,69 +997,6 @@
      "Parçalama ve çoğaltma"
     ],
     "e": "P kaçınılmaz kabul edilir; sistem ya C ya da A'dan ödün verir."
-   }
-  ]
- },
- {
-  "id": "ak_db15",
-  "cat": "Veritabanı & SQL",
-  "track": "akademik",
-  "level": "junior",
-  "prio": 2,
-  "q": "Veri modellerini (hiyerarşik, ağ, ilişkisel, nesneye yönelik, NoSQL) ve veritabanı tasarım aşamalarını (gereksinim analizi, kavramsal, mantıksal, fiziksel tasarım) açıklayın.",
-  "a": "Veri modeli, veritabanının yapısını, veri türlerini, ilişkileri ve kısıtları tanımlamak için kullanılan kavramlar bütünüdür.\n\nHiyerarşik model: Veriler ağaç yapısında, ebeveyn-çocuk (1:N) ilişkileriyle düzenlenir; her çocuğun tek ebeveyni vardır. M:N ilişkiler doğrudan gösterilemez (tekrar gerekir). Örnek: IBM IMS (1960'lar). Erişim kökten başlayan yollarla yapılır.\n\nAğ (network) modeli: CODASYL/DBTG standardı; kayıtlar ve set (küme) ilişkileriyle graf yapısı; bir kaydın birden çok sahibi olabilir, M:N ilişkiler bağlantı kaydıyla gösterilir. Erişim işaretçilerle gezinerek (navigational) yapılır, programcı fiziksel yapıyı bilmelidir. Örnek: IDMS.\n\nİlişkisel model: Codd (1970); veriler tablolarda, ilişkiler ortak değerlerle (yabancı anahtar) kurulur; bildirimsel sorgulama (SQL); güçlü matematiksel temel. Bugün en yaygın modeldir (Oracle, SQL Server, PostgreSQL, MySQL).\n\nNesneye yönelik (OODB) ve nesne-ilişkisel model: Nesneler, sınıflar, kalıtım, kapsülleme ve karmaşık veri tipleri; CAD, multimedya gibi karmaşık veri alanları için. Nesne-ilişkisel (PostgreSQL, Oracle) ilişkisel modele kullanıcı tanımlı tipler ekler. Uygulama tarafında 'empedans uyumsuzluğu' ORM araçlarıyla giderilir.\n\nNoSQL: şema esnekliği ve yatay ölçeklenme odaklı; anahtar-değer, doküman, sütun ailesi, graf. Ayrıca yarı yapılandırılmış veri için XML/JSON modelleri.\n\nTasarım aşamaları: 1) Gereksinim toplama ve analiz: kullanıcılarla görüşme, veri ve işlem gereksinimlerinin belirlenmesi. 2) Kavramsal tasarım: VTYS'den bağımsız üst düzey şema (ER / EER veya UML sınıf diyagramı). 3) Mantıksal tasarım (veri modeli eşlemesi): kavramsal şemanın seçilen VTYS'nin veri modeline (ilişkisel tablolar) dönüştürülmesi ve normalizasyon. 4) Fiziksel tasarım: depolama yapıları, indeksler, parçalama, erişim yolları ve performans ayarı. Ardından uygulama (implementation), test, bakım. Veritabanı tasarımı, yazılım yaşam döngüsünün bir parçası olarak ele alınır.",
-  "points": [
-   "Hiyerarşik: ağaç, 1:N, tek ebeveyn (IMS)",
-   "Ağ: graf, CODASYL, çok sahipli kayıt, gezinmeli erişim",
-   "İlişkisel: tablolar, yabancı anahtar, bildirimsel SQL (Codd 1970)",
-   "Nesneye yönelik / nesne-ilişkisel: kalıtım, karmaşık tipler",
-   "NoSQL: anahtar-değer, doküman, sütun, graf",
-   "Tasarım: gereksinim → kavramsal (ER) → mantıksal (tablolar + normalizasyon) → fiziksel (indeks, depolama)"
-  ],
-  "kw": [
-   "veri modeli",
-   "hiyerarşik model",
-   "ağ modeli",
-   "network model",
-   "CODASYL",
-   "ilişkisel model",
-   "nesneye yönelik veritabanı",
-   "kavramsal tasarım",
-   "mantıksal tasarım",
-   "fiziksel tasarım",
-   "veritabanı tasarımı"
-  ],
-  "life": "Ev inşaatı: önce aile ihtiyaçlarını konuşursun (gereksinim), mimar kroki çizer (kavramsal), sonra belediyeye uygun proje çizilir (mantıksal), en son hangi malzemenin nereye konacağı belirlenir (fiziksel).",
-  "mcq": [
-   {
-    "q": "Her kaydın yalnızca bir ebeveyni olabilen, ağaç yapısındaki veri modeli hangisidir?",
-    "o": [
-     "Hiyerarşik model",
-     "Ağ modeli",
-     "İlişkisel model",
-     "Doküman modeli"
-    ],
-    "e": "Ağ modelinde bir kaydın birden çok sahibi olabilir."
-   },
-   {
-    "q": "ER diyagramının oluşturulduğu veritabanı tasarım aşaması hangisidir?",
-    "o": [
-     "Kavramsal tasarım",
-     "Fiziksel tasarım",
-     "Mantıksal tasarım",
-     "Uygulama"
-    ],
-    "e": "Kavramsal tasarım VTYS'den bağımsızdır; tabloya dönüşüm mantıksal tasarımda yapılır."
-   },
-   {
-    "q": "İndekslerin ve depolama yapılarının belirlendiği tasarım aşaması hangisidir?",
-    "o": [
-     "Fiziksel tasarım",
-     "Kavramsal tasarım",
-     "Gereksinim analizi",
-     "Mantıksal tasarım"
-    ],
-    "e": "Fiziksel tasarım performans ve depolama ile ilgilenir."
    }
   ]
  }

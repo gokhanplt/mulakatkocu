@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Home("Plan", Icons.Default.Today), Cards("Kartlar", Icons.Default.Style),
+    Home("Plan", Icons.Default.Today), Study("Konular", Icons.Default.MenuBook), Cards("Kartlar", Icons.Default.Style),
     Quiz("Test", Icons.Default.Quiz), Mock("Mülakat", Icons.Default.RecordVoiceOver),
     Chat("Asistan", Icons.Default.ManageSearch),
 }
@@ -134,6 +134,7 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
                     onTrack = { track = it; settings.track = it; cardsCat = null; cardsFocus = null },
                     onLevels = { levels = it; settings.levels = it; cardsCat = null },
                     goCards = { cardsCat = it; cardsFocus = null; tab = Tab.Cards }, goQuiz = { tab = Tab.Quiz }, goMock = { tab = Tab.Mock })
+                Tab.Study -> StudyScreen(qs)
                 Tab.Cards -> CardsScreen(qs, progress, cardsCat, cardsFocus, speak, askAssistant, onGraded)
                 Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10)
                 Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded, academic = track == TRACK_AKD)
