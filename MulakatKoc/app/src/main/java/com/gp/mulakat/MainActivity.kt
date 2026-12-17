@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,7 +101,11 @@ fun rememberVoiceInput(bias: List<String> = emptyList(), pick: (List<String>) ->
 fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, settings: Settings,
         speak: (String) -> Unit, stopSpeak: () -> Unit) {
     var levels by remember { mutableStateOf(settings.levels) }
-    val qs = remember(levels) { allQs.filter { it.level in levels }.ifEmpty { allQs } }
+    var track by remember { mutableStateOf(settings.track) }
+    val qs = remember(levels, track) {
+        val t = allQs.filter { inTrack(it, track) }
+        t.filter { it.level in levels }.ifEmpty { t }
+    }
     var tab by remember { mutableStateOf(Tab.Home) }
     var tick by remember { mutableIntStateOf(0) } // ilerleme değişince yeniden çiz
     var chatSeed by remember { mutableStateOf<String?>(null) }
@@ -117,43 +122,52 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(selected = tab == t, onClick = { stopSpeak(); tab = t },
-                        icon = { Icon(t.icon, null) }, label = { Text(t.title, fontSize = 11.sp) })
+                        icon = { Icon(t.icon, null) },
+                        label = { Text(if (t == Tab.Mock && track == TRACK_AKD) "Sözlü" else t.title, fontSize = 11.sp) })
                 }
             }
         }
     ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
+        Box(Modifier.padding(pad).fillMaxSize()) { key(track) {
             when (tab) {
-                Tab.Home -> HomeScreen(qs, progress, settings, tick, levels,
+                Tab.Home -> HomeScreen(qs, progress, settings, tick, levels, track,
+                    onTrack = { track = it; settings.track = it; cardsCat = null; cardsFocus = null },
                     onLevels = { levels = it; settings.levels = it; cardsCat = null },
                     goCards = { cardsCat = it; cardsFocus = null; tab = Tab.Cards }, goQuiz = { tab = Tab.Quiz }, goMock = { tab = Tab.Mock })
                 Tab.Cards -> CardsScreen(qs, progress, cardsCat, cardsFocus, speak, askAssistant, onGraded)
-                Tab.Quiz -> QuizScreen(qs, progress, onGraded)
-                Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded)
+                Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10)
+                Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded, academic = track == TRACK_AKD)
                 Tab.Chat -> ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak, openCard)
             }
-        }
+        } }
     }
 }
 
 // ------------------------------------------------------------------ PLAN
 @Composable
 fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick: Int,
-               levels: Set<String>, onLevels: (Set<String>) -> Unit,
+               levels: Set<String>, track: String, onTrack: (String) -> Unit, onLevels: (Set<String>) -> Unit,
                goCards: (String?) -> Unit, goQuiz: () -> Unit, goMock: () -> Unit) {
     val cats = qs.map { it.cat }.distinct()
     var showSettings by remember { mutableStateOf(false) }
     val mcqCount = qs.sumOf { it.mcq.size }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val akd = track == TRACK_AKD
         Text("Mülakat Koçu", fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Text("Bilgisayar mühendisliği & backend mülakat hazırlığı · tamamen çevrimdışı", fontSize = 13.sp,
+        Text(if (akd) "Öğretim görevliliği giriş sınavı · algoritma, veri yapıları, veritabanı · çevrimdışı"
+             else "Bilgisayar mühendisliği & backend mülakat hazırlığı · tamamen çevrimdışı", fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
+        Text("Hedef", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(!akd, { onTrack(TRACK_OZEL) }, { Text("💼 Özel sektör") }, Modifier.weight(1f))
+            FilterChip(akd, { onTrack(TRACK_AKD) }, { Text("🎓 Öğretim görevliliği") }, Modifier.weight(1f))
+        }
         Text("Seviye", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val all = LEVELS.map { it.first }.toSet()
             FilterChip(levels == all, { onLevels(all) }, { Text("Hepsi") })
-            LEVELS.forEach { (key, label) ->
+            levelLabels(track).forEach { (key, label) ->
                 FilterChip(key in levels, {
                     // Hepsi seçiliyken bir seviyeye basmak sadece onu seçer; aksi halde aç/kapat (en az biri kalır)
                     val next = when {
@@ -176,13 +190,19 @@ fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick:
             }
         }
 
+        if (akd) ExamGuideCard()
         Text("Önerilen çalışma akışı", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-        listOf(
+        (if (akd) listOf(
+            "1. Kartlar: konu başına tanım, formül ve ispat mantığını kâğıda yazarak cevapla (yazılı sınav klasik/tanım ağırlıklıdır)",
+            "2. Test: 20 soruluk deneme turu; hesap sorularını (adres, hash, Master teoremi, kapanış) kâğıtta çöz",
+            "3. Sözlü: jüri karşısında anlatır gibi cevapla; tanım → örnek → karmaşıklık sırasını koru",
+            "4. Haftalık döngü: Pzt-Sal Algoritma, Çar-Per Veri Yapıları, Cum-Cmt Veritabanı, Pazar karışık deneme",
+        ) else listOf(
             "1. Kartlar: akıllı sırayla 20-30 kart, önce yüksek sesle cevapla",
             "2. Test: 10 soruluk tur; yanlışların açıklamasını oku",
             "3. Sözlü mülakat: cevabını anlat, eksik anahtar noktaları gör",
             "4. Takıldığın kavramı Asistan'da ara (internet gerekmez)",
-        ).forEach { Text(it, fontSize = 14.sp) }
+        )).forEach { Text(it, fontSize = 14.sp) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { goCards(null) }, Modifier.weight(1f)) { Text("Kartlar") }
             Button(onClick = goQuiz, Modifier.weight(1f)) { Text("Test") }
@@ -213,6 +233,30 @@ fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick:
             var confirm by remember { mutableStateOf(false) }
             TextButton(onClick = { if (confirm) { progress.reset(); confirm = false } else confirm = true }) {
                 Text(if (confirm) "Emin misin? Tekrar bas" else "İlerlemeyi sıfırla", color = Color(0xFFFF8080))
+            }
+        }
+    }
+}
+
+/** Öğretim görevliliği alım sürecinin özeti (2547 s. Kanun, 9.11.2018 tarihli yönetmelik). */
+@Composable
+fun ExamGuideCard() {
+    var open by remember { mutableStateOf(false) }
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0x334FD1A5))) {
+        Column(Modifier.clickable { open = !open }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("🎓 Sınav rehberi ${if (open) "▴" else "▾"}", fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+            Text("Öğretim görevlisi alımı: ALES ≥ 70, YDS ≥ 50 (ilana göre değişebilir) → ön değerlendirme → alan bilgisi giriş sınavı → nihai puan ≥ 65.",
+                fontSize = 13.sp, lineHeight = 18.sp)
+            if (open) {
+                listOf(
+                    "Dayanak: Öğretim Üyesi Dışındaki Öğretim Elemanı Kadrolarına Yapılacak Atamalarda Uygulanacak Merkezi Sınav ile Giriş Sınavlarına İlişkin Usul ve Esaslar Hakkında Yönetmelik (RG 9.11.2018).",
+                    "Ön değerlendirme: kadro sayısının en fazla 10 katı aday giriş sınavına çağrılır. Meslek yüksekokullarında (ör. Bilgisayar Programcılığı) ağırlık ALES %70 + lisans notu %30.",
+                    "Giriş sınavı: alan bilgisini ölçen yazılı sınav (bazı üniversitelerde senato kararıyla sözlü de yapılır). 60 altı başarısız sayılır.",
+                    "Nihai puan (MYO): ALES %35 + lisans notu %30 + giriş sınavı %35. Fakülte kadrolarında yabancı dil de girer. 65 altı başarısız.",
+                    "Konu kapsamı ilanda yazan alana göre belirlenir. Bilgisayar Programcılığı / Bilgisayar Mühendisliği ilanlarında sıkça: algoritma ve programlama, veri yapıları, veritabanı yönetim sistemleri.",
+                    "Yazılı sınavda tanımlar, karşılaştırmalar, karmaşıklık hesabı, adım adım iz sürme (ağaç dolaşma, AVL rotasyonu, hash yerleşimi, normalizasyon) ve SQL yazma sık görülür.",
+                    "Önemli: ilan metni ve üniversitenin uygulama yönergesi esastır. Puan ağırlıklarını ve sınav biçimini mutlaka ilandan kontrol et.",
+                ).forEach { Text("• $it", fontSize = 13.sp, lineHeight = 19.sp) }
             }
         }
     }
@@ -260,7 +304,7 @@ fun CardsScreen(qs: List<Question>, progress: Progress, initialCat: String?, foc
                 Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                     AssistChip({}, { Text(q.cat) })
                     Spacer(Modifier.width(6.dp))
-                    AssistChip({}, { Text(LEVELS.firstOrNull { it.first == q.level }?.second ?: q.level) })
+                    AssistChip({}, { Text(levelLabels(q.track).firstOrNull { it.first == q.level }?.second ?: q.level) })
                     Spacer(Modifier.width(6.dp))
                     AssistChip({}, { Text(boxLabel(progress.box(q.id))) },
                         colors = AssistChipDefaults.assistChipColors(labelColor = masteryColor(progress.box(q.id) / 4f)))
@@ -403,12 +447,12 @@ fun AnswerBlock(q: Question, showFollowUp: Boolean = true) {
 private data class QuizItem(val q: Question, val mcq: Mcq, val options: List<String>, val correct: Int)
 
 @Composable
-fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit) {
+fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, roundSize: Int = 10) {
     var cat by remember { mutableStateOf<String?>(null) }
     var round by remember { mutableIntStateOf(0) }
     val items = remember(cat, round) {
         val pool = qs.filter { it.mcq.isNotEmpty() && (cat == null || it.cat == cat) }
-        progress.smartOrder(pool).take(10).map { q ->
+        progress.smartOrder(pool).take(roundSize).map { q ->
             val m = q.mcq.random()
             val shuffled = m.options.withIndex().shuffled()
             QuizItem(q, m, shuffled.map { it.value }, shuffled.indexOfFirst { it.index == 0 })
@@ -425,7 +469,7 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit) {
             Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 Text("$score / ${items.size}", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = masteryColor(score / items.size.toFloat()))
-                Text(if (score >= 8) "Harika! Sözlüye geç." else "Yanlışların kartlarda öne alındı. Bir tur daha?")
+                Text(if (score >= items.size * 0.8) "Harika! Sözlüye geç." else "Yanlışların kartlarda öne alındı. Bir tur daha?")
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { round++ }) { Text("Yeni tur") }
             }
@@ -492,7 +536,7 @@ private fun WrongAnswerExplain(q: Question, mcq: Mcq, pickedText: String, correc
 // ------------------------------------------------------------------ SÖZLÜ MÜLAKAT
 @Composable
 fun MockScreen(qs: List<Question>, engine: SearchEngine, progress: Progress, speak: (String) -> Unit,
-               askAssistant: (String) -> Unit, onGraded: () -> Unit) {
+               askAssistant: (String) -> Unit, onGraded: () -> Unit, academic: Boolean = false) {
     var session by remember { mutableIntStateOf(0) }
     var size by remember { mutableIntStateOf(5) }
     var cat by remember { mutableStateOf<String?>(null) }
@@ -507,7 +551,9 @@ fun MockScreen(qs: List<Question>, engine: SearchEngine, progress: Progress, spe
 
     if (!started) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Sözlü mülakat provası", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(if (academic) "Giriş sınavı provası" else "Sözlü mülakat provası", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            if (academic) Text("Yazılı sınav gibi cevabını yaz ya da jüriye anlatır gibi sesli söyle. İyi bir akademik cevap: tanım → özellikler/formül → örnek → karmaşıklık/karşılaştırma.",
+                fontSize = 14.sp, color = MaterialTheme.colorScheme.secondary)
             Text("Soru sesli okunur, sen mikrofonla (veya yazarak) cevaplarsın. Cevabın, soru bankasındaki anahtar noktalarla karşılaştırılır: hangi noktaları söylediğini ve hangilerini atladığını görürsün. İnternet gerekmez.")
             Text("Konu")
             CategoryChips(qs, cat) { cat = it }
@@ -525,7 +571,7 @@ fun MockScreen(qs: List<Question>, engine: SearchEngine, progress: Progress, spe
         val avg = if (scores.isEmpty()) 0.0 else scores.average()
         Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("Ortalama ${"%.1f".format(avg)} / 10", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = masteryColor((avg / 10).toFloat()))
-            Text(when { avg >= 8 -> "Mülakata hazırsın!"; avg >= 6 -> "İyi gidiyor, eksik noktaları kartlardan tekrar et."; else -> "Zayıf sorular kartlarda en öne alındı. Kartlarla çalışıp tekrar dene." })
+            Text(when { avg >= 8 -> if (academic) "Giriş sınavına hazırsın!" else "Mülakata hazırsın!"; avg >= 6 -> "İyi gidiyor, eksik noktaları kartlardan tekrar et."; else -> "Zayıf sorular kartlarda en öne alındı. Kartlarla çalışıp tekrar dene." })
             Spacer(Modifier.height(16.dp))
             Button(onClick = { session++; started = false }) { Text("Yeni prova") }
         }

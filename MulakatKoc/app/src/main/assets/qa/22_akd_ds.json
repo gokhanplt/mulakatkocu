@@ -1,0 +1,848 @@
+[
+ {
+  "id": "ak_ds1",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Veri yapısı ve soyut veri tipi (ADT) nedir? Veri yapıları nasıl sınıflandırılır?",
+  "a": "Veri yapısı, verilerin bellekte etkin erişim ve değişiklik yapılabilecek biçimde düzenlenme ve saklanma yöntemidir. Wirth'in ifadesiyle 'Algoritmalar + Veri Yapıları = Programlar'. Doğru veri yapısı seçimi, algoritmanın karmaşıklığını doğrudan belirler.\n\nSoyut veri tipi (ADT – Abstract Data Type), bir veri kümesi ile bu veri üzerinde tanımlı işlemlerin yalnızca ne yaptığına göre (davranışsal) tanımlanmasıdır; nasıl gerçekleştirildiği gizlenir. Örneğin Yığın ADT'si push, pop, top, isEmpty işlemleriyle tanımlanır; dizi veya bağlı listeyle gerçekleştirilebilir. ADT 'arayüz', veri yapısı ise 'gerçekleştirim'dir; bu ayrım kapsülleme (encapsulation) ilkesinin temelidir.\n\nSınıflandırma: İlkel (primitive) veri tipleri: int, float, char, boolean, pointer. İlkel olmayanlar: Doğrusal (linear): elemanlar sıralı, her elemanın tek öncülü/ardılı vardır: dizi, bağlı liste, yığın, kuyruk. Doğrusal olmayan (non-linear): hiyerarşik veya ağ yapısı: ağaç, graf, yığın (heap). Ayrıca: Statik (boyutu derleme zamanında sabit, ör. dizi) / dinamik (çalışma zamanında büyüyüp küçülür, ör. bağlı liste); homojen (aynı tip elemanlar, dizi) / heterojen (farklı tipler, struct/kayıt).\n\nVeri yapıları üzerindeki temel işlemler: ekleme (insertion), silme (deletion), arama (searching), dolaşma (traversal), sıralama (sorting), birleştirme (merging).",
+  "points": [
+   "Veri yapısı: veriyi etkin erişim için düzenleme yöntemi",
+   "ADT: ne yapıldığı (işlemler), nasıl yapıldığı gizli",
+   "ADT arayüz, veri yapısı gerçekleştirim",
+   "Doğrusal: dizi, liste, yığın, kuyruk; doğrusal olmayan: ağaç, graf",
+   "Statik/dinamik, homojen/heterojen",
+   "Temel işlemler: ekle, sil, ara, dolaş, sırala, birleştir"
+  ],
+  "kw": [
+   "veri yapısı",
+   "soyut veri tipi",
+   "ADT",
+   "abstract data type",
+   "doğrusal",
+   "doğrusal olmayan",
+   "statik",
+   "dinamik"
+  ],
+  "life": "Araba kullanmak için direksiyon, gaz ve fren yeter (ADT); motorun benzinli mi elektrikli mi olduğu (veri yapısı) sürücüyü ilgilendirmez.",
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi doğrusal olmayan bir veri yapısıdır?",
+    "o": [
+     "Ağaç",
+     "Yığın (stack)",
+     "Kuyruk",
+     "Bağlı liste"
+    ],
+    "e": "Ağaç ve graf hiyerarşik/ağ yapısındadır; bir düğümün birden çok ardılı olabilir."
+   },
+   {
+    "q": "Soyut veri tipi (ADT) ile ilgili hangisi doğrudur?",
+    "o": [
+     "İşlemlerin ne yaptığını tanımlar, nasıl gerçekleştirildiğini gizler",
+     "Yalnızca dizilerle gerçekleştirilebilir",
+     "Bir programlama diline özgüdür",
+     "Bellek adreslerini doğrudan tanımlar"
+    ],
+    "e": "Örneğin Kuyruk ADT'si dizi ya da bağlı liste ile gerçekleştirilebilir."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds2",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Diziler bellekte nasıl saklanır? Tek ve çok boyutlu dizilerde eleman adresi nasıl hesaplanır (satır ve sütun öncelikli)?",
+  "a": "Dizi, aynı tipteki elemanların bellekte ardışık (bitişik) gözlerde saklandığı statik, homojen bir veri yapısıdır. Adres hesaplanabildiği için indeksle erişim O(1)'dir (rastgele/doğrudan erişim). Araya ekleme ve silme elemanların kaydırılmasını gerektirdiğinden O(n)'dir.\n\nTek boyutlu dizi: A[alt..üst], taban adresi B, eleman boyutu w bayt ise Adres(A[i]) = B + (i − alt)·w. C'de alt = 0 olduğundan Adres = B + i·w.\n\nİki boyutlu dizi A[m][n] (m satır, n sütun, indeksler 0'dan): Satır öncelikli (row-major: C, C++, Java, Python NumPy varsayılanı): satırlar art arda saklanır. Adres(A[i][j]) = B + (i·n + j)·w. Sütun öncelikli (column-major: Fortran, MATLAB, R): sütunlar art arda saklanır. Adres(A[i][j]) = B + (j·m + i)·w. Alt sınırlar 0 değilse (i − alt₁) ve (j − alt₂) kullanılır.\n\nÖrnek: int A[5][4] (w = 4 bayt), B = 1000, satır öncelikli: Adres(A[2][3]) = 1000 + (2·4 + 3)·4 = 1044. Sütun öncelikli: 1000 + (3·5 + 2)·4 = 1068.\n\nNot: Satır öncelikli dizide iç döngünün sütun üzerinden dönmesi ön bellek (cache) yerelliğini artırır ve belirgin performans farkı yaratır. Özel matrisler (üçgen, köşegen, seyrek) için yalnızca anlamlı elemanlar saklanarak bellek tasarrufu yapılır; örneğin n×n alt üçgen matris n(n+1)/2 gözde tutulur.",
+  "points": [
+   "Ardışık bellek, homojen, statik; erişim O(1), ekleme/silme O(n)",
+   "1B: Adres = B + (i − alt)·w",
+   "Satır öncelikli: B + (i·n + j)·w (C, Java)",
+   "Sütun öncelikli: B + (j·m + i)·w (Fortran, MATLAB)",
+   "Cache yerelliği: satır öncelikli dizide satır satır dolaş",
+   "Üçgen matris n(n+1)/2 gözde"
+  ],
+  "kw": [
+   "dizi",
+   "array",
+   "satır öncelikli",
+   "row major",
+   "sütun öncelikli",
+   "column major",
+   "adres hesaplama",
+   "çok boyutlu dizi"
+  ],
+  "life": "Sinema salonunda koltuklar sıra sıra numaralanmıştır: 'C sırası 7 numara' bilgisinden koltuğun yerini sayarak bulmadan doğrudan hesaplarsın. Dizi indeksinden adres hesaplamak budur.",
+  "mcq": [
+   {
+    "q": "int A[10][20] dizisi satır öncelikli saklanıyor; taban adres 2000, int 4 bayt. A[3][5]'in adresi nedir?",
+    "o": [
+     "2260",
+     "2200",
+     "2340",
+     "2068"
+    ],
+    "e": "2000 + (3·20 + 5)·4 = 2000 + 65·4 = 2260."
+   },
+   {
+    "q": "Aynı dizi sütun öncelikli saklansaydı A[3][5]'in adresi ne olurdu?",
+    "o": [
+     "2212",
+     "2260",
+     "2140",
+     "2053"
+    ],
+    "e": "2000 + (5·10 + 3)·4 = 2000 + 53·4 = 2212."
+   },
+   {
+    "q": "Dizilerde indeks ile erişimin O(1) olmasının nedeni nedir?",
+    "o": [
+     "Elemanların ardışık saklanması ve adresin formülle hesaplanması",
+     "Dizilerin sıralı olması",
+     "Elemanların işaretçilerle bağlanması",
+     "Hash fonksiyonu kullanılması"
+    ],
+    "e": "Adres = taban + indeks × boyut; tek aritmetik işlem."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds3",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Bağlı liste türlerini (tek yönlü, çift yönlü, dairesel) açıklayın. Başa ekleme, araya ekleme ve silme işlemleri nasıl yapılır?",
+  "a": "Bağlı liste, her düğümün veri ve bir sonraki düğümün adresini (işaretçi/referans) tuttuğu dinamik doğrusal veri yapısıdır. Bellekte ardışık olması gerekmez; boyutu çalışma zamanında değişir. Erişim sıralıdır: k'ıncı elemana ulaşmak O(k).\n\nTek yönlü (singly): Düğümde data ve next vardır; listenin başını head işaretçisi gösterir, son düğümün next'i NULL'dur. Yalnızca ileri yönde dolaşılır.\n\nÇift yönlü (doubly): Düğümde prev ve next vardır. İki yönde dolaşılabilir, adresi bilinen bir düğüm O(1)'de silinebilir; bunun karşılığında düğüm başına ek işaretçi belleği harcanır.\n\nDairesel (circular): Son düğümün next'i ilk düğümü gösterir; NULL yoktur. Tek veya çift yönlü olabilir. Round-robin zamanlama, döngüsel tampon, Josephus problemi için uygundur. Son düğümü gösteren tek bir işaretçiyle hem başa hem sona O(1) ekleme yapılabilir.\n\nİşlemler (tek yönlü): Başa ekleme O(1): yeni→next = head; head = yeni. Belirli bir düğümden (p) sonra ekleme O(1): yeni→next = p→next; p→next = yeni (sıra önemlidir; ters yapılırsa listenin kalanı kaybolur). Sona ekleme: tail işaretçisi yoksa O(n). Silme: silinecek düğümün öncülü bulunur (O(n)), önceki→next = silinen→next yapılır ve düğüm free/delete ile serbest bırakılır (C'de bellek sızıntısını önlemek için). Baştan silme O(1).\n\nDizi ile karşılaştırma: dizi O(1) erişim ve iyi cache yerelliği sunar; bağlı liste bilinen konuma O(1) ekleme/silme ve dinamik boyut sunar. Gözcü (dummy/sentinel) baş düğüm kullanmak boş liste ve baş düğüm özel durumlarını ortadan kaldırır.",
+  "points": [
+   "Düğüm: data + next işaretçisi; bellekte ardışık değil, dinamik boyut",
+   "Erişim O(n), bilinen konuma ekleme/silme O(1)",
+   "Çift yönlü: prev + next, iki yönde dolaşma",
+   "Dairesel: son düğüm başı gösterir; round-robin",
+   "p'den sonra ekleme: önce yeni→next = p→next, sonra p→next = yeni",
+   "Silinen düğümü free etmek; gözcü düğüm"
+  ],
+  "kw": [
+   "bağlı liste",
+   "linked list",
+   "çift yönlü bağlı liste",
+   "dairesel bağlı liste",
+   "düğüm",
+   "node",
+   "işaretçi",
+   "pointer"
+  ],
+  "life": "Hazine avı: her ipucu kâğıdı bir sonrakinin nerede olduğunu söyler. 5. hazineye ulaşmak için ilk 4 ipucunu takip etmen gerekir; ama araya yeni bir ipucu eklemek için sadece bir kâğıdı değiştirmen yeter.",
+  "mcq": [
+   {
+    "q": "Tek yönlü bağlı listede p düğümünden sonra yeni düğümü eklemek için doğru sıra hangisidir?",
+    "o": [
+     "yeni→next = p→next; p→next = yeni;",
+     "p→next = yeni; yeni→next = p→next;",
+     "yeni→next = p; p→next = NULL;",
+     "p = yeni; yeni→next = head;"
+    ],
+    "e": "Ters sırada yapılırsa p→next değeri kaybolur ve yeni düğüm kendini gösterir."
+   },
+   {
+    "q": "Son düğümü bilinen bir dairesel bağlı listede başa ekleme ve sona ekleme maliyetleri nedir?",
+    "o": [
+     "İkisi de O(1)",
+     "Başa O(1), sona O(n)",
+     "İkisi de O(n)",
+     "Başa O(n), sona O(1)"
+    ],
+    "e": "last→next baş düğümdür; hem baş hem son O(1)'de erişilir."
+   },
+   {
+    "q": "Çift yönlü bağlı listenin tek yönlüye göre temel dezavantajı nedir?",
+    "o": [
+     "Her düğümde ek işaretçi için daha fazla bellek",
+     "Geriye doğru dolaşılamaması",
+     "Silmenin daha yavaş olması",
+     "Dinamik boyutlu olmaması"
+    ],
+    "e": "prev işaretçisi her düğümde ek bellek tüketir."
+   }
+  ],
+  "code": "struct Node { int data; struct Node *next; };\n\nvoid insertFront(struct Node **head, int x) {\n    struct Node *n = malloc(sizeof *n);\n    n->data = x; n->next = *head; *head = n;\n}\nvoid deleteKey(struct Node **head, int key) {\n    struct Node *cur = *head, *prev = NULL;\n    while (cur && cur->data != key) { prev = cur; cur = cur->next; }\n    if (!cur) return;                     // bulunamadı\n    if (prev) prev->next = cur->next; else *head = cur->next;\n    free(cur);\n}"
+ },
+ {
+  "id": "ak_ds4",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Yığın (stack) veri yapısının uygulamalarını açıklayın: infix ifadenin postfix'e çevrilmesi ve postfix ifadenin değerlendirilmesi.",
+  "a": "Yığın, LIFO (son giren ilk çıkar) ilkesiyle çalışır; push, pop, peek/top, isEmpty işlemleri O(1)'dir. Dizi ile gerçekleştirimde top indeksi tutulur (taşma: overflow, boş yığından çekme: underflow); bağlı listeyle gerçekleştirimde ekleme/silme listenin başında yapılır.\n\nUygulamalar: fonksiyon çağrı yığını (aktivasyon kayıtları, özyineleme), parantez dengesi kontrolü, geri al (undo), tarayıcı geri butonu, DFS, ifade dönüştürme ve değerlendirme, derleyicilerde sözdizimi çözümleme.\n\nGösterimler: infix (A + B), prefix/Polonya gösterimi (+ A B), postfix/ters Polonya gösterimi (A B +). Postfix ve prefix'te parantez ve öncelik kuralına gerek yoktur.\n\nInfix → Postfix (Dijkstra'nın shunting-yard algoritması), soldan sağa okunur: İşlenen (operand) doğrudan çıktıya yazılır. '(' yığına konur. ')' gelince '(' görülene kadar yığından çekip çıktıya yazılır, '(' atılır. İşleç (operator) gelince yığının tepesinde önceliği büyük veya eşit (sol birleşmeli için) işleçler olduğu sürece çekilip çıktıya yazılır, sonra yeni işleç yığına konur. Girdi bitince yığında kalanlar çıktıya yazılır. Öncelik: ^ > * / > + −; ^ sağdan birleşmelidir.\n\nÖrnek: A + B * C − D → A B C * + D −. (A + B) * (C − D) → A B + C D − *.\n\nPostfix değerlendirme: Soldan sağa; sayı gelirse yığına it; işleç gelirse iki eleman çek (önce çekilen sağ işlenen), işlemi yap, sonucu it. Sonunda yığında kalan tek değer sonuçtur. Örnek: 6 2 3 + − 3 8 2 / + * → 6−(2+3) = 1; 8/2 = 4; 3+4 = 7; 1·7 = 7.",
+  "points": [
+   "LIFO; push/pop/top O(1); overflow/underflow",
+   "Uygulamalar: çağrı yığını, parantez kontrolü, undo, DFS, ifade değerlendirme",
+   "Infix → postfix: işlenen çıktıya, işleç önceliğe göre yığına, ')' ile '(' ya kadar boşalt",
+   "Öncelik ^ > */ > +−, ^ sağdan birleşmeli",
+   "Postfix değerlendirme: sayıyı it, işleçte iki çek, sonucu it",
+   "Postfix/prefix'te parantez gerekmez"
+  ],
+  "kw": [
+   "yığın",
+   "stack",
+   "LIFO",
+   "postfix",
+   "infix",
+   "prefix",
+   "ters polonya",
+   "shunting yard",
+   "ifade değerlendirme"
+  ],
+  "life": "Üst üste konmuş tabaklar: en son koyduğun tabağı ilk alırsın. Bir matematik ifadesini çözerken de 'bunu sonra yaparım' diye kenara koyduğun işlemleri ters sırayla geri alırsın.",
+  "mcq": [
+   {
+    "q": "A * (B + C) − D / E infix ifadesinin postfix karşılığı hangisidir?",
+    "o": [
+     "A B C + * D E / −",
+     "A B C * + D E / −",
+     "A B + C * D E − /",
+     "* A + B C − / D E"
+    ],
+    "e": "Parantez içi önce: B C +, sonra A ile *: A B C + *, sonra D E /, en son −."
+   },
+   {
+    "q": "5 3 2 * + 4 − postfix ifadesinin değeri nedir?",
+    "o": [
+     "7",
+     "12",
+     "3",
+     "15"
+    ],
+    "e": "3·2 = 6; 5 + 6 = 11; 11 − 4 = 7."
+   },
+   {
+    "q": "Aşağıdakilerden hangisi yığın kullanımına örnek DEĞİLDİR?",
+    "o": [
+     "Yazıcı kuyruğundaki işleri geliş sırasıyla basmak",
+     "Özyinelemeli fonksiyon çağrıları",
+     "Parantez dengesi kontrolü",
+     "Metin editöründe geri al işlemi"
+    ],
+    "e": "Geliş sırasıyla işlem FIFO'dur; kuyruk kullanılır."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds5",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Kuyruk (queue) veri yapısını açıklayın. Dizi ile doğrusal kuyruğun sorunu nedir? Dairesel kuyruk, deque ve öncelik kuyruğu nedir?",
+  "a": "Kuyruk FIFO (ilk giren ilk çıkar) ilkesiyle çalışır: ekleme arkadan (rear/enqueue), silme önden (front/dequeue) yapılır; işlemler O(1)'dir. Uygulamalar: işletim sisteminde iş/işlemci zamanlama, yazıcı kuyruğu, BFS, ağ paket tamponları, üretici-tüketici problemi.\n\nDizi ile doğrusal kuyruk sorunu: Silindikçe front ilerler, dizinin başında boşalan gözler kullanılamaz; rear dizinin sonuna ulaştığında kuyrukta yer olduğu hâlde 'dolu' görünür (yalancı taşma). Elemanları her silmede kaydırmak ise O(n) maliyetlidir.\n\nDairesel kuyruk (circular queue / ring buffer): İndeksler mod alınarak başa sarılır: rear = (rear + 1) mod N, front = (front + 1) mod N. Boş ve dolu durumlarını ayırt etmek için yaygın çözümler: bir gözü boş bırakmak (boş: front == rear; dolu: (rear + 1) mod N == front, kapasite N−1), ya da ayrı bir eleman sayacı (count) tutmak.\n\nBağlı listeyle kuyruk: front ve rear işaretçileri; ekleme sona, silme baştan, ikisi de O(1); taşma yalnızca bellek bittiğinde olur.\n\nDeque (double-ended queue): Her iki uçtan ekleme ve silme yapılabilir; hem yığın hem kuyruk gibi kullanılabilir. Girişi kısıtlı ve çıkışı kısıtlı türleri vardır. Kayan pencere maksimumu gibi problemlerde kullanılır.\n\nÖncelik kuyruğu (priority queue): Elemanlar önceliğe göre çıkar (en yüksek/en düşük öncelikli önce). Sırasız dizi ile ekleme O(1) çıkarma O(n); sıralı dizi ile ekleme O(n) çıkarma O(1); ikili yığın (heap) ile her ikisi O(log n), bu yüzden standart gerçekleştirim heap'tir. Dijkstra, Prim, Huffman, olay simülasyonu ve işletim sistemi önceliğe dayalı zamanlamada kullanılır.",
+  "points": [
+   "FIFO; enqueue arkadan, dequeue önden, O(1)",
+   "Doğrusal dizi kuyruğunda yalancı taşma sorunu",
+   "Dairesel kuyruk: mod N ile sarma",
+   "Boş: front == rear; dolu: (rear+1) mod N == front (bir göz boş)",
+   "Deque: iki uçtan ekleme/silme",
+   "Öncelik kuyruğu: heap ile O(log n); Dijkstra, Huffman, zamanlama"
+  ],
+  "kw": [
+   "kuyruk",
+   "queue",
+   "FIFO",
+   "dairesel kuyruk",
+   "circular queue",
+   "deque",
+   "öncelik kuyruğu",
+   "priority queue",
+   "ring buffer"
+  ],
+  "life": "Banka sırası kuyruktur: ilk gelen ilk işlem görür. Hastane acil servisi ise öncelik kuyruğudur: geliş sırasına değil, durumun ciddiyetine göre muayene edilirsin.",
+  "mcq": [
+   {
+    "q": "N = 8 boyutlu, bir gözü boş bırakan dairesel kuyrukta front = 3, rear = 2 ise kuyruğun durumu nedir?",
+    "o": [
+     "Dolu",
+     "Boş",
+     "Bir eleman var",
+     "Yarı dolu"
+    ],
+    "e": "(rear + 1) mod 8 = 3 = front → dolu (7 eleman)."
+   },
+   {
+    "q": "İkili yığın (heap) ile gerçekleştirilen öncelik kuyruğunda ekleme ve en yüksek öncelikliyi çıkarma maliyetleri nedir?",
+    "o": [
+     "İkisi de O(log n)",
+     "O(1) ve O(n)",
+     "O(n) ve O(1)",
+     "İkisi de O(1)"
+    ],
+    "e": "Ekleme yukarı kaydırma (sift-up), çıkarma aşağı kaydırma (sift-down) ile ağaç yüksekliği kadar sürer."
+   },
+   {
+    "q": "Her iki uçtan ekleme ve silme yapılabilen veri yapısı hangisidir?",
+    "o": [
+     "Deque",
+     "Stack",
+     "Öncelik kuyruğu",
+     "Dairesel kuyruk"
+    ],
+    "e": "Double-ended queue."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds6",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Ağaç terminolojisini açıklayın. İkili ağacın özellikleri nelerdir? Preorder, inorder, postorder ve seviye sırası dolaşmalarını örnekle gösterin.",
+  "a": "Ağaç, düğümlerden ve kenarlardan oluşan, döngü içermeyen, hiyerarşik, doğrusal olmayan bir veri yapısıdır. n düğümlü ağaçta n−1 kenar vardır.\n\nTerimler: Kök (root): ebeveyni olmayan en üst düğüm. Ebeveyn/çocuk, kardeş (sibling). Yaprak (leaf): çocuğu olmayan düğüm; iç düğüm: en az bir çocuğu olan. Derece (degree): bir düğümün çocuk sayısı. Derinlik (depth): kökten düğüme kenar sayısı. Yükseklik (height): düğümden en uzak yaprağa kenar sayısı; ağacın yüksekliği kökün yüksekliğidir. Seviye (level): kök seviye 0 (bazı kaynaklarda 1). Alt ağaç (subtree), ata (ancestor), torun (descendant).\n\nİkili ağaç: Her düğümün en fazla iki çocuğu (sol, sağ) vardır. Özellikler (kök seviye 0): i'inci seviyede en fazla 2^i düğüm; h yüksekliğindeki ağaçta en fazla 2^(h+1) − 1 düğüm; n düğümlü ağacın en küçük yüksekliği ⌊log₂n⌋; boş olmayan ikili ağaçta yaprak sayısı = derecesi 2 olan düğüm sayısı + 1 (n₀ = n₂ + 1). Türler: dolu/tam (full: her düğüm 0 veya 2 çocuklu), mükemmel (perfect: tüm yapraklar aynı seviyede), tamamlanmış (complete: son seviye hariç dolu, son seviye soldan doldurulmuş; dizide saklanabilir, heap bu yapıdadır), dejenere/çarpık (her düğüm tek çocuklu, bağlı listeye dönüşür).\n\nDolaşmalar (derinlik öncelikli, O(n)): Preorder (Kök-Sol-Sağ): ağacın kopyalanması, prefix ifade. Inorder (Sol-Kök-Sağ): BST'de sıralı çıktı, infix ifade. Postorder (Sol-Sağ-Kök): ağacın silinmesi, postfix ifade, dizin boyutu hesaplama. Seviye sırası (level-order): kuyruk ile BFS.\n\nÖrnek: kök A; A'nın çocukları B, C; B'nin çocukları D, E; C'nin sağ çocuğu F. Preorder: A B D E C F. Inorder: D B E A C F. Postorder: D E B F C A. Seviye sırası: A B C D E F.\n\nInorder ile birlikte preorder veya postorder dolaşması verilirse ikili ağaç tek türlü oluşturulabilir; preorder ve postorder birlikte yeterli değildir (dolu ikili ağaç olmadıkça).",
+  "points": [
+   "Kök, yaprak, derece, derinlik, yükseklik, seviye",
+   "n düğüm → n−1 kenar",
+   "Seviye i'de ≤ 2^i düğüm; h yüksekliğinde ≤ 2^(h+1) − 1",
+   "n₀ = n₂ + 1",
+   "Full, perfect, complete, dejenere ağaçlar",
+   "Preorder K-S-S, inorder S-K-S, postorder S-S-K, level-order kuyruk",
+   "Ağaç oluşturma için inorder + (pre veya post) gerekir"
+  ],
+  "kw": [
+   "ağaç",
+   "tree",
+   "ikili ağaç",
+   "binary tree",
+   "preorder",
+   "inorder",
+   "postorder",
+   "level order",
+   "yaprak",
+   "yükseklik",
+   "dolaşma"
+  ],
+  "life": "Soy ağacı: dede kök, torunlar yapraktır. Bir şirketin organizasyon şemasında herkesi tanıtırken önce müdürü sonra ekibini anlatmak preorder, önce ekipleri sonra müdürü anlatmak postorder'dır.",
+  "mcq": [
+   {
+    "q": "Inorder: D B E A F C G, Preorder: A B D E C F G olan ikili ağacın postorder dolaşması hangisidir?",
+    "o": [
+     "D E B F G C A",
+     "D B E F C G A",
+     "D E B C F G A",
+     "A C G F B E D"
+    ],
+    "e": "Kök A; sol alt ağaç {D,B,E} (kök B), sağ {F,C,G} (kök C). Postorder: D E B F G C A."
+   },
+   {
+    "q": "Yüksekliği 4 olan (kök seviye 0) bir ikili ağaçta en fazla kaç düğüm bulunur?",
+    "o": [
+     "31",
+     "16",
+     "15",
+     "32"
+    ],
+    "e": "2^(h+1) − 1 = 2⁵ − 1 = 31."
+   },
+   {
+    "q": "Bir ikili ağaçta 2 çocuklu 10 düğüm varsa yaprak sayısı kaçtır?",
+    "o": [
+     "11",
+     "10",
+     "20",
+     "9"
+    ],
+    "e": "n₀ = n₂ + 1."
+   }
+  ],
+  "fu": "Bir ikili ağacın yüksekliğini hesaplayan özyinelemeli fonksiyonu nasıl yazarsın?",
+  "fa": "height(null) = −1 (kenar sayısı tanımıyla); height(n) = 1 + max(height(n.sol), height(n.sağ)). Her düğüm bir kez ziyaret edildiği için O(n)."
+ },
+ {
+  "id": "ak_ds7",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "İkili arama ağacında (BST) arama, ekleme ve silme işlemleri nasıl yapılır? Silmenin üç durumunu açıklayın.",
+  "a": "İkili arama ağacı (BST), her düğüm için sol alt ağaçtaki tüm anahtarların düğümden küçük, sağ alt ağaçtakilerin büyük olduğu ikili ağaçtır. Inorder dolaşma anahtarları artan sırada verir.\n\nArama: Kökten başlanır; aranan anahtar düğümden küçükse sola, büyükse sağa gidilir; eşitse bulunur, NULL'a ulaşılırsa yoktur. Minimum en soldaki, maksimum en sağdaki düğümdür.\n\nEkleme: Arama gibi ilerlenir, ulaşılan NULL konumuna yeni yaprak olarak eklenir. Yeni düğüm her zaman yaprak olur.\n\nSilme, üç durum: 1) Silinecek düğüm yaprak: doğrudan kaldırılır, ebeveynin ilgili işaretçisi NULL yapılır. 2) Tek çocuklu: düğüm kaldırılır, çocuğu düğümün yerine (ebeveyne) bağlanır. 3) İki çocuklu: inorder ardılı (sağ alt ağacın en küçüğü) veya inorder öncülü (sol alt ağacın en büyüğü) bulunur; değeri silinecek düğüme kopyalanır ve ardıl/öncül düğüm silinir (ardılın sol çocuğu olmadığı için bu, durum 1 veya 2'ye indirgenir).\n\nKarmaşıklık: Tüm işlemler O(h). Dengeli ağaçta h = O(log n); ancak sıralı veri eklendiğinde ağaç dejenere olur (bağlı listeye döner), h = n − 1 ve işlemler O(n)'e düşer. Rastgele sırada eklenen n anahtar için beklenen yükseklik O(log n)'dir. Bu sorunu çözmek için kendini dengeleyen ağaçlar (AVL, kırmızı-siyah, splay, B-ağacı) kullanılır.\n\nÖrnek: 50, 30, 70, 20, 40, 60, 80 eklenir. 30 silinirse (iki çocuklu) ardılı 40 yerine geçer. 50 (kök) silinirse ardılı 60 köke gelir.",
+  "points": [
+   "Sol < düğüm < sağ; inorder sıralı verir",
+   "Arama/ekleme kökten başlar, karşılaştırarak iner; yeni düğüm yaprak olur",
+   "Silme: yaprak / tek çocuk / iki çocuk",
+   "İki çocuk: inorder ardılı (sağın en küçüğü) veya öncülü ile değiştir",
+   "İşlemler O(h); dengeliyse O(log n), dejenere ise O(n)",
+   "Sıralı veri eklemek ağacı listeye çevirir → AVL / kırmızı-siyah"
+  ],
+  "kw": [
+   "ikili arama ağacı",
+   "BST",
+   "binary search tree",
+   "bst silme",
+   "inorder ardılı",
+   "successor",
+   "dejenere ağaç"
+  ],
+  "life": "Bir kütüphanede kitap ararken 'aradığım numara bu raftan küçükse sola, büyükse sağa' diye ilerlemek BST'dir. Raflar düzensiz dizilmişse (dejenere), tek uzun bir koridorda tüm rafları tek tek dolaşmak zorunda kalırsın.",
+  "mcq": [
+   {
+    "q": "Boş bir BST'ye sırasıyla 10, 20, 30, 40, 50 eklenirse ağacın yüksekliği (kenar sayısı) ne olur?",
+    "o": [
+     "4",
+     "2",
+     "3",
+     "5"
+    ],
+    "e": "Her eleman sağ çocuk olur; ağaç dejenere bir zincire dönüşür."
+   },
+   {
+    "q": "BST'de iki çocuklu bir düğüm silinirken yerine genellikle hangi düğüm konur?",
+    "o": [
+     "Inorder ardılı (sağ alt ağacın en küçüğü)",
+     "Sol çocuğu",
+     "Kök düğüm",
+     "Sağ alt ağacın en büyüğü"
+    ],
+    "e": "Ardıl veya öncül, BST özelliğini koruyan tek uygun adaylardır."
+   },
+   {
+    "q": "Bir BST'nin hangi dolaşması anahtarları artan sırada verir?",
+    "o": [
+     "Inorder",
+     "Preorder",
+     "Postorder",
+     "Level-order"
+    ],
+    "e": "Sol (küçükler) – kök – sağ (büyükler)."
+   }
+  ],
+  "code": "Node* insert(Node* r, int k) {\n    if (!r) return newNode(k);\n    if (k < r->key) r->left  = insert(r->left, k);\n    else if (k > r->key) r->right = insert(r->right, k);\n    return r;\n}\nNode* removeKey(Node* r, int k) {\n    if (!r) return NULL;\n    if (k < r->key) r->left = removeKey(r->left, k);\n    else if (k > r->key) r->right = removeKey(r->right, k);\n    else {\n        if (!r->left)  { Node* t = r->right; free(r); return t; }\n        if (!r->right) { Node* t = r->left;  free(r); return t; }\n        Node* s = r->right; while (s->left) s = s->left;   // ardıl\n        r->key = s->key;\n        r->right = removeKey(r->right, s->key);\n    }\n    return r;\n}"
+ },
+ {
+  "id": "ak_ds8",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "AVL ağacı nedir? Denge faktörü ve rotasyonlar (LL, RR, LR, RL) nasıl çalışır? Kırmızı-siyah ağaçla karşılaştırın.",
+  "a": "AVL ağacı (Adelson-Velsky ve Landis, 1962) ilk kendini dengeleyen ikili arama ağacıdır. Her düğümde denge faktörü BF = yükseklik(sol) − yükseklik(sağ) değeri −1, 0 veya +1 olmalıdır. Bu kural ağacın yüksekliğini en fazla yaklaşık 1,44·log₂n ile sınırlar; arama, ekleme ve silme O(log n)'dir.\n\nEkleme sonrası yeni düğümden köke doğru denge faktörleri güncellenir; |BF| = 2 olan ilk (en derin) düğüm dengesiz düğümdür (z) ve dört durumdan birine göre rotasyon yapılır:\n\nLL durumu (z'nin sol çocuğunun sol alt ağacına ekleme): z etrafında tek sağ rotasyon. RR durumu (sağın sağına): tek sol rotasyon. LR durumu (solun sağına): önce sol çocukta sol rotasyon, sonra z'de sağ rotasyon (çift rotasyon). RL durumu (sağın soluna): önce sağ çocukta sağ rotasyon, sonra z'de sol rotasyon.\n\nEkleme işleminde en fazla bir (tek veya çift) rotasyon ağacı dengeler. Silmede ise dengesizlik köke kadar yayılabilir; O(log n) rotasyon gerekebilir.\n\nÖrnek: 30, 20, 10 eklenince 30'un BF'si +2 (LL) → sağ rotasyon, 20 kök olur. 10, 30, 20 eklenince RL durumu: 30'da sağ, 10'da sol rotasyon → kök 20.\n\nKırmızı-siyah ağaç: Her düğüm kırmızı veya siyahtır; kök ve NIL yapraklar siyah; kırmızı düğümün çocukları siyah (art arda iki kırmızı yok); her düğümden alt yapraklara giden tüm yollarda siyah düğüm sayısı eşittir. Yükseklik ≤ 2·log₂(n+1). AVL daha sıkı dengelidir: arama ağırlıklı işlerde daha hızlıdır. Kırmızı-siyah ağaç ekleme/silmede daha az rotasyon yapar (ekleme en fazla 2, silme en fazla 3): güncelleme ağırlıklı işlerde tercih edilir. Java TreeMap, C++ std::map ve Linux CFS zamanlayıcısı kırmızı-siyah ağaç kullanır.",
+  "points": [
+   "AVL: her düğümde BF = h(sol) − h(sağ) ∈ {−1, 0, 1}",
+   "Yükseklik ≈ 1,44 log n; tüm işlemler O(log n)",
+   "LL → sağ rotasyon, RR → sol rotasyon",
+   "LR → sol + sağ, RL → sağ + sol (çift rotasyon)",
+   "Eklemede tek (veya çift) rotasyon yeter; silmede köke kadar yayılabilir",
+   "Kırmızı-siyah: daha gevşek denge (≤ 2 log n), daha az rotasyon; TreeMap, std::map"
+  ],
+  "kw": [
+   "AVL",
+   "avl ağacı",
+   "denge faktörü",
+   "balance factor",
+   "rotasyon",
+   "rotation",
+   "kırmızı siyah ağaç",
+   "red black tree",
+   "dengeli ağaç"
+  ],
+  "life": "Terazinin kefelerinden biri fazla ağırlaşınca orta direği kaydırıp dengeyi yeniden kurarsın. AVL, her eklemeden sonra kefeler arasında en fazla bir birim fark kalana kadar direği (kökü) döndürür.",
+  "mcq": [
+   {
+    "q": "Boş bir AVL ağacına sırasıyla 10, 20, 30 eklendiğinde hangi rotasyon yapılır ve kök ne olur?",
+    "o": [
+     "Sol rotasyon (RR), kök 20",
+     "Sağ rotasyon (LL), kök 10",
+     "Sol-sağ rotasyon, kök 30",
+     "Rotasyon gerekmez, kök 10"
+    ],
+    "e": "10'un BF'si −2, ekleme sağın sağına: RR durumu, 10 etrafında sol rotasyon."
+   },
+   {
+    "q": "Bir düğümün sol çocuğunun sağ alt ağacına ekleme sonucu oluşan dengesizlik nasıl giderilir?",
+    "o": [
+     "Sol çocukta sol rotasyon, ardından düğümde sağ rotasyon",
+     "Düğümde tek sol rotasyon",
+     "Düğümde tek sağ rotasyon",
+     "Sağ çocukta sağ rotasyon"
+    ],
+    "e": "LR durumu çift rotasyon gerektirir."
+   },
+   {
+    "q": "Kırmızı-siyah ağaçlarla ilgili hangisi YANLIŞTIR?",
+    "o": [
+     "Bir kırmızı düğümün çocuğu kırmızı olabilir",
+     "Kök siyahtır",
+     "Her yoldaki siyah düğüm sayısı eşittir",
+     "Yükseklik O(log n)'dir"
+    ],
+    "e": "Art arda iki kırmızı düğüm bulunamaz."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds9",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "B-ağacı ve B+ ağacı nedir? Neden veritabanı ve dosya sistemlerinde kullanılırlar?",
+  "a": "B-ağacı (Bayer & McCreight, 1972), disk gibi blok erişimli ikincil depolama için tasarlanmış, çok yollu (m-yollu) ve kendini dengeleyen bir arama ağacıdır. Disk erişimi bellek erişiminden binlerce kat yavaş olduğundan, amaç düğüm başına çok anahtar saklayarak ağacın yüksekliğini ve dolayısıyla disk okuma sayısını en aza indirmektir. Bir düğüm genellikle bir disk sayfası (ör. 4–16 KB) boyutundadır.\n\nm dereceli B-ağacı özellikleri: Her düğümün en fazla m çocuğu ve m−1 anahtarı vardır. Kök hariç her iç düğümün en az ⌈m/2⌉ çocuğu vardır (en az yarı dolu). Kökün yaprak değilse en az 2 çocuğu vardır. Tüm yapraklar aynı seviyededir (mükemmel denge). k anahtarlı iç düğümün k+1 çocuğu vardır; düğüm içindeki anahtarlar sıralıdır.\n\nEkleme: Anahtar uygun yaprağa eklenir. Yaprak taşarsa (m anahtar) ortanca anahtar ebeveyne çıkarılır ve düğüm ikiye bölünür (split); bölünme köke kadar yayılabilir. Kök bölünürse ağaç yukarı doğru bir seviye büyür; yani B-ağacı aşağıya değil yukarıya doğru büyür. Silmede eksik dolu düğüm kardeşten ödünç alır (redistribution) veya kardeşle birleşir (merge).\n\nB+ ağacı: Tüm kayıtlar (veya kayıt işaretçileri) yalnızca yapraklarda tutulur; iç düğümler sadece yönlendirme anahtarları içerir. Yapraklar birbirine bağlı liste ile bağlıdır. Avantajları: iç düğümlere daha çok anahtar sığar (daha yüksek fan-out, daha düşük ağaç); aralık sorguları (BETWEEN, ORDER BY) yaprak zinciri üzerinde sıralı taramayla çok verimlidir; her arama yaprağa kadar indiği için arama maliyeti sabittir.\n\nKarmaşıklık: Arama, ekleme, silme O(log_m n) disk erişimi. Örneğin m = 200 ile 3 seviyelik bir ağaç yaklaşık 8 milyon anahtar indeksleyebilir.\n\nKullanım: İlişkisel veritabanlarında (MySQL InnoDB, PostgreSQL, Oracle, SQL Server) varsayılan indeks yapısı B+ ağacıdır; NTFS, ext4 (HTree), HFS+, Btrfs dosya sistemleri de B-ağacı türevleri kullanır.",
+  "points": [
+   "Çok yollu dengeli arama ağacı; disk erişim sayısını azaltmak için",
+   "Düğüm = disk sayfası; düğüm başına çok anahtar → düşük yükseklik",
+   "m derece: ≤ m çocuk, ≥ ⌈m/2⌉ çocuk (kök hariç), tüm yapraklar aynı seviye",
+   "Taşmada ortanca yukarı çıkar, düğüm bölünür; ağaç yukarı büyür",
+   "B+: veri yalnızca yapraklarda, yapraklar bağlı → aralık sorguları hızlı",
+   "Veritabanı indeksleri ve dosya sistemleri"
+  ],
+  "kw": [
+   "B ağacı",
+   "B-tree",
+   "B+ ağacı",
+   "B+ tree",
+   "çok yollu ağaç",
+   "indeks",
+   "disk erişimi",
+   "split",
+   "bölünme"
+  ],
+  "life": "Ansiklopedi cilt sırtları 'A–Ç, D–G, …' gibi aralıklar gösterir; önce doğru cildi, sonra içindeki doğru sayfayı bulursun. Kitap kitap değil cilt cilt (blok blok) aradığın için az adımda sonuca ulaşırsın.",
+  "mcq": [
+   {
+    "q": "B-ağaçlarının veritabanı indekslerinde tercih edilmesinin temel nedeni nedir?",
+    "o": [
+     "Yüksek dallanma sayesinde disk erişim (blok okuma) sayısını azaltmaları",
+     "Bellekte ikili ağaçtan daha az yer kaplamaları",
+     "Hash tablosundan daha hızlı eşitlik araması yapmaları",
+     "Hiç rotasyon/bölünme gerektirmemeleri"
+    ],
+    "e": "Her düğüm bir disk sayfasıdır; yükseklik O(log_m n) olur."
+   },
+   {
+    "q": "B+ ağacını B-ağacından ayıran özellik hangisidir?",
+    "o": [
+     "Verilerin yalnızca yapraklarda tutulması ve yaprakların birbirine bağlı olması",
+     "Yaprakların farklı seviyelerde olabilmesi",
+     "Her düğümün en fazla iki çocuğu olması",
+     "Dengeleme yapılmaması"
+    ],
+    "e": "Bu yapı aralık sorgularını sıralı yaprak taramasıyla verimli kılar."
+   },
+   {
+    "q": "5 dereceli bir B-ağacında kök dışındaki bir iç düğümün en az kaç çocuğu olmalıdır?",
+    "o": [
+     "3",
+     "2",
+     "5",
+     "4"
+    ],
+    "e": "⌈m/2⌉ = ⌈5/2⌉ = 3."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds10",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Heap (yığın ağacı) nedir? Dizi ile nasıl gösterilir? Heapify, build-heap ve heapsort işlemlerini açıklayın.",
+  "a": "İkili heap, tamamlanmış (complete) ikili ağaç olup heap özelliğini sağlar: max-heap'te her düğüm çocuklarından büyük veya eşittir (kök en büyük), min-heap'te küçük veya eşittir (kök en küçük). BST'den farklı olarak kardeşler arasında sıralama yoktur.\n\nDizi gösterimi: Tamamlanmış ağaç olduğu için işaretçi gerekmez. 0 tabanlı indekste i düğümünün sol çocuğu 2i + 1, sağ çocuğu 2i + 2, ebeveyni ⌊(i − 1)/2⌋. 1 tabanlıda sol 2i, sağ 2i + 1, ebeveyn ⌊i/2⌋. Yapraklar ⌊n/2⌋ .. n−1 indekslerindedir (0 tabanlı).\n\nEkleme: Eleman dizinin sonuna eklenir ve ebeveyniyle karşılaştırılarak heap özelliği sağlanana kadar yukarı taşınır (sift-up / percolate up): O(log n).\n\nKökü silme (extract-max/min): Kök alınır, son eleman köke konur ve büyük çocuğuyla (max-heap) yer değiştirilerek aşağı kaydırılır (heapify / sift-down): O(log n).\n\nBuild-heap: Diziyi heap'e dönüştürmek için son iç düğümden (⌊n/2⌋ − 1) köke doğru her düğüme heapify uygulanır. Ardışık ekleme O(n log n) gibi görünse de, düğümlerin çoğu alt seviyelerde ve kısa mesafede kaydığı için toplam maliyet Σ (n/2^(h+1))·O(h) = O(n)'dir.\n\nHeapsort: Build-max-heap (O(n)); sonra n−1 kez kök ile son eleman yer değiştirilir, heap boyutu bir azaltılır ve kökte heapify yapılır. Her durumda O(n log n), yerinde (O(1) ek bellek), kararlı değildir. Ortalamada quicksort'tan yavaş olsa da en kötü durum garantisi vardır.\n\nUygulamalar: öncelik kuyruğu, Dijkstra/Prim, k en büyük elemanı bulma, birleştirilmiş k sıralı liste, işletim sistemi zamanlayıcıları, medyan akışı (iki heap).",
+  "points": [
+   "Tamamlanmış ikili ağaç + heap özelliği (max/min)",
+   "Dizi: sol 2i+1, sağ 2i+2, ebeveyn ⌊(i−1)/2⌋ (0 tabanlı)",
+   "Ekleme sift-up, kök silme sift-down: O(log n)",
+   "Build-heap aşağıdan yukarı heapify ile O(n)",
+   "Heapsort: O(n log n) her durumda, yerinde, kararsız",
+   "Uygulama: öncelik kuyruğu, Dijkstra, top-k"
+  ],
+  "kw": [
+   "heap",
+   "yığın ağacı",
+   "max heap",
+   "min heap",
+   "heapify",
+   "heapsort",
+   "yığın sıralaması",
+   "build heap",
+   "öncelik kuyruğu"
+  ],
+  "life": "Bir spor turnuvası tablosunda her maçın galibi bir üst tura çıkar; en tepede (kökte) şampiyon yani en güçlü takım vardır. Ama aynı turda yan yana duran iki takımdan hangisinin daha güçlü olduğunu tablo söylemez.",
+  "mcq": [
+   {
+    "q": "0 tabanlı dizi ile gösterilen bir heap'te indeks 7'deki düğümün ebeveyni hangi indekstedir?",
+    "o": [
+     "3",
+     "4",
+     "2",
+     "6"
+    ],
+    "e": "⌊(7 − 1)/2⌋ = 3."
+   },
+   {
+    "q": "n elemanlı sırasız bir diziden aşağıdan yukarıya heapify ile heap oluşturmanın zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n)",
+     "O(n log n)",
+     "O(log n)",
+     "O(n²)"
+    ],
+    "e": "Yüksekliği h olan düğüm sayısı n/2^(h+1) civarındadır; toplam doğrusal."
+   },
+   {
+    "q": "[90, 70, 80, 40, 50, 60] bir max-heap'tir. Kök silinip heapify yapıldığında dizi ne olur?",
+    "o": [
+     "[80, 70, 60, 40, 50]",
+     "[70, 80, 60, 40, 50]",
+     "[80, 60, 70, 40, 50]",
+     "[60, 70, 80, 40, 50]"
+    ],
+    "e": "60 köke gelir; büyük çocuk 80 ile yer değiştirir; 60'ın çocuğu yok (indeks 2'nin çocukları 5,6 boyut dışında)."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds11",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Hash (karma) fonksiyonları ve çakışma çözüm yöntemlerini açıklayın: zincirleme, doğrusal sondalama, karesel sondalama, çift hash. Yük faktörü nedir?",
+  "a": "Hash tablosu, anahtarı bir hash fonksiyonu h(k) ile tablo indeksine dönüştürerek ortalama O(1) ekleme, silme ve arama sağlar. İyi bir hash fonksiyonu hızlı hesaplanmalı, anahtarları tabloya düzgün (uniform) dağıtmalı ve deterministik olmalıdır.\n\nHash fonksiyonları: Bölme yöntemi h(k) = k mod m; m'nin 2'nin kuvvetine yakın olmayan bir asal sayı seçilmesi önerilir. Çarpma yöntemi h(k) = ⌊m · (k·A mod 1)⌋, 0 < A < 1 (Knuth önerisi A ≈ (√5 − 1)/2); m seçimi kritik değildir. Diğerleri: orta kare (mid-square), katlama (folding), evrensel hash (rastgele seçilen fonksiyon ailesi).\n\nÇakışma (collision), iki farklı anahtarın aynı indekse düşmesidir; güvercin yuvası ilkesi gereği kaçınılmazdır.\n\nAyrı zincirleme (separate chaining): Her gözde bir bağlı liste tutulur; çakışan anahtarlar listeye eklenir. Tablo dolmaz; α > 1 olabilir. Başarısız arama ortalama Θ(1 + α).\n\nAçık adresleme (open addressing): Tüm anahtarlar tablonun kendi içinde tutulur; çakışmada sondalama dizisiyle boş göz aranır (α ≤ 1). Doğrusal sondalama h(k, i) = (h'(k) + i) mod m: basit, cache dostu ama birincil kümelenme (primary clustering) oluşur. Karesel sondalama h(k, i) = (h'(k) + c₁i + c₂i²) mod m: birincil kümelenmeyi azaltır, ikincil kümelenme (aynı başlangıçlı anahtarlar aynı diziyi izler) oluşur; m asal ve α < 0,5 ise boş göz bulunması garanti edilir. Çift hash h(k, i) = (h₁(k) + i·h₂(k)) mod m: h₂(k) ≠ 0 olmalı ve m ile aralarında asal olmalı (örn. h₂(k) = R − (k mod R), R < m asal); kümelenmeyi en iyi önleyen yöntemdir. Açık adreslemede silme işleminde göz 'silindi' (tombstone) olarak işaretlenir; doğrudan boşaltılırsa arama zinciri kopar.\n\nYük faktörü α = n/m (eleman sayısı / tablo boyutu). α büyüdükçe performans düşer; açık adreslemede başarısız arama beklenen sonda sayısı yaklaşık 1/(1 − α). Eşik aşıldığında (ör. α > 0,75) tablo büyütülür ve tüm anahtarlar yeniden hash'lenir (rehashing), amortize O(1).\n\nÖrnek: m = 7, h(k) = k mod 7, doğrusal sondalama, sırasıyla 50, 700, 76, 85, 92: 50 → 1; 700 → 0; 76 → 6; 85 → 1 dolu → 2; 92 → 1 dolu, 2 dolu → 3.",
+  "points": [
+   "h(k) ile indeks; ortalama O(1)",
+   "Bölme: k mod m (m asal); çarpma: ⌊m(kA mod 1)⌋",
+   "Zincirleme: göz başına liste, α > 1 olabilir",
+   "Doğrusal sondalama: birincil kümelenme",
+   "Karesel: ikincil kümelenme; çift hash en iyi dağılım",
+   "Açık adreslemede silmede tombstone",
+   "Yük faktörü α = n/m; eşik aşınca rehash"
+  ],
+  "kw": [
+   "hash",
+   "karma tablosu",
+   "hash table",
+   "çakışma",
+   "collision",
+   "zincirleme",
+   "chaining",
+   "doğrusal sondalama",
+   "linear probing",
+   "karesel sondalama",
+   "çift hash",
+   "double hashing",
+   "yük faktörü",
+   "load factor"
+  ],
+  "life": "Otoparkta plaka numarasına göre park yeri atanır (hash). Yerin doluysa bir sonraki boş yere geçersin (doğrusal sondalama); ya da her park yerinde birden fazla aracın sıralandığı uzun bir şerit vardır (zincirleme).",
+  "mcq": [
+   {
+    "q": "m = 10, h(k) = k mod 10 ve doğrusal sondalama kullanılan boş tabloya sırasıyla 12, 22, 32, 13 eklenirse 13 hangi indekse yerleşir?",
+    "o": [
+     "5",
+     "3",
+     "4",
+     "6"
+    ],
+    "e": "12 → 2, 22 → 3, 32 → 4; 13 → 3 dolu, 4 dolu → 5. Birincil kümelenmeye iyi bir örnek."
+   },
+   {
+    "q": "Açık adreslemede bir anahtar silinirken göz neden doğrudan 'boş' yapılmaz?",
+    "o": [
+     "Sonraki anahtarların arama zinciri kopacağı için",
+     "Bellek sızıntısı oluşacağı için",
+     "Hash fonksiyonu değişeceği için",
+     "Yük faktörü 1'i aşacağı için"
+    ],
+    "e": "Arama boş göz görünce durur; sonraki sondalardaki anahtarlar bulunamaz. 'Silindi' işareti kullanılır."
+   },
+   {
+    "q": "Doğrusal sondalamanın neden olduğu temel sorun hangisidir?",
+    "o": [
+     "Birincil kümelenme",
+     "İkincil kümelenme",
+     "Yığın taşması",
+     "Yük faktörünün 1'i aşması"
+    ],
+    "e": "Dolu gözler art arda blok oluşturur, bloğa düşen her anahtar bloğu büyütür."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds12",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Graf terminolojisini ve gösterim yöntemlerini (komşuluk matrisi, komşuluk listesi, kenar listesi) karşılaştırın. Euler ve Hamilton yolu nedir?",
+  "a": "Graf G = (V, E), düğümler (köşe, vertex) kümesi V ve bunları bağlayan kenarlar (edge) kümesi E'den oluşur.\n\nTerimler: Yönlü (directed) / yönsüz graf. Ağırlıklı graf: kenarların maliyeti var. Derece: yönsüzde bir düğüme bağlı kenar sayısı; yönlüde giriş (in-degree) ve çıkış (out-degree) derecesi. El sıkışma lemması: Σ derece = 2|E|, dolayısıyla tek dereceli düğüm sayısı çifttir. Yol (path), çevrim (cycle). Bağlı (connected) graf: her düğüm çifti arasında yol var; yönlüde güçlü bağlı (strongly connected). Tam (complete) graf Kₙ: n(n−1)/2 kenar. Seyrek graf E ≈ V, yoğun graf E ≈ V². Ağaç: bağlı ve döngüsüz graf. İki parçalı (bipartite) graf: düğümler, kenarlar yalnızca iki küme arasında olacak şekilde ayrılabilir (tek uzunluklu çevrim yoktur). DAG: yönlü döngüsüz graf.\n\nKomşuluk matrisi: V×V matris; A[i][j] = 1 (veya ağırlık) kenar varsa. Bellek O(V²); kenar sorgusu O(1); bir düğümün komşularını dolaşmak O(V). Yönsüz grafta simetriktir. Yoğun graflar için uygundur.\n\nKomşuluk listesi: Her düğüm için komşularının listesi. Bellek O(V + E); kenar sorgusu O(derece); komşuları dolaşmak O(derece). Seyrek graflar ve BFS/DFS için standarttır.\n\nKenar listesi: (u, v, w) üçlülerinin listesi; O(E) bellek; Kruskal ve Bellman-Ford için uygundur. Ayrıca geliş (incidence) matrisi V×E.\n\nEuler yolu: Her kenardan tam bir kez geçen yol; Euler çevrimi başlangıca döner. Bağlı yönsüz grafta Euler çevrimi ⇔ tüm düğümlerin derecesi çift; Euler yolu ⇔ tam olarak 0 veya 2 tek dereceli düğüm. Königsberg köprüleri problemi (Euler, 1736) graf kuramının başlangıcıdır. Polinom zamanda (Fleury, Hierholzer O(E)) bulunur.\n\nHamilton yolu: Her düğümden tam bir kez geçen yol; Hamilton çevrimi başlangıca döner. Belirlenmesi NP-tamdır; gezgin satıcı problemi en kısa Hamilton çevrimini arar.",
+  "points": [
+   "G = (V, E); yönlü/yönsüz, ağırlıklı",
+   "Σ derece = 2|E|; Kₙ'de n(n−1)/2 kenar",
+   "Matris: O(V²) bellek, kenar sorgusu O(1); yoğun graf",
+   "Liste: O(V+E) bellek; seyrek graf, BFS/DFS",
+   "Euler: her kenar bir kez; çevrim ⇔ tüm dereceler çift",
+   "Hamilton: her düğüm bir kez; NP-tam"
+  ],
+  "kw": [
+   "graf",
+   "graph",
+   "komşuluk matrisi",
+   "adjacency matrix",
+   "komşuluk listesi",
+   "adjacency list",
+   "euler yolu",
+   "hamilton yolu",
+   "derece",
+   "iki parçalı graf",
+   "bipartite"
+  ],
+  "life": "Metro haritası bir graftır: istasyonlar düğüm, raylar kenar. Tüm hatları bir kez gezen müfettiş Euler yolu, tüm istasyonlara birer kez uğrayan turist Hamilton yolu arıyor.",
+  "mcq": [
+   {
+    "q": "10 düğümlü tam (complete) yönsüz grafta kaç kenar vardır?",
+    "o": [
+     "45",
+     "90",
+     "100",
+     "10"
+    ],
+    "e": "n(n−1)/2 = 10·9/2 = 45."
+   },
+   {
+    "q": "Bağlı yönsüz bir grafta Euler çevrimi bulunması için gerek ve yeter koşul nedir?",
+    "o": [
+     "Tüm düğümlerin derecesinin çift olması",
+     "Tüm düğümlerin derecesinin tek olması",
+     "Grafın tam graf olması",
+     "Tam olarak iki tek dereceli düğüm olması"
+    ],
+    "e": "İki tek dereceli düğüm varsa Euler yolu (çevrim değil) vardır."
+   },
+   {
+    "q": "Seyrek (E ≪ V²) bir graf için bellek açısından en uygun gösterim hangisidir?",
+    "o": [
+     "Komşuluk listesi",
+     "Komşuluk matrisi",
+     "Geliş matrisi",
+     "İki boyutlu dizi"
+    ],
+    "e": "Komşuluk listesi O(V + E) yer kaplar."
+   }
+  ]
+ },
+ {
+  "id": "ak_ds13",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Özyineleme (recursion) ve yığın ilişkisini açıklayın. Özyinelemeli ve yinelemeli (iterative) çözümleri faktöriyel, Fibonacci ve Hanoi kuleleri örnekleriyle karşılaştırın.",
+  "a": "Özyineleme, bir fonksiyonun kendini daha küçük bir girdiyle çağırmasıdır. İki bileşeni vardır: temel durum (base case): özyinelemenin durduğu, doğrudan çözülen durum; özyinelemeli durum: problemin daha küçük örneğine indirgenmesi. Temel durum yoksa veya ulaşılamıyorsa sonsuz özyineleme ve yığın taşması (stack overflow) oluşur.\n\nÇalışma zamanı yığını: Her çağrı için çağrı yığınına bir aktivasyon kaydı (stack frame) itilir: parametreler, yerel değişkenler, dönüş adresi. Çağrı bitince kayıt çekilir. Bu yüzden özyineleme derinliği d ise bellek O(d)'dir. Her özyinelemeli algoritma açık bir yığın kullanılarak yinelemeli hâle getirilebilir.\n\nFaktöriyel: n! = n·(n−1)!, 0! = 1. Özyinelemeli O(n) zaman, O(n) yığın belleği; yinelemeli döngüyle O(1) bellek. Kuyruk özyinelemesi (tail recursion): özyinelemeli çağrı fonksiyonun son işlemiyse bazı derleyiciler bunu döngüye çevirerek yığın kullanımını O(1)'e indirir.\n\nFibonacci: F(n) = F(n−1) + F(n−2), F(0) = 0, F(1) = 1. Naif özyineleme aynı alt problemleri defalarca hesaplar: O(φⁿ) ≈ O(1,618ⁿ) zaman. Memoization veya yinelemeli çözüm O(n) zaman; matris üssü yöntemiyle O(log n).\n\nHanoi kuleleri: n diski A'dan C'ye B'yi kullanarak taşımak: n−1 diski A'dan B'ye, en büyük diski A'dan C'ye, n−1 diski B'den C'ye. T(n) = 2T(n−1) + 1 → 2ⁿ − 1 hamle.\n\nÖzyinelemenin avantajı: ağaç dolaşma, böl ve fethet, geri izleme gibi doğası özyinelemeli problemlerde kısa ve anlaşılır kod. Dezavantajı: çağrı maliyeti, yığın belleği ve taşma riski. Doğrudan (A → A) ve dolaylı (A → B → A) özyineleme türleri vardır.",
+  "points": [
+   "Temel durum + özyinelemeli durum",
+   "Her çağrı yığına aktivasyon kaydı iter; derinlik d → O(d) bellek",
+   "Temel durum eksikse stack overflow",
+   "Kuyruk özyinelemesi döngüye çevrilebilir",
+   "Naif Fibonacci O(φⁿ); memoization ile O(n)",
+   "Hanoi: 2ⁿ − 1 hamle"
+  ],
+  "kw": [
+   "özyineleme",
+   "recursion",
+   "temel durum",
+   "base case",
+   "stack overflow",
+   "fibonacci",
+   "faktöriyel",
+   "hanoi kuleleri",
+   "kuyruk özyinelemesi",
+   "tail recursion"
+  ],
+  "life": "İç içe Rus bebekleri (matruşka): her bebeği açınca içinden daha küçüğü çıkar; en küçük, açılamayan bebek temel durumdur. Açtığın bebekleri masaya sırayla dizersin, sonra ters sırayla kapatırsın; o masa çağrı yığınıdır.",
+  "mcq": [
+   {
+    "q": "5 diskli Hanoi kuleleri problemi en az kaç hamlede çözülür?",
+    "o": [
+     "31",
+     "25",
+     "32",
+     "15"
+    ],
+    "e": "2⁵ − 1 = 31."
+   },
+   {
+    "q": "Naif özyinelemeli Fibonacci fonksiyonunun zaman karmaşıklığı hangisidir?",
+    "o": [
+     "Üstel, O(φⁿ)",
+     "O(n)",
+     "O(n²)",
+     "O(log n)"
+    ],
+    "e": "Her çağrı iki çağrı daha üretir ve alt problemler tekrar tekrar hesaplanır."
+   },
+   {
+    "q": "Özyinelemeli fonksiyon çağrılarında yerel değişkenler ve dönüş adresi nerede saklanır?",
+    "o": [
+     "Çağrı yığınında (stack)",
+     "Heap bölgesinde",
+     "Kuyrukta",
+     "Kayıt dosyasında"
+    ],
+    "e": "Her çağrı için bir aktivasyon kaydı (stack frame) oluşturulur."
+   }
+  ],
+  "code": "int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n\nvoid hanoi(int n, char from, char via, char to) {\n    if (n == 0) return;                 // temel durum\n    hanoi(n - 1, from, to, via);\n    printf(\"%d. disk: %c -> %c\\n\", n, from, to);\n    hanoi(n - 1, via, from, to);\n}"
+ },
+ {
+  "id": "ak_ds14",
+  "cat": "Veri Yapıları",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 1,
+  "q": "Seyrek matris nedir, nasıl saklanır? Ayrık küme (Union-Find) ve sonek (suffix) / önek (trie) ağaçları gibi özel veri yapılarına örnek verin.",
+  "a": "Seyrek matris (sparse matrix), elemanlarının büyük çoğunluğu sıfır olan matristir. Tüm elemanları iki boyutlu dizide tutmak bellek ve işlem israfıdır. Saklama yöntemleri: Üçlü (koordinat, COO) gösterim: yalnızca sıfırdan farklı elemanlar (satır, sütun, değer) olarak listelenir; ilk satırda genellikle (satır sayısı, sütun sayısı, eleman sayısı) tutulur. CSR (sıkıştırılmış satır): değerler, sütun indeksleri ve her satırın başlangıç konumunu gösteren satır işaretçisi dizisi; matris-vektör çarpımında çok verimlidir. Bağlı liste gösterimi (her satır/sütun için listeler, ortogonal liste). Seyrek matrisin devriği (transpose) üçlü gösterimde satır ve sütun değerleri yer değiştirilip satıra göre yeniden sıralanarak yapılır. Kullanım: sonlu eleman analizleri, graf komşuluk matrisleri, öneri sistemleri, metin-terim matrisleri.\n\nAyrık küme (disjoint set / Union-Find): Kesişmeyen kümeler topluluğunu yönetir. MakeSet, Find (temsilciyi bul) ve Union (iki kümeyi birleştir) işlemleri. Ağaç ormanıyla gerçekleştirilir; rank'e göre birleştirme ve yol sıkıştırma ile işlem başına amortize O(α(n)). Kullanım: Kruskal, bağlı bileşenler, döngü tespiti, görüntü bölütleme.\n\nTrie (önek ağacı): Her kenar bir karakteri temsil eder; kökten bir düğüme giden yol bir öneki oluşturur. m uzunluklu kelimenin aranması/eklenmesi O(m), tablodaki kelime sayısından bağımsız. Otomatik tamamlama, yazım denetimi, IP yönlendirme (en uzun önek eşleşmesi) için kullanılır. Sonek ağacı (suffix tree): bir metnin tüm soneklerini içeren sıkıştırılmış trie; desen arama O(m), en uzun tekrar eden alt dizgi; biyoinformatikte yaygın. Sonek dizisi (suffix array) daha az bellekle benzer işlevi görür.\n\nDiğer özel yapılar: atlamalı liste (skip list: olasılıksal, beklenen O(log n)), Bloom filtresi (olasılıksal üyelik testi; yanlış pozitif olabilir, yanlış negatif olmaz), segment ağacı ve Fenwick ağacı (aralık sorguları O(log n)).",
+  "points": [
+   "Seyrek matris: çoğu eleman sıfır; üçlü (COO), CSR, bağlı liste gösterimi",
+   "Union-Find: Find/Union; rank + yol sıkıştırma → α(n)",
+   "Trie: önek ağacı, arama O(kelime uzunluğu); otomatik tamamlama",
+   "Sonek ağacı/dizisi: metin arama, biyoinformatik",
+   "Skip list, Bloom filtresi (yanlış pozitif olur, negatif olmaz), segment ağacı"
+  ],
+  "kw": [
+   "seyrek matris",
+   "sparse matrix",
+   "union find",
+   "ayrık küme",
+   "trie",
+   "önek ağacı",
+   "suffix tree",
+   "sonek ağacı",
+   "skip list",
+   "bloom filtresi"
+  ],
+  "life": "Bir apartmanın 100 dairesinden sadece 3'ünde kedi varsa, 100 satırlık bir liste yerine 'Daire 5, 23, 71: kedi var' yazmak seyrek matris saklamasıdır.",
+  "mcq": [
+   {
+    "q": "Seyrek bir matrisin üçlü (triplet) gösteriminde ne saklanır?",
+    "o": [
+     "Yalnızca sıfırdan farklı elemanların satır, sütun ve değeri",
+     "Tüm elemanlar satır öncelikli olarak",
+     "Yalnızca köşegen elemanlar",
+     "Sıfır olan elemanların konumları"
+    ],
+    "e": "Böylece bellek O(sıfır olmayan eleman sayısı) olur."
+   },
+   {
+    "q": "Bloom filtresi için hangisi doğrudur?",
+    "o": [
+     "Yanlış pozitif verebilir, yanlış negatif vermez",
+     "Yanlış negatif verebilir, yanlış pozitif vermez",
+     "Her zaman kesin sonuç verir",
+     "Eleman silmeyi doğrudan destekler"
+    ],
+    "e": "Bit dizisinde tüm bitler 1 ise 'muhtemelen var' der; bir bit 0 ise kesinlikle yoktur."
+   }
+  ]
+ }
+]

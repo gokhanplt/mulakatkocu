@@ -1,0 +1,929 @@
+[
+ {
+  "id": "ak_al1",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Algoritma nedir? Bir algoritmanın taşıması gereken özellikler nelerdir? Algoritma nasıl ifade edilir (sözde kod, akış şeması)?",
+  "a": "Algoritma, bir problemi çözmek için izlenecek, sonlu sayıda, açık ve kesin tanımlı adımlar dizisidir. Kelime, 9. yüzyıl matematikçisi Harezmî'nin adının Latinceleşmiş hâlinden gelir.\n\nKnuth'a göre bir algoritmanın beş temel özelliği vardır: Sonluluk (finiteness): belirli sayıda adımdan sonra mutlaka sonlanmalıdır. Kesinlik (definiteness): her adım açık ve tek anlamlı olmalıdır. Giriş (input): sıfır veya daha fazla girdi alır. Çıkış (output): en az bir sonuç üretir. Etkinlik (effectiveness): her adım temel, uygulanabilir ve sonlu sürede yapılabilir olmalıdır. Bunlara ek olarak genellik (aynı türden tüm problemlere uygulanabilirlik) ve doğruluk da aranır.\n\nAlgoritmalar üç yolla ifade edilir: Doğal dil ile adım adım yazım; sözde kod (pseudocode): programlama diline yakın ama dilden bağımsız, yapılandırılmış ifade; akış şeması (flowchart): standart sembollerle görsel gösterim. Akış şemasında elips/oval başla-bitir, paralelkenar giriş/çıkış, dikdörtgen işlem, eşkenar dörtgen karar (koşul), oklar akış yönü, küçük daire bağlantı noktası için kullanılır.\n\nYapısal programlamaya göre her algoritma üç temel kontrol yapısıyla yazılabilir (Böhm-Jacopini teoremi): sıralı (sequence), seçim (if/else, switch) ve tekrar (döngü).",
+  "points": [
+   "Sonlu, açık ve kesin adımlar dizisi",
+   "Özellikler: sonluluk, kesinlik, giriş, çıkış, etkinlik",
+   "İfade: doğal dil, sözde kod, akış şeması",
+   "Akış şeması: oval başla/bitir, paralelkenar G/Ç, dikdörtgen işlem, eşkenar dörtgen karar",
+   "Böhm-Jacopini: sıra, seçim, tekrar yeterlidir"
+  ],
+  "kw": [
+   "algoritma",
+   "akış şeması",
+   "flowchart",
+   "sözde kod",
+   "pseudocode",
+   "sonluluk",
+   "Böhm-Jacopini"
+  ],
+  "life": "Yemek tarifi bir algoritmadır: malzemeler girdi, yemek çıktı; 'biraz tuz' yazan tarif kesinlik özelliğini bozar, 'pişene kadar karıştır' ama pişmeyen yemek sonluluğu bozar.",
+  "mcq": [
+   {
+    "q": "Akış şemasında karar (koşul) adımı hangi sembolle gösterilir?",
+    "o": [
+     "Eşkenar dörtgen",
+     "Paralelkenar",
+     "Dikdörtgen",
+     "Elips"
+    ],
+    "e": "Eşkenar dörtgen karar/koşul; paralelkenar giriş-çıkış; dikdörtgen işlem; elips başla-bitir."
+   },
+   {
+    "q": "Belirli sayıda adım sonunda mutlaka bitmesi algoritmanın hangi özelliğidir?",
+    "o": [
+     "Sonluluk",
+     "Kesinlik",
+     "Etkinlik",
+     "Genellik"
+    ],
+    "e": "Sonluluk (finiteness): algoritma sonsuz döngüye girmeden sonlanmalıdır."
+   },
+   {
+    "q": "Böhm-Jacopini teoremine göre her algoritma hangi üç yapıyla yazılabilir?",
+    "o": [
+     "Sıra, seçim, tekrar",
+     "Sıra, goto, özyineleme",
+     "Seçim, fonksiyon, dizi",
+     "Giriş, işlem, çıkış"
+    ],
+    "e": "Yapısal programlamanın temeli: sequence, selection, iteration."
+   }
+  ],
+  "fu": "Bir sayının asal olup olmadığını bulan algoritmanın sözde kodunu yazar mısın?",
+  "fa": "n<2 ise asal değil. i=2'den √n'e kadar: n mod i = 0 ise asal değil, dur. Döngü bitti ise asal. √n'e kadar bakmak yeter çünkü n=a·b ise çarpanlardan biri √n'den küçük veya eşittir; karmaşıklık O(√n)."
+ },
+ {
+  "id": "ak_al2",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Asimptotik notasyonları (O, Ω, Θ, o, ω) formal tanımlarıyla açıklayın. En iyi, ortalama ve en kötü durum analizi nedir?",
+  "a": "Asimptotik notasyonlar, girdi boyutu n sonsuza giderken fonksiyonların büyüme hızını karşılaştırır.\n\nBüyük-O (üst sınır): f(n) = O(g(n)) ⇔ ∃ c > 0 ve n₀ öyle ki ∀ n ≥ n₀ için 0 ≤ f(n) ≤ c·g(n). Büyük-Omega (alt sınır): f(n) = Ω(g(n)) ⇔ ∃ c > 0, n₀ öyle ki ∀ n ≥ n₀ için f(n) ≥ c·g(n) ≥ 0. Teta (sıkı sınır): f(n) = Θ(g(n)) ⇔ ∃ c₁, c₂ > 0, n₀ öyle ki c₁·g(n) ≤ f(n) ≤ c₂·g(n); yani hem O hem Ω. Küçük-o: her c > 0 için f(n) < c·g(n) (kesin üstten, sıkı olmayan), limit f/g = 0. Küçük-omega: her c için f(n) > c·g(n), limit f/g = ∞.\n\nÖrnek: f(n) = 3n² + 5n + 2 için c = 4, n₀ = 6 seçilirse 3n² + 5n + 2 ≤ 4n² sağlanır, dolayısıyla O(n²); ayrıca Ω(n²) olduğundan Θ(n²). Aynı f için O(n³) de doğrudur ama sıkı değildir; f = o(n³).\n\nDurum analizi: En kötü durum (worst case) belirli bir n için en fazla adım; garanti verdiği için en çok kullanılan ölçüdür. En iyi durum (best case) en az adım; örneğin insertion sort sıralı dizide Θ(n). Ortalama durum (average case) tüm girdiler üzerinde (genellikle eşit olasılık varsayımıyla) beklenen adım sayısıdır. Not: O, Ω, Θ notasyonları durumlardan bağımsızdır; 'en kötü durumu O(n²)' gibi her duruma ayrı ayrı uygulanabilir.\n\nSık kullanılan limit testi: lim f(n)/g(n) = sabit (>0) ise Θ, 0 ise o (dolayısıyla O), ∞ ise ω (dolayısıyla Ω).",
+  "points": [
+   "O: üst sınır, f ≤ c·g (n ≥ n₀)",
+   "Ω: alt sınır, f ≥ c·g",
+   "Θ: hem O hem Ω, sıkı sınır",
+   "o ve ω: sıkı olmayan (kesin) sınırlar, limit 0 / ∞",
+   "Worst case garanti verir; best, average ayrı analizlerdir",
+   "Limit testi ile sınıf belirleme"
+  ],
+  "kw": [
+   "asimptotik",
+   "big o",
+   "omega",
+   "theta",
+   "küçük o",
+   "en kötü durum",
+   "ortalama durum",
+   "worst case"
+  ],
+  "life": "Bir yolculuk için 'en fazla 3 saat sürer' demek O, 'en az 2 saat sürer' demek Ω, 'yaklaşık 2-3 saat arası' demek Θ gibidir.",
+  "mcq": [
+   {
+    "q": "f(n) = 5n³ + 2n log n + 7 için aşağıdakilerden hangisi YANLIŞTIR?",
+    "o": [
+     "f(n) = O(n²)",
+     "f(n) = Θ(n³)",
+     "f(n) = O(n⁴)",
+     "f(n) = Ω(n²)"
+    ],
+    "e": "Baskın terim n³ olduğundan f, n² ile üstten sınırlanamaz; O(n⁴) ve Ω(n²) doğru (sıkı değil)."
+   },
+   {
+    "q": "lim(n→∞) f(n)/g(n) = 0 ise hangisi kesinlikle doğrudur?",
+    "o": [
+     "f(n) = o(g(n))",
+     "f(n) = Θ(g(n))",
+     "f(n) = Ω(g(n))",
+     "g(n) = O(f(n))"
+    ],
+    "e": "Limit 0 ise f, g'den kesin olarak yavaş büyür: küçük-o; dolayısıyla O da sağlanır ama Θ sağlanmaz."
+   },
+   {
+    "q": "Insertion sort'un en iyi durum karmaşıklığı nedir?",
+    "o": [
+     "Θ(n)",
+     "Θ(n log n)",
+     "Θ(n²)",
+     "Θ(1)"
+    ],
+    "e": "Dizi zaten sıralıysa her eleman tek karşılaştırmayla yerinde kalır: n-1 karşılaştırma."
+   }
+  ],
+  "fu": "log(n!) hangi asimptotik sınıftadır?",
+  "fa": "Θ(n log n). Stirling yaklaşımıyla ya da basitçe: log n! = Σ log i ≤ n log n, ve terimlerin yarısı log(n/2)'den büyük olduğundan ≥ (n/2)log(n/2). Bu, karşılaştırmalı sıralama alt sınırının da temelidir."
+ },
+ {
+  "id": "ak_al3",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Rekürans (özyinelemeli) bağıntılar nasıl çözülür? Yerine koyma, özyineleme ağacı ve Master teoremini açıklayın.",
+  "a": "Özyinelemeli algoritmaların çalışma süresi rekürans bağıntısıyla ifade edilir, örneğin merge sort için T(n) = 2T(n/2) + Θ(n).\n\n1) Yerine koyma (substitution / iterasyon): Bağıntı tekrar tekrar açılır, genel terim bulunur. Örnek T(n) = T(n-1) + n, T(1)=1 → T(n) = n + (n-1) + … + 1 = n(n+1)/2 = Θ(n²). Ayrıca bir tahmin yapılıp tümevarımla doğrulanması da bu yönteme dahildir.\n\n2) Özyineleme ağacı: Her düğüm bir alt problemin kendi maliyetidir. Her seviyenin toplam maliyeti ve seviye sayısı bulunur. Merge sort'ta her seviye cn, seviye sayısı log₂n + 1 → Θ(n log n).\n\n3) Master teoremi: T(n) = aT(n/b) + f(n), a ≥ 1, b > 1 biçimindeki bağıntılar için n^(log_b a) ile f(n) karşılaştırılır. Durum 1: f(n) = O(n^(log_b a − ε)) ise T(n) = Θ(n^(log_b a)) (yapraklar baskın). Durum 2: f(n) = Θ(n^(log_b a)) ise T(n) = Θ(n^(log_b a) · log n) (her seviye eşit). Durum 3: f(n) = Ω(n^(log_b a + ε)) ve düzenlilik koşulu a·f(n/b) ≤ c·f(n) (c<1) sağlanıyorsa T(n) = Θ(f(n)) (kök baskın).\n\nÖrnekler: Binary search T(n)=T(n/2)+1 → a=1,b=2, n⁰=1, durum 2 → Θ(log n). Merge sort 2T(n/2)+n → n¹ vs n, durum 2 → Θ(n log n). T(n)=8T(n/2)+n² → n³ baskın, durum 1 → Θ(n³). Strassen 7T(n/2)+n² → Θ(n^log₂7) ≈ Θ(n^2.81). T(n)=2T(n/2)+n² → durum 3 → Θ(n²).\n\nMaster teoremi T(n)=T(n-1)+n gibi 'çıkarma' biçimli bağıntılara ve 2T(n/2)+n/log n gibi ε farkı olmayan durumlara uygulanamaz.",
+  "points": [
+   "Özyinelemeli algoritmanın süresi rekürans ile yazılır",
+   "Yerine koyma: aç, genel terimi bul (veya tahmin + tümevarım)",
+   "Özyineleme ağacı: seviye maliyeti × seviye sayısı",
+   "Master: n^(log_b a) ile f(n) karşılaştırılır, 3 durum",
+   "Binary search Θ(log n), merge sort Θ(n log n), Strassen Θ(n^2.81)",
+   "T(n-1) biçimine Master uygulanamaz"
+  ],
+  "kw": [
+   "rekürans",
+   "recurrence",
+   "master teoremi",
+   "master theorem",
+   "özyineleme ağacı",
+   "yerine koyma",
+   "substitution"
+  ],
+  "life": "Bir şirkette her müdür işi 2 alt müdüre bölüp kendisi de n kadar koordinasyon yapıyorsa, toplam iş: hiyerarşinin kat sayısı (log n) × her kattaki toplam iş (n) olur.",
+  "mcq": [
+   {
+    "q": "T(n) = 4T(n/2) + n bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(n²)",
+     "Θ(n log n)",
+     "Θ(n)",
+     "Θ(n² log n)"
+    ],
+    "e": "a=4, b=2 → n^(log₂4) = n². f(n)=n daha küçük, durum 1 → Θ(n²)."
+   },
+   {
+    "q": "T(n) = T(n/2) + 1 hangi algoritmanın rekürans bağıntısıdır ve çözümü nedir?",
+    "o": [
+     "İkili arama, Θ(log n)",
+     "Merge sort, Θ(n log n)",
+     "Doğrusal arama, Θ(n)",
+     "Quicksort, Θ(n²)"
+    ],
+    "e": "Her adımda problemin yarısıyla devam edilir, sabit iş yapılır."
+   },
+   {
+    "q": "T(n) = T(n−1) + n, T(1)=1 bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(n²)",
+     "Θ(n log n)",
+     "Θ(n)",
+     "Θ(2ⁿ)"
+    ],
+    "e": "Açılım: n + (n−1) + … + 1 = n(n+1)/2. Master teoremi bu biçime uygulanmaz."
+   }
+  ],
+  "fu": "T(n) = 2T(n−1) + 1 bağıntısını çöz; hangi probleme aittir?",
+  "fa": "Hanoi kuleleri: n diski taşımak için n−1 diski yardımcıya, en büyüğü hedefe, n−1 diski hedefe taşırız. Açılımla T(n) = 2ⁿ − 1 = Θ(2ⁿ)."
+ },
+ {
+  "id": "ak_al4",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Böl ve fethet (divide and conquer) stratejisini merge sort ve quicksort üzerinden açıklayın. Quicksort'un en kötü durumu nedir, nasıl önlenir?",
+  "a": "Böl ve fethet üç adımdan oluşur: Böl (problemi aynı türden daha küçük alt problemlere ayır), Fethet (alt problemleri özyinelemeli çöz; yeterince küçükse doğrudan çöz), Birleştir (alt çözümleri birleştirerek asıl çözümü üret).\n\nMerge sort: Diziyi ortadan ikiye böler, iki yarıyı özyinelemeli sıralar, sonra iki sıralı diziyi doğrusal sürede birleştirir (merge). İşin asıl kısmı birleştirmededir. T(n) = 2T(n/2) + Θ(n) = Θ(n log n); en iyi, ortalama ve en kötü durumda aynıdır. Kararlıdır (stable) ancak dizilerde Θ(n) ek bellek gerektirir, yerinde (in-place) değildir. Bağlı listelerde ve harici (external) sıralamada tercih edilir.\n\nQuicksort: Bir pivot seçilir; bölümleme (partition) ile pivottan küçükler sola, büyükler sağa alınır, pivot nihai yerine oturur; iki taraf özyinelemeli sıralanır. İşin asıl kısmı bölmededir, birleştirme gerekmez. Ortalama Θ(n log n), yerinde çalışır (yığın için O(log n) ek alan), pratikte sabitleri küçük olduğu için çok hızlıdır; kararlı değildir.\n\nEn kötü durum: Pivot her seferinde en küçük veya en büyük eleman olursa bölmeler n−1 ve 0 boyutlu olur: T(n) = T(n−1) + Θ(n) = Θ(n²). Örneğin ilk veya son eleman pivot seçildiğinde dizi zaten sıralıysa. Önlemler: rastgele pivot (randomized quicksort; beklenen Θ(n log n)), üçün ortancası (median-of-three), küçük alt dizilerde insertion sort'a geçiş, çok sayıda eşit eleman için üçlü bölümleme (Dutch national flag), en kötü durumu garanti altına almak için introsort (derinlik aşılırsa heapsort'a geçiş).\n\nDiğer böl-ve-fethet örnekleri: ikili arama, Strassen matris çarpımı, Karatsuba çarpımı, en yakın nokta çifti, hızlı Fourier dönüşümü (FFT).",
+  "points": [
+   "Böl – Fethet – Birleştir",
+   "Merge sort: iş birleştirmede, her durumda Θ(n log n), kararlı, Θ(n) ek bellek",
+   "Quicksort: iş bölmede, ortalama Θ(n log n), yerinde, kararsız",
+   "Quicksort en kötü Θ(n²): kötü pivot (sıralı dizi + uç pivot)",
+   "Önlem: rastgele pivot, median-of-three, introsort",
+   "Diğer örnekler: binary search, Strassen, Karatsuba, FFT"
+  ],
+  "kw": [
+   "böl ve fethet",
+   "divide and conquer",
+   "merge sort",
+   "quicksort",
+   "pivot",
+   "partition",
+   "birleştirmeli sıralama",
+   "hızlı sıralama"
+  ],
+  "life": "Sınav kâğıtlarını okumak: merge sort'ta yığını ikiye bölüp her asistana verirsin, sonra iki sıralı yığını tek tek bakarak birleştirirsin. Quicksort'ta ise önce '50'den düşük/yüksek' diye iki kutuya ayırırsın; sonra her kutuyu kendi içinde ayırırsın, birleştirme gerekmez.",
+  "mcq": [
+   {
+    "q": "Quicksort'ta pivot her zaman ilk eleman seçiliyorsa, hangi girdi en kötü durumu oluşturur?",
+    "o": [
+     "Zaten sıralı dizi",
+     "Rastgele karışık dizi",
+     "Tüm elemanları farklı dizi",
+     "Uzunluğu 2'nin kuvveti olan dizi"
+    ],
+    "e": "Sıralı dizide pivot hep en küçük eleman olur, bölmeler n−1 / 0 → Θ(n²)."
+   },
+   {
+    "q": "Aşağıdaki sıralama algoritmalarından hangisi kararlıdır ve en kötü durumda Θ(n log n)'dir?",
+    "o": [
+     "Merge sort",
+     "Quicksort",
+     "Heapsort",
+     "Selection sort"
+    ],
+    "e": "Heapsort Θ(n log n) ama kararsızdır; quicksort en kötü Θ(n²); selection sort Θ(n²)."
+   },
+   {
+    "q": "Böl ve fethet yaklaşımında merge sort'un 'asıl işi' hangi adımda yapılır?",
+    "o": [
+     "Birleştirme",
+     "Bölme",
+     "Pivot seçimi",
+     "Taban durum"
+    ],
+    "e": "Bölme sadece orta indeksi hesaplar; Θ(n)'lik iş merge adımındadır."
+   }
+  ],
+  "fu": "Partition işleminin sözde kodunu yaz (Lomuto).",
+  "fa": "pivot = A[son]; i = bas−1; j bas..son−1 için: A[j] ≤ pivot ise i++, A[i] ile A[j] yer değiştir. Son olarak A[i+1] ile A[son] yer değiştir, i+1 döndür. Θ(n) sürer.",
+  "code": "void quickSort(int A[], int lo, int hi) {\n    if (lo < hi) {\n        int p = partition(A, lo, hi);   // Lomuto\n        quickSort(A, lo, p - 1);\n        quickSort(A, p + 1, hi);\n    }\n}\nint partition(int A[], int lo, int hi) {\n    int pivot = A[hi], i = lo - 1;\n    for (int j = lo; j < hi; j++)\n        if (A[j] <= pivot) swap(&A[++i], &A[j]);\n    swap(&A[i + 1], &A[hi]);\n    return i + 1;\n}"
+ },
+ {
+  "id": "ak_al5",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Karşılaştırma tabanlı sıralamanın alt sınırı neden Ω(n log n)'dir? Doğrusal zamanlı sıralama algoritmalarını (counting, radix, bucket) açıklayın.",
+  "a": "Karşılaştırmaya dayalı her sıralama algoritması bir karar ağacı ile modellenebilir: her iç düğüm bir karşılaştırma (aᵢ ≤ aⱼ?), her yaprak bir permütasyondur. n elemanın n! farklı sıralaması olduğundan ağacın en az n! yaprağı olmalıdır. h yüksekliğindeki ikili ağacın en fazla 2^h yaprağı olur: 2^h ≥ n! → h ≥ log₂(n!) = Θ(n log n). Ağacın yüksekliği en kötü durumdaki karşılaştırma sayısıdır; dolayısıyla merge sort ve heapsort asimptotik olarak optimaldir.\n\nBu sınır, karşılaştırma yapmayan, anahtarların yapısını kullanan algoritmaları bağlamaz:\n\nCounting sort: Anahtarlar 0..k aralığında tamsayı ise her değerin kaç kez geçtiği sayılır, önek toplamlarıyla konumlar bulunur, sondan başa yerleştirme ile kararlı sonuç elde edilir. Θ(n + k) zaman, Θ(n + k) bellek; k = O(n) ise doğrusal.\n\nRadix sort: d basamaklı sayılar en düşük anlamlı basamaktan (LSD) başlayarak her basamak için kararlı bir sıralamayla (genellikle counting sort) sıralanır. Θ(d·(n + k)), k taban. Kararlı alt sıralama zorunludur; aksi hâlde önceki basamakların düzeni bozulur.\n\nBucket sort: Girdi [0,1) aralığında düzgün dağılımlıysa n kovaya dağıtılır, her kova insertion sort ile sıralanıp birleştirilir. Beklenen Θ(n), en kötü Θ(n²).",
+  "points": [
+   "Karar ağacı: n! yaprak, yükseklik ≥ log(n!) = Θ(n log n)",
+   "Merge ve heap sort asimptotik olarak optimal",
+   "Counting sort Θ(n+k), kararlı, küçük tamsayı aralığı",
+   "Radix sort Θ(d(n+k)), LSD + kararlı alt sıralama şart",
+   "Bucket sort düzgün dağılımda beklenen Θ(n)"
+  ],
+  "kw": [
+   "alt sınır",
+   "lower bound",
+   "karar ağacı",
+   "counting sort",
+   "radix sort",
+   "bucket sort",
+   "sayma sıralaması",
+   "taban sıralaması"
+  ],
+  "life": "Okul numaralarına göre öğrencileri dizmek için birbirleriyle kıyaslamazsın; 1'den 500'e numaralı sandalyeler koyup herkesi kendi sandalyesine oturtursun. İşte counting sort budur: kıyas yok, doğrudan yer.",
+  "mcq": [
+   {
+    "q": "n elemanı sıralayan karşılaştırma tabanlı bir algoritmanın karar ağacında en az kaç yaprak bulunur?",
+    "o": [
+     "n!",
+     "2ⁿ",
+     "n²",
+     "n log n"
+    ],
+    "e": "Her olası permütasyon farklı bir yaprağa karşılık gelmelidir."
+   },
+   {
+    "q": "Radix sort'ta her basamak için kullanılan sıralamanın hangi özelliği zorunludur?",
+    "o": [
+     "Kararlı olması",
+     "Yerinde olması",
+     "Karşılaştırmalı olması",
+     "Özyinelemeli olması"
+    ],
+    "e": "Kararlılık, önceki (daha düşük anlamlı) basamaklarda kurulan düzenin korunmasını sağlar."
+   },
+   {
+    "q": "Counting sort'un zaman karmaşıklığı nedir (anahtarlar 0..k)?",
+    "o": [
+     "Θ(n + k)",
+     "Θ(n log n)",
+     "Θ(nk)",
+     "Θ(k log n)"
+    ],
+    "e": "Sayma Θ(n), önek toplam Θ(k), yerleştirme Θ(n)."
+   }
+  ]
+ },
+ {
+  "id": "ak_al6",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Dinamik programlamanın temel ilkeleri nelerdir? En uzun ortak alt dizi (LCS) ve 0/1 sırt çantası problemleriyle açıklayın.",
+  "a": "Dinamik programlama (DP), problemi alt problemlere bölüp her alt problemi yalnızca bir kez çözerek sonucunu tabloda saklayan tasarım yöntemidir. Böl ve fethetten farkı, alt problemlerin bağımsız değil örtüşen olmasıdır.\n\nBir problemin DP ile çözülebilmesi için iki özellik gerekir: Optimal alt yapı (optimal substructure): problemin optimal çözümü, alt problemlerin optimal çözümlerini içerir. Örtüşen alt problemler (overlapping subproblems): aynı alt problemler tekrar tekrar ortaya çıkar.\n\nDP tasarım adımları (Cormen): 1) Optimal çözümün yapısını karakterize et. 2) Optimal değeri özyinelemeli olarak tanımla. 3) Değeri aşağıdan yukarıya (bottom-up, tabulation) veya yukarıdan aşağıya hafızalı (memoization) hesapla. 4) Gerekirse tablodan geri izleyerek çözümün kendisini oluştur.\n\nLCS: X (uzunluk m) ve Y (uzunluk n) için c[i][j] = 0 (i=0 veya j=0); c[i−1][j−1] + 1 (xᵢ = yⱼ); max(c[i−1][j], c[i][j−1]) (aksi hâlde). Zaman ve bellek Θ(mn). Örnek: ABCBDAB ve BDCABA için LCS uzunluğu 4 (örn. BCBA).\n\n0/1 Sırt çantası: n eşya (ağırlık wᵢ, değer vᵢ), kapasite W. K[i][w] = K[i−1][w] (eşya sığmıyorsa), değilse max(K[i−1][w], vᵢ + K[i−1][w−wᵢ]). Θ(nW) zaman; W girdinin bit uzunluğuna göre üstel olabildiği için bu sözde-polinom (pseudo-polynomial) bir algoritmadır.\n\nDiğer klasik DP problemleri: matris zincir çarpımı, düzenleme mesafesi (edit distance/Levenshtein), en uzun artan alt dizi, Floyd-Warshall, Bellman-Ford, çubuk kesme (rod cutting), para üstü (coin change).",
+  "points": [
+   "Optimal alt yapı + örtüşen alt problemler",
+   "Böl-fethetten farkı: alt problemler örtüşür, sonuç tabloda saklanır",
+   "Memoization (top-down) ve tabulation (bottom-up)",
+   "LCS: c[i][j] bağıntısı, Θ(mn)",
+   "0/1 knapsack: Θ(nW), sözde-polinom",
+   "Geri izleme ile çözümün kendisi bulunur"
+  ],
+  "kw": [
+   "dinamik programlama",
+   "dynamic programming",
+   "LCS",
+   "en uzun ortak alt dizi",
+   "sırt çantası",
+   "knapsack",
+   "optimal alt yapı",
+   "örtüşen alt problemler",
+   "matris zincir"
+  ],
+  "life": "Merdiven çıkarken her basamağa 'buraya kaç yoldan gelinir' diye tebeşirle yazarsan, bir üst basamak için sadece alttaki iki sayıyı toplarsın; baştan saymazsın. Tebeşir yazıları DP tablosudur.",
+  "mcq": [
+   {
+    "q": "Dinamik programlamayı böl ve fethetten ayıran temel özellik nedir?",
+    "o": [
+     "Alt problemlerin örtüşmesi ve sonuçların saklanması",
+     "Problemin ikiye bölünmesi",
+     "Özyineleme kullanılması",
+     "Açgözlü seçim yapılması"
+    ],
+    "e": "Böl-fethette alt problemler bağımsızdır; DP örtüşen alt problemleri bir kez çözer."
+   },
+   {
+    "q": "0/1 sırt çantası probleminin DP çözümü Θ(nW) olduğu hâlde neden polinom zamanlı sayılmaz?",
+    "o": [
+     "W sayısal değeri girdinin bit uzunluğuna göre üstel olabilir",
+     "n üstel büyüdüğü için",
+     "Tablo bellek kullanmadığı için",
+     "Problem NP sınıfında olmadığı için"
+    ],
+    "e": "W, log W bitle kodlanır; Θ(nW) = Θ(n·2^(bit sayısı)): sözde-polinom."
+   },
+   {
+    "q": "LCS tablosunda xᵢ ≠ yⱼ ise c[i][j] nasıl hesaplanır?",
+    "o": [
+     "max(c[i−1][j], c[i][j−1])",
+     "c[i−1][j−1] + 1",
+     "c[i−1][j−1]",
+     "min(c[i−1][j], c[i][j−1])"
+    ],
+    "e": "Karakterler eşleşmiyorsa birini atlayan iki alt problemin en iyisi alınır."
+   }
+  ],
+  "fu": "Kesirli (fractional) sırt çantası neden DP değil açgözlü yöntemle çözülür?",
+  "fa": "Eşyalar bölünebildiği için değer/ağırlık oranı en yüksek olandan başlayarak doldurmak her zaman optimaldir (açgözlü seçim özelliği sağlanır), O(n log n). 0/1 durumunda bu seçim optimal olmayabilir, bu nedenle DP gerekir."
+ },
+ {
+  "id": "ak_al7",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Açgözlü (greedy) algoritma yaklaşımını açıklayın. Etkinlik seçimi (activity selection) ve Huffman kodlaması örneklerini verin.",
+  "a": "Açgözlü algoritma her adımda o an için en iyi görünen (yerel optimum) seçimi yapar ve bu seçimi bir daha geri almaz; bu yerel seçimlerin küresel optimuma götürmesi umulur. Doğru sonuç vermesi için iki özellik gerekir: Açgözlü seçim özelliği (greedy choice property): yerel optimal bir seçimle başlayan bir küresel optimal çözüm vardır. Optimal alt yapı: seçimden sonra kalan alt problemin optimal çözümü ile birleşim optimaldir. Doğruluk genellikle 'değiştirme argümanı' (exchange argument) ile ispatlanır.\n\nEtkinlik seçimi: Başlangıç ve bitiş zamanları verilen etkinliklerden çakışmayan en çok sayıda etkinliği seçmek. Etkinlikler bitiş zamanına göre sıralanır; en erken biten seçilir, onunla çakışmayan sonraki en erken biten seçilir. O(n log n) (sıralama) + O(n).\n\nHuffman kodlaması: Karakter frekanslarına göre değişken uzunluklu, önek (prefix-free) ikili kod üretir. Her karakter bir düğüm olarak min-öncelik kuyruğuna konur; en düşük frekanslı iki düğüm çıkarılıp toplam frekanslı yeni bir düğümün çocukları yapılır; tek düğüm kalana kadar tekrarlanır. Sol kenar 0, sağ kenar 1. Sık karakterler kısa kod alır; O(n log n).\n\nDiğer açgözlü algoritmalar: Dijkstra, Prim, Kruskal, kesirli sırt çantası, para üstü (yalnızca kanonik madeni para sistemlerinde optimal).\n\nAçgözlü yöntem her zaman doğru değildir: 0/1 sırt çantası ya da {1, 3, 4} madeni paralarıyla 6 TL bozdurma (açgözlü 4+1+1 = 3 para, optimal 3+3 = 2 para).",
+  "points": [
+   "Her adımda yerel en iyi seçim, geri dönüş yok",
+   "Açgözlü seçim özelliği + optimal alt yapı gerekir",
+   "Etkinlik seçimi: en erken biteni seç",
+   "Huffman: min-heap ile en düşük iki frekansı birleştir, önek kod",
+   "Örnekler: Dijkstra, Prim, Kruskal, kesirli knapsack",
+   "Karşı örnek: {1,3,4} ile 6 bozdurma"
+  ],
+  "kw": [
+   "açgözlü",
+   "greedy",
+   "huffman",
+   "etkinlik seçimi",
+   "activity selection",
+   "önek kod",
+   "prefix code"
+  ],
+  "life": "Market sırasında her seferinde 'en kısa kuyruğa geç' demek açgözlüdür; çoğu zaman iyi sonuç verir ama önündeki kişinin 3 araba alışverişi varsa yanılabilirsin.",
+  "mcq": [
+   {
+    "q": "Etkinlik seçimi probleminde optimal sonucu garanti eden açgözlü kriter hangisidir?",
+    "o": [
+     "En erken biten etkinliği seçmek",
+     "En kısa süren etkinliği seçmek",
+     "En erken başlayan etkinliği seçmek",
+     "En az çakışmaya sahip etkinliği seçmek"
+    ],
+    "e": "Bitiş zamanına göre seçim, geri kalan zamanı maksimize eder ve değiştirme argümanıyla optimal olduğu ispatlanır."
+   },
+   {
+    "q": "Huffman algoritmasında her adımda kuyruktan hangi düğümler çıkarılıp birleştirilir?",
+    "o": [
+     "En düşük frekanslı iki düğüm",
+     "En yüksek frekanslı iki düğüm",
+     "Alfabetik olarak ilk iki düğüm",
+     "Rastgele iki düğüm"
+    ],
+    "e": "Düşük frekanslılar ağacın derinine iner, böylece uzun kodları onlar alır."
+   },
+   {
+    "q": "Aşağıdakilerden hangisi açgözlü bir algoritma DEĞİLDİR?",
+    "o": [
+     "Floyd-Warshall",
+     "Kruskal",
+     "Prim",
+     "Dijkstra"
+    ],
+    "e": "Floyd-Warshall dinamik programlamaya dayanır."
+   }
+  ]
+ },
+ {
+  "id": "ak_al8",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Graf dolaşma algoritmaları BFS ve DFS'yi karmaşıklıklarıyla açıklayın. Topolojik sıralama nedir, nasıl yapılır?",
+  "a": "Genişlik öncelikli arama (BFS): Başlangıç düğümünden itibaren önce tüm komşular, sonra komşuların komşuları ziyaret edilir; kuyruk (FIFO) kullanılır. Ağırlıksız grafta başlangıçtan her düğüme en kısa yolu (kenar sayısı olarak) bulur. Seviye seviye ilerler.\n\nDerinlik öncelikli arama (DFS): Bir yoldan gidilebildiği kadar derine inilir, çıkmaza girilince geri dönülür (backtracking); yığın (stack) veya özyineleme kullanılır. Her düğüme keşif (d) ve bitiş (f) zamanı atar; kenarları ağaç, geri (back), ileri ve çapraz kenar olarak sınıflandırır. Yönlü grafta geri kenar varsa döngü vardır.\n\nKarmaşıklık: Komşuluk listesiyle her ikisi de O(V + E), komşuluk matrisiyle O(V²). Bellek O(V).\n\nUygulamalar: BFS — en kısa yol (ağırlıksız), iki parçalı (bipartite) graf testi, ağ yayını, sosyal ağda derece mesafesi. DFS — döngü tespiti, topolojik sıralama, bağlı bileşenler, güçlü bağlı bileşenler (Kosaraju/Tarjan), köprü ve eklem noktaları, labirent çözme.\n\nTopolojik sıralama: Yönlü ve döngüsüz bir grafın (DAG) düğümlerinin, her (u, v) kenarı için u'nun v'den önce geleceği doğrusal sıralamasıdır; döngülü grafta tanımsızdır. Örnek: ders ön koşulları, derleme bağımlılıkları, iş planlama. Yöntem 1 (DFS): DFS çalıştırılır, bitiş zamanı azalan sırada (biten düğüm listenin başına eklenir) dizilir. Yöntem 2 (Kahn): Giriş derecesi 0 olan düğümler kuyruğa alınır; kuyruktan çıkan düğüm çıktıya yazılır ve kenarları silinir, derecesi 0'a düşenler kuyruğa eklenir; sonunda tüm düğümler çıkmamışsa graf döngü içerir. Her ikisi de O(V + E).",
+  "points": [
+   "BFS: kuyruk, seviye seviye, ağırlıksız en kısa yol",
+   "DFS: yığın/özyineleme, geri izleme, keşif/bitiş zamanları",
+   "Liste ile O(V+E), matris ile O(V²)",
+   "DFS geri kenar → döngü",
+   "Topolojik sıralama yalnızca DAG'de",
+   "DFS bitiş zamanına göre veya Kahn (giriş derecesi 0)"
+  ],
+  "kw": [
+   "BFS",
+   "DFS",
+   "genişlik öncelikli",
+   "derinlik öncelikli",
+   "topolojik sıralama",
+   "topological sort",
+   "DAG",
+   "Kahn"
+  ],
+  "life": "Ders kaydı: 'Veri Yapıları' almadan 'Algoritmalar' alınamaz. Ön koşul zincirine uygun bir dönem planı yapmak topolojik sıralamadır. BFS ise bir dedikodunun önce yakın arkadaşlara, sonra onların arkadaşlarına yayılmasıdır.",
+  "mcq": [
+   {
+    "q": "Ağırlıksız bir grafta iki düğüm arasındaki en kısa yolu (kenar sayısı) hangi algoritma bulur?",
+    "o": [
+     "BFS",
+     "DFS",
+     "Topolojik sıralama",
+     "Prim"
+    ],
+    "e": "BFS düğümleri başlangıca olan uzaklık sırasıyla ziyaret eder."
+   },
+   {
+    "q": "Komşuluk listesiyle gösterilen bir grafta DFS'nin zaman karmaşıklığı nedir?",
+    "o": [
+     "O(V + E)",
+     "O(V²)",
+     "O(E log V)",
+     "O(V·E)"
+    ],
+    "e": "Her düğüm bir kez ziyaret edilir, her kenar (yönsüzde iki kez) incelenir."
+   },
+   {
+    "q": "Topolojik sıralama hangi graf türünde yapılabilir?",
+    "o": [
+     "Yönlü döngüsüz graf (DAG)",
+     "Yönsüz bağlı graf",
+     "Tam graf",
+     "Döngü içeren yönlü graf"
+    ],
+    "e": "Döngü varsa döngüdeki düğümlerden hangisinin önce geleceği belirlenemez."
+   }
+  ]
+ },
+ {
+  "id": "ak_al9",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "En kısa yol algoritmaları Dijkstra, Bellman-Ford ve Floyd-Warshall'ı karşılaştırın.",
+  "a": "Tek kaynaklı en kısa yol (single-source shortest path) için Dijkstra ve Bellman-Ford, tüm çiftler arası en kısa yol (all-pairs) için Floyd-Warshall kullanılır. Hepsi 'gevşetme' (relaxation) işlemine dayanır: d[v] > d[u] + w(u,v) ise d[v] = d[u] + w(u,v), önceki[v] = u.\n\nDijkstra (açgözlü): Kaynağın uzaklığı 0, diğerleri ∞. Her adımda kesinleşmemiş düğümlerden uzaklığı en küçük olan öncelik kuyruğundan çıkarılır, kesinleştirilir ve komşuları gevşetilir. Negatif ağırlıklı kenarlarda yanlış sonuç verebilir. İkili yığın ile O((V + E) log V), Fibonacci yığını ile O(E + V log V), dizi ile O(V²) (yoğun graflarda uygun).\n\nBellman-Ford (DP): Tüm kenarlar V−1 kez gevşetilir (en kısa yol en fazla V−1 kenarlıdır). V'inci turda hâlâ gevşeyen kenar varsa kaynaktan erişilebilen negatif ağırlıklı döngü vardır. Negatif ağırlıklara izin verir. O(V·E). Mesafe vektörü yönlendirme protokolleri (RIP) bu fikre dayanır.\n\nFloyd-Warshall (DP): Tüm düğüm çiftleri için dᵏ[i][j] = min(dᵏ⁻¹[i][j], dᵏ⁻¹[i][k] + dᵏ⁻¹[k][j]); k ara düğümü dış döngüdedir. O(V³) zaman, O(V²) bellek. Negatif kenar olabilir, negatif döngü olamaz (köşegende d[i][i] < 0 çıkarsa negatif döngü var).\n\nAyrıca DAG'de topolojik sırayla gevşetme O(V + E)'de tek kaynaklı en kısa yolu bulur; ağırlıksız grafta BFS yeterlidir.",
+  "points": [
+   "Gevşetme (relaxation) ortak işlem",
+   "Dijkstra: açgözlü, negatif kenar yok, O((V+E) log V)",
+   "Bellman-Ford: V−1 tur, negatif kenar olur, negatif döngü tespit eder, O(VE)",
+   "Floyd-Warshall: tüm çiftler, DP, O(V³)",
+   "DAG'de topolojik sırayla O(V+E)"
+  ],
+  "kw": [
+   "dijkstra",
+   "bellman-ford",
+   "floyd-warshall",
+   "en kısa yol",
+   "shortest path",
+   "gevşetme",
+   "relaxation",
+   "negatif döngü"
+  ],
+  "life": "Navigasyon uygulaması evinden şehrin her yerine en kısa yolu Dijkstra ile hesaplar. Ama bir yolda 'buradan geçene para iadesi' (negatif maliyet) olsaydı, Dijkstra şaşırır; o zaman Bellman-Ford gerekir.",
+  "mcq": [
+   {
+    "q": "Negatif ağırlıklı kenar içeren (negatif döngü içermeyen) bir grafta tek kaynaklı en kısa yol için hangisi güvenle kullanılır?",
+    "o": [
+     "Bellman-Ford",
+     "Dijkstra",
+     "Prim",
+     "BFS"
+    ],
+    "e": "Dijkstra kesinleşen düğümü bir daha güncellemediği için negatif kenarda hatalı olabilir."
+   },
+   {
+    "q": "Floyd-Warshall algoritmasının zaman karmaşıklığı nedir?",
+    "o": [
+     "O(V³)",
+     "O(V²)",
+     "O(VE)",
+     "O(E log V)"
+    ],
+    "e": "Üç iç içe döngü: k, i, j."
+   },
+   {
+    "q": "Bellman-Ford'da negatif döngü nasıl tespit edilir?",
+    "o": [
+     "V−1 turdan sonra bir kenar hâlâ gevşetilebiliyorsa",
+     "Herhangi bir kenar negatifse",
+     "Kuyruk boşalmazsa",
+     "d[kaynak] sıfırdan büyükse"
+    ],
+    "e": "Negatif döngü yoksa V−1 tur sonunda tüm mesafeler kesinleşmiş olmalıdır."
+   }
+  ]
+ },
+ {
+  "id": "ak_al10",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Minimum yayılan ağaç (MST) nedir? Prim ve Kruskal algoritmalarını karşılaştırın; Union-Find yapısının rolü nedir?",
+  "a": "Bağlı, yönsüz ve ağırlıklı bir G = (V, E) grafının yayılan ağacı (spanning tree) tüm düğümleri içeren, döngüsüz, V−1 kenarlı alt graftır. Minimum yayılan ağaç, kenar ağırlıkları toplamı en küçük olan yayılan ağaçtır. Ağırlıklar farklıysa MST tektir. Temel dayanak kesit özelliğidir (cut property): bir kesiti geçen en hafif kenar bir MST'ye aittir.\n\nKruskal: Kenarlar ağırlığa göre artan sırada sıralanır; sırayla her kenar, iki ucu farklı bileşendeyse (döngü oluşturmuyorsa) ağaca eklenir. Bileşen kontrolü için Union-Find (ayrık kümeler) kullanılır: Find bir elemanın küme temsilcisini, Union iki kümeyi birleştirir. Rank (yükseklik) ile birleştirme ve yol sıkıştırma (path compression) birlikte kullanılırsa işlem başına amortize O(α(n)) olur (α ters Ackermann, pratikte ≤ 4). Toplam O(E log E) = O(E log V); seyrek graflar için uygundur. Ara aşamada orman (forest) oluşur.\n\nPrim: Bir düğümden başlanır; ağaçta olan ve olmayan düğümleri birleştiren en hafif kenar her adımda eklenir (Dijkstra'ya benzer, ama anahtar 'ağaca uzaklık'tır). İkili yığın ile O(E log V), Fibonacci yığını ile O(E + V log V), komşuluk matrisi ile O(V²) (yoğun graflar için uygun). Ara aşamada her zaman tek bir ağaç vardır.\n\nUygulamalar: ağ/kablolama tasarımı, elektrik şebekesi, kümeleme (clustering), TSP için yaklaşık algoritmalar.",
+  "points": [
+   "MST: tüm düğümler, V−1 kenar, döngüsüz, toplam ağırlık en küçük",
+   "Kesit özelliği: kesitin en hafif kenarı güvenlidir",
+   "Kruskal: kenarları sırala, döngü yoksa ekle; Union-Find; O(E log V); seyrek graf",
+   "Prim: tek ağacı büyüt, öncelik kuyruğu; O(E log V) veya O(V²); yoğun graf",
+   "Union-Find: rank + yol sıkıştırma → α(n)"
+  ],
+  "kw": [
+   "minimum yayılan ağaç",
+   "MST",
+   "prim",
+   "kruskal",
+   "union find",
+   "ayrık kümeler",
+   "disjoint set",
+   "spanning tree"
+  ],
+  "life": "Köyleri en az kabloyla birbirine bağlamak: Kruskal en ucuz bağlantılardan başlayıp 'zaten bağlı olanları' atlar; Prim ise bir köyden başlayıp en ucuz komşu köye uzanarak ağı büyütür.",
+  "mcq": [
+   {
+    "q": "Kruskal algoritmasında bir kenarın döngü oluşturup oluşturmadığı en verimli nasıl kontrol edilir?",
+    "o": [
+     "Union-Find (ayrık küme) yapısı ile",
+     "Her adımda DFS ile",
+     "Komşuluk matrisi ile",
+     "Öncelik kuyruğu ile"
+    ],
+    "e": "Find ile iki uç aynı kümede mi bakılır; değilse Union ile birleştirilir."
+   },
+   {
+    "q": "V düğümlü bağlı bir grafın yayılan ağacında kaç kenar bulunur?",
+    "o": [
+     "V − 1",
+     "V",
+     "V + 1",
+     "E − V"
+    ],
+    "e": "Döngüsüz ve bağlı olan her ağaç V−1 kenara sahiptir."
+   },
+   {
+    "q": "Yoğun (E ≈ V²) graflarda MST için genellikle hangisi tercih edilir?",
+    "o": [
+     "Komşuluk matrisli Prim, O(V²)",
+     "Kruskal, O(E log E)",
+     "Bellman-Ford",
+     "BFS"
+    ],
+    "e": "Kruskal yoğun grafta O(V² log V) olur; matrisli Prim O(V²)."
+   }
+  ]
+ },
+ {
+  "id": "ak_al11",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 3,
+  "q": "P, NP, NP-tam ve NP-zor problem sınıflarını açıklayın. Polinom zamanlı indirgeme nedir? Örnek NP-tam problemler verin.",
+  "a": "Karar problemleri (cevabı evet/hayır) üzerinde tanımlanan karmaşıklık sınıflarıdır.\n\nP: Deterministik bir Turing makinesinde polinom zamanda (O(n^k)) çözülebilen problemler. Örnek: sıralama, en kısa yol, MST, iki parçalı eşleme.\n\nNP (Nondeterministic Polynomial): Bir 'evet' cevabının sertifikası (önerilen çözüm) polinom zamanda doğrulanabilen problemler; eşdeğer olarak deterministik olmayan makinede polinom zamanda çözülebilenler. P ⊆ NP'dir; P = NP olup olmadığı bilgisayar biliminin en önemli açık problemidir (Clay Milenyum problemlerinden biri). Not: NP 'polinom olmayan' anlamına gelmez.\n\nPolinom zamanlı indirgeme (A ≤ₚ B): A'nın her örneğini polinom zamanda B'nin bir örneğine, cevap korunacak şekilde dönüştürmek. B kolaysa A da kolaydır; A zorsa B de zordur.\n\nNP-zor (NP-hard): NP'deki her problem kendisine polinom zamanda indirgenebilen problemler; NP'de olmak zorunda değildir (örn. durma problemi, TSP'nin optimizasyon sürümü).\n\nNP-tam (NP-complete): Hem NP'de hem NP-zor olan problemler; NP'nin 'en zor' problemleridir. Herhangi birinin polinom zamanlı çözümü bulunursa P = NP olur. Cook-Levin teoremi (1971): SAT ilk NP-tam problemdir. Yeni bir X probleminin NP-tam olduğunu ispatlamak için: X ∈ NP gösterilir ve bilinen bir NP-tam problem X'e indirgenir.\n\nÖrnek NP-tam problemler: SAT, 3-SAT, klik (clique), köşe örtüsü (vertex cover), bağımsız küme, Hamilton çevrimi, karar biçimli gezgin satıcı (TSP), graf boyama (k ≥ 3), alt küme toplamı, 0/1 sırt çantası (karar), bölme (partition). Pratikte yaklaşık algoritmalar, sezgiseller (genetik algoritma, tavlama benzetimi), dal-sınır veya sözde-polinom çözümler kullanılır.",
+  "points": [
+   "P: polinom zamanda çözülebilir",
+   "NP: çözüm polinom zamanda doğrulanabilir; P ⊆ NP",
+   "NP-zor: her NP problemi ona indirgenir, NP'de olmayabilir",
+   "NP-tam: NP ∩ NP-zor",
+   "Cook-Levin: SAT ilk NP-tam",
+   "İspat: X ∈ NP + bilinen NP-tam ≤ₚ X",
+   "Örnekler: 3-SAT, klik, köşe örtüsü, Hamilton, TSP, alt küme toplamı"
+  ],
+  "kw": [
+   "P NP",
+   "NP-tam",
+   "NP-complete",
+   "NP-zor",
+   "NP-hard",
+   "indirgeme",
+   "reduction",
+   "SAT",
+   "Cook-Levin",
+   "gezgin satıcı",
+   "TSP"
+  ],
+  "life": "Sudoku çözmek zordur ama biri çözülmüş bir Sudoku verirse doğru olup olmadığını saniyeler içinde kontrol edersin: bu NP'nin özüdür; 'çözmek zor, kontrol etmek kolay'.",
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi doğrudur?",
+    "o": [
+     "P ⊆ NP",
+     "NP ⊆ P olduğu ispatlanmıştır",
+     "NP 'polinom olmayan zaman' demektir",
+     "Her NP-zor problem NP'dedir"
+    ],
+    "e": "Polinom zamanda çözülebilen her problemin çözümü polinom zamanda doğrulanabilir."
+   },
+   {
+    "q": "Yeni bir X probleminin NP-tam olduğunu göstermek için hangi indirgeme yapılmalıdır?",
+    "o": [
+     "Bilinen bir NP-tam problem X'e indirgenir",
+     "X bilinen bir NP-tam probleme indirgenir",
+     "X bir P problemine indirgenir",
+     "X'in çözümü üstel zamanda bulunur"
+    ],
+    "e": "X'in en az bilinen NP-tam problem kadar zor olduğu gösterilmelidir (ayrıca X ∈ NP)."
+   },
+   {
+    "q": "İlk NP-tam olduğu ispatlanan problem hangisidir?",
+    "o": [
+     "SAT (mantıksal formül sağlanabilirliği)",
+     "Gezgin satıcı problemi",
+     "Graf boyama",
+     "Sırt çantası"
+    ],
+    "e": "Cook-Levin teoremi, 1971."
+   }
+  ],
+  "fu": "Durma problemi (halting problem) hangi sınıftadır?",
+  "fa": "Karar verilemez (undecidable) bir problemdir; hiçbir algoritma onu genel olarak çözemez. NP-zordur ama NP'de değildir, dolayısıyla NP-tam değildir."
+ },
+ {
+  "id": "ak_al12",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Geri izleme (backtracking) ve dal-sınır (branch and bound) yöntemlerini N-vezir problemi üzerinden açıklayın.",
+  "a": "Geri izleme, çözüm uzayını (durum uzayı ağacını) derinlik öncelikli olarak tarar; kısmi çözüm adım adım genişletilir ve kısıtları ihlal ettiği anlaşıldığı anda o dal budanır (pruning), bir önceki karar noktasına geri dönülür. Kaba kuvvete göre çok daha az düğüm üretir ancak en kötü durum genellikle yine üsteldir.\n\nN-vezir problemi: N×N satranç tahtasına birbirini tehdit etmeyen N vezir yerleştirmek (aynı satır, sütun veya çaprazda iki vezir olamaz). Her satıra bir vezir koyulur. Satır r için sütunlar sırayla denenir; vezir güvenliyse (sütun ve iki çapraz boşsa) bir sonraki satıra geçilir; hiçbir sütun uygun değilse geri dönülüp önceki satırdaki vezir bir sonraki sütuna kaydırılır. Çapraz kontrolü: |r1 − r2| = |c1 − c2|. 8-vezir için 92 çözüm vardır.\n\nDiğer geri izleme örnekleri: Sudoku, labirent, alt küme toplamı, graf boyama, Hamilton çevrimi, permütasyon/kombinasyon üretimi.\n\nDal-sınır (branch and bound), optimizasyon problemleri içindir. Her düğüm için ulaşılabilecek en iyi değere dair bir sınır (bound) hesaplanır; bu sınır şimdiye dek bulunan en iyi çözümden kötüyse dal budanır. Genellikle BFS veya en iyi öncelikli (best-first, öncelik kuyruğu) dolaşım kullanılır. Örnekler: TSP, 0/1 sırt çantası, atama problemi.\n\nFark: geri izleme kısıt ihlalinde budar (uygunluk), dal-sınır sınır değerine göre budar (optimallik).",
+  "points": [
+   "Geri izleme: DFS ile durum uzayı ağacı, kısıt ihlalinde buda ve geri dön",
+   "N-vezir: satır satır yerleştir, sütun ve çapraz kontrolü",
+   "Çapraz koşulu |r1−r2| = |c1−c2|; 8 vezirin 92 çözümü",
+   "Dal-sınır: optimizasyon, sınır değeriyle budama, best-first",
+   "Örnekler: Sudoku, TSP, knapsack"
+  ],
+  "kw": [
+   "geri izleme",
+   "backtracking",
+   "dal sınır",
+   "branch and bound",
+   "n vezir",
+   "n-queens",
+   "budama",
+   "pruning"
+  ],
+  "life": "Labirentte bir yola girip çıkmaza varınca son yol ayrımına geri dönüp diğer yolu denemek geri izlemedir; zaten bildiğin en kısa yoldan uzun olacağı belli olan koridorlara hiç girmemek dal-sınırdır.",
+  "mcq": [
+   {
+    "q": "Geri izleme algoritmaları durum uzayı ağacını genellikle hangi dolaşımla tarar?",
+    "o": [
+     "Derinlik öncelikli (DFS)",
+     "Genişlik öncelikli (BFS)",
+     "Seviye sırası",
+     "Rastgele"
+    ],
+    "e": "Kısmi çözüm derinleştirilir, uygunsuzlukta geri dönülür."
+   },
+   {
+    "q": "N-vezir probleminde (r1,c1) ve (r2,c2) konumlarındaki vezirler hangi koşulda aynı çaprazdadır?",
+    "o": [
+     "|r1 − r2| = |c1 − c2|",
+     "r1 + c1 = r2 − c2",
+     "r1 = c2",
+     "r1·c1 = r2·c2"
+    ],
+    "e": "Çaprazda satır farkı ile sütun farkı mutlak değerce eşittir."
+   }
+  ]
+ },
+ {
+  "id": "ak_al13",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Amortize analiz nedir? Dinamik dizi (ArrayList) örneği ile toplama, muhasebe ve potansiyel yöntemlerini açıklayın.",
+  "a": "Amortize analiz, bir veri yapısı üzerindeki n işlemlik bir dizinin toplam maliyetinin işlem başına ortalamasını en kötü durumda garanti eder. Ortalama durum analizinden farkı olasılık kullanmamasıdır: pahalı işlemler nadirdir ve maliyetleri ucuz işlemlere yayılır.\n\nÖrnek: Dolunca kapasitesi iki katına çıkarılan dinamik dizi. Normal ekleme O(1); dolu iken ekleme tüm elemanların yeni diziye kopyalanmasını gerektirir, O(n). Tek işlem için en kötü durum O(n) olmasına rağmen n ekleme toplamda O(n) sürer, işlem başına amortize O(1)'dir.\n\n1) Toplama (aggregate) yöntemi: n işlemin toplam maliyeti T(n) hesaplanıp n'e bölünür. Kopyalamalar 1 + 2 + 4 + … + 2^k < 2n; ekleme ile toplam < 3n → amortize 3 = O(1).\n\n2) Muhasebe (accounting / banker's) yöntemi: Her işleme gerçek maliyetinden farklı bir amortize ücret biçilir; fazlası 'kredi' olarak veri yapısında saklanır ve sonraki pahalı işlemleri öder. Kredi hiç negatif olmamalıdır. Dinamik dizide her eklemeye 3 birim: 1 kendi eklemesi, 1 kendi ileride kopyalanması, 1 eski bir elemanın kopyalanması için.\n\n3) Potansiyel (potential / physicist's) yöntemi: Veri yapısının durumu için Φ potansiyel fonksiyonu tanımlanır (Φ(D₀) = 0, Φ ≥ 0). Amortize maliyet = gerçek maliyet + ΔΦ. Dinamik dizi için Φ = 2·(eleman sayısı) − kapasite.\n\nDiğer örnekler: çok-pop'lu yığın (multipop), ikili sayaç artırma, Union-Find, splay ağaçları, Fibonacci yığını.",
+  "points": [
+   "İşlem dizisinin en kötü durumda ortalama maliyeti; olasılık yok",
+   "Dinamik dizi: tek ekleme en kötü O(n), amortize O(1)",
+   "Toplama: toplam maliyet / n",
+   "Muhasebe: fazla ücret kredi olarak saklanır, kredi ≥ 0",
+   "Potansiyel: amortize = gerçek + ΔΦ",
+   "Örnekler: multipop yığın, ikili sayaç, splay, Union-Find"
+  ],
+  "kw": [
+   "amortize analiz",
+   "amortized",
+   "dinamik dizi",
+   "potansiyel yöntemi",
+   "muhasebe yöntemi",
+   "toplama yöntemi"
+  ],
+  "life": "Her ay bir miktar kenara para koyarsın; yılda bir gelen büyük sigorta faturası birikimden ödenir. Fatura ayı pahalı görünse de aylık ortalama maliyetin sabittir: muhasebe yöntemi tam olarak budur.",
+  "mcq": [
+   {
+    "q": "Kapasitesi dolunca iki katına çıkan bir dinamik diziye n eleman eklemenin işlem başına amortize maliyeti nedir?",
+    "o": [
+     "O(1)",
+     "O(log n)",
+     "O(n)",
+     "O(n log n)"
+    ],
+    "e": "Toplam kopyalama maliyeti 2n'den azdır; n'e bölününce sabit."
+   },
+   {
+    "q": "Amortize analizi ortalama durum analizinden ayıran özellik nedir?",
+    "o": [
+     "Olasılık varsayımı kullanmaz, en kötü durum dizisi için garanti verir",
+     "Sadece en iyi durumla ilgilenir",
+     "Girdinin rastgele olduğunu varsayar",
+     "Bellek karmaşıklığını ölçer"
+    ],
+    "e": "Amortize sonuç herhangi bir işlem dizisi için geçerlidir."
+   }
+  ]
+ },
+ {
+  "id": "ak_al14",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Arama algoritmalarını (doğrusal, ikili, interpolasyon) ve seçim problemini (k'ıncı en küçük eleman, quickselect) açıklayın.",
+  "a": "Doğrusal (sıralı) arama: Elemanlar baştan sona tek tek karşılaştırılır. Sırasız verilerde ve bağlı listelerde kullanılır. En kötü ve ortalama O(n), en iyi O(1). Ortalama başarılı aramada (n+1)/2 karşılaştırma yapılır. Gözcü (sentinel) eleman ile döngü içindeki sınır kontrolü kaldırılabilir.\n\nİkili arama: Sıralı ve doğrudan erişimli (dizi) veride ortadaki elemana bakılır; aranan küçükse sol, büyükse sağ yarıda devam edilir. O(log n); n = 1.000.000 için en fazla 20 karşılaştırma. Bağlı listede doğrudan erişim olmadığından verimsizdir. Orta indeks taşmaya karşı mid = low + (high − low)/2 ile hesaplanır.\n\nİnterpolasyon araması: Sıralı ve düzgün dağılımlı verilerde, aranan değerin muhtemel konumunu tahmin eder: pos = low + (x − A[low])·(high − low)/(A[high] − A[low]). Ortalama O(log log n), en kötü (dengesiz dağılım) O(n). Telefon rehberinde 'Y' harfini sona yakın açmak gibidir.\n\nSeçim problemi: Sırasız dizide k'ıncı en küçük elemanı (örneğin ortancayı) bulmak. Sıralayıp almak O(n log n). Quickselect (Hoare): quicksort'taki gibi bölümleme yapılır ama yalnızca k'nın bulunduğu tarafa özyinelenir; ortalama O(n), en kötü O(n²). Ortancaların ortancası (median of medians, BFPRT) pivot seçimiyle en kötü durumda da O(n) garanti edilir. Ayrıca k küçükse boyutu k olan bir yığın ile O(n log k).",
+  "points": [
+   "Doğrusal arama O(n), sırasız veri ve bağlı liste",
+   "İkili arama O(log n), sıralı + doğrudan erişim şart",
+   "mid = low + (high−low)/2 (taşma önlemi)",
+   "İnterpolasyon: düzgün dağılımda O(log log n), en kötü O(n)",
+   "Quickselect: ortalama O(n), en kötü O(n²)",
+   "Median of medians: en kötü O(n)"
+  ],
+  "kw": [
+   "doğrusal arama",
+   "ikili arama",
+   "binary search",
+   "interpolasyon araması",
+   "quickselect",
+   "seçim problemi",
+   "median of medians",
+   "k'ıncı en küçük"
+  ],
+  "life": "İkili arama, sözlükte kelime aramaya benzer: ortadan açarsın, kelime öncedeyse sol yarıya gidersin. İnterpolasyon ise 'Z' ile başlayan kelimeyi aramak için sözlüğü doğrudan sonlarından açmaktır.",
+  "mcq": [
+   {
+    "q": "1024 elemanlı sıralı bir dizide ikili arama en fazla kaç karşılaştırma yapar?",
+    "o": [
+     "11",
+     "10",
+     "512",
+     "1024"
+    ],
+    "e": "⌊log₂1024⌋ + 1 = 11 (10 yarılamada aralık 1 elemana iner, son kontrol ile 11)."
+   },
+   {
+    "q": "İkili aramanın bağlı listede verimli olmamasının nedeni nedir?",
+    "o": [
+     "Ortadaki elemana doğrudan (O(1)) erişilemez",
+     "Bağlı listeler sıralanamaz",
+     "Bağlı listede karşılaştırma yapılamaz",
+     "Bellek yetmez"
+    ],
+    "e": "Ortaya ulaşmak O(n) sürer, toplam süre O(n) olur."
+   },
+   {
+    "q": "Quickselect algoritmasının ortalama zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n)",
+     "O(log n)",
+     "O(n log n)",
+     "O(n²)"
+    ],
+    "e": "Her adımda yalnızca bir tarafa inilir: n + n/2 + n/4 + … ≈ 2n."
+   }
+  ]
+ },
+ {
+  "id": "ak_al15",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 1,
+  "q": "Metin (string) eşleme algoritmalarını açıklayın: kaba kuvvet, Knuth-Morris-Pratt (KMP) ve Rabin-Karp.",
+  "a": "Problem: n uzunluğundaki metin T içinde m uzunluğundaki desen P'nin tüm geçişlerini bulmak.\n\nKaba kuvvet (naive): Desen, metnin her olası başlangıç konumuna (n − m + 1 tane) hizalanır ve karakter karakter karşılaştırılır. En kötü O((n − m + 1)·m) ≈ O(nm), örnek: T = aaaa…a, P = aa…ab.\n\nKMP: Uyuşmazlık durumunda metin işaretçisi hiç geri gitmez. Önceden desenden önek fonksiyonu (failure / LPS dizisi) hesaplanır: π[i], P[0..i]'nin aynı zamanda soneki olan en uzun özel öneki uzunluğudur. Uyuşmazlıkta desen π değerine göre kaydırılır, zaten eşleştiği bilinen karakterler tekrar karşılaştırılmaz. Ön işleme O(m), arama O(n), toplam O(n + m). Örnek: P = ABABC için π = [0, 0, 1, 2, 0].\n\nRabin-Karp: Desenin ve metindeki her m uzunluklu pencerenin hash değeri karşılaştırılır. Kayan (rolling) hash ile bir sonraki pencerenin hash'i O(1)'de hesaplanır: h' = (d·(h − T[s]·d^(m−1)) + T[s+m]) mod q. Hash eşitse karakter karşılaştırmasıyla doğrulanır (sahte eşleşme / spurious hit olabilir). Ortalama O(n + m), en kötü O(nm). Birden çok deseni aynı anda aramada ve intihal tespitinde kullanışlıdır.\n\nAyrıca: Boyer-Moore (sağdan sola karşılaştırma, kötü karakter ve iyi sonek kuralları; pratikte çoğu zaman alt-doğrusal), sonlu otomat tabanlı eşleme, sonek ağacı/dizisi.",
+  "points": [
+   "Kaba kuvvet O(nm)",
+   "KMP: önek (LPS) fonksiyonu, metin işaretçisi geri gitmez, O(n+m)",
+   "Rabin-Karp: kayan hash, sahte eşleşme kontrolü, ortalama O(n+m)",
+   "Boyer-Moore: sağdan sola, kötü karakter kuralı",
+   "Uygulama: metin editörü arama, DNA dizileri, intihal tespiti"
+  ],
+  "kw": [
+   "string eşleme",
+   "pattern matching",
+   "KMP",
+   "Knuth-Morris-Pratt",
+   "Rabin-Karp",
+   "rolling hash",
+   "Boyer-Moore",
+   "önek fonksiyonu"
+  ],
+  "life": "Bir kitapta 'algoritma' kelimesini ararken 'algor' eşleşip 'ı' gelince en başa dönmezsin; okuduğunu hatırlayıp kaldığın yerden devam edersin. KMP'nin önek tablosu bu hafızadır.",
+  "mcq": [
+   {
+    "q": "KMP algoritmasının toplam zaman karmaşıklığı nedir (metin n, desen m)?",
+    "o": [
+     "O(n + m)",
+     "O(nm)",
+     "O(n log m)",
+     "O(m²)"
+    ],
+    "e": "Önek fonksiyonu O(m), arama O(n)."
+   },
+   {
+    "q": "Rabin-Karp'ta hash değerleri eşleştiğinde neden ayrıca karakter karşılaştırması yapılır?",
+    "o": [
+     "Farklı dizgilerin hash'i çakışabileceği için (sahte eşleşme)",
+     "Hash hesaplaması yavaş olduğu için",
+     "Desen uzunluğunu bulmak için",
+     "Metin sırasız olduğu için"
+    ],
+    "e": "Hash eşitliği eşleşmeyi garanti etmez; çakışmalar olabilir."
+   }
+  ]
+ },
+ {
+  "id": "ak_al16",
+  "cat": "Algoritmalar",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Döngü değişmezi (loop invariant) nedir? Bir algoritmanın doğruluğu nasıl ispatlanır? Insertion sort üzerinden açıklayın.",
+  "a": "Döngü değişmezi, bir döngünün her iterasyonunun başında (ve sonunda) doğru olan bir önermedir. Algoritmanın doğruluğunu ispatlamak için üç özellik gösterilir (matematiksel tümevarıma benzer):\n\nBaşlangıç (initialization): Döngünün ilk iterasyonundan önce değişmez doğrudur. Koruma (maintenance): Bir iterasyondan önce doğruysa, sonraki iterasyondan önce de doğru kalır. Sonlanma (termination): Döngü bittiğinde değişmez, algoritmanın doğru olduğunu gösteren yararlı bir sonuç verir. Ek olarak döngünün mutlaka sonlandığı (örneğin azalan bir sayaçla) gösterilmelidir.\n\nInsertion sort: Her adımda A[j] anahtarı alınır, solundaki sıralı alt dizide kendisinden büyük elemanlar bir sağa kaydırılarak uygun yere yerleştirilir. Değişmez: for döngüsünün her iterasyonu başında A[0..j−1] alt dizisi, başlangıçta bu konumlarda bulunan elemanlardan oluşur ve sıralıdır. Başlangıç: j = 1 iken A[0..0] tek elemanlıdır, sıralıdır. Koruma: A[j] doğru yere yerleştirildiğinde A[0..j] sıralı olur. Sonlanma: j = n olduğunda A[0..n−1] yani tüm dizi sıralıdır.\n\nInsertion sort analizi: en iyi Θ(n) (sıralı dizi), en kötü ve ortalama Θ(n²) (ters sıralı dizide n(n−1)/2 karşılaştırma). Kararlı, yerinde ve çevrimiçidir (online); küçük veya neredeyse sıralı dizilerde çok etkilidir, bu yüzden hibrit sıralamalarda (Timsort, introsort) kullanılır.\n\nDiğer doğruluk teknikleri: matematiksel tümevarım (özyinelemeli algoritmalar için), çelişki ile ispat, Hoare mantığı (önkoşul {P} komut {Q} sonkoşul).",
+  "points": [
+   "Döngü değişmezi: her iterasyon başında doğru olan önerme",
+   "Üç adım: başlangıç, koruma, sonlanma",
+   "Insertion sort değişmezi: A[0..j−1] sıralı",
+   "Insertion sort: en iyi Θ(n), en kötü Θ(n²), kararlı, yerinde, online",
+   "Özyinelemede tümevarım; Hoare üçlüsü {P} S {Q}"
+  ],
+  "kw": [
+   "döngü değişmezi",
+   "loop invariant",
+   "doğruluk",
+   "correctness",
+   "insertion sort",
+   "araya ekleme",
+   "tümevarım",
+   "hoare"
+  ],
+  "life": "Elinde iskambil kartlarını dizerken her yeni kartı soldaki dizili kartların arasına doğru yere sokarsın. Her an 'elimin solundaki kartlar sıralı' cümlesi doğrudur: bu cümle döngü değişmezidir.",
+  "mcq": [
+   {
+    "q": "Döngü değişmezi ile doğruluk ispatında hangi üç özellik gösterilir?",
+    "o": [
+     "Başlangıç, koruma, sonlanma",
+     "Giriş, işlem, çıkış",
+     "Temel durum, özyineleme, birleştirme",
+     "Sonluluk, kesinlik, etkinlik"
+    ],
+    "e": "Tümevarımdaki taban durum ve adım ile benzerdir; ayrıca sonlanmada sonuç türetilir."
+   },
+   {
+    "q": "Insertion sort'un ters sıralı n elemanlı bir dizide yaptığı karşılaştırma sayısı nedir?",
+    "o": [
+     "n(n−1)/2",
+     "n − 1",
+     "n log n",
+     "2n"
+    ],
+    "e": "j'inci eleman j kez karşılaştırılır: 1 + 2 + … + (n−1)."
+   }
+  ],
+  "code": "void insertionSort(int A[], int n) {\n    for (int j = 1; j < n; j++) {     // değişmez: A[0..j-1] sıralı\n        int key = A[j], i = j - 1;\n        while (i >= 0 && A[i] > key) {\n            A[i + 1] = A[i];\n            i--;\n        }\n        A[i + 1] = key;\n    }\n}"
+ }
+]

@@ -26,12 +26,14 @@ data class Question(
     val story: List<StoryScene> = emptyList(),
     /** junior | mid | senior */
     val level: String = "mid",
+    /** ozel | akademik | ortak (iki modda da görünür) */
+    val track: String = "ozel",
 )
 
 private fun JSONArray?.strings(): List<String> =
     if (this == null) emptyList() else (0 until length()).map { getString(it) }
 
-private fun parseQuestion(o: JSONObject): Question {
+private fun parseQuestion(o: JSONObject, defaultTrack: String): Question {
     val mcqArr = o.optJSONArray("mcq") ?: JSONArray()
     return Question(
         id = o.getString("id"),
@@ -51,6 +53,7 @@ private fun parseQuestion(o: JSONObject): Question {
             Mcq(m.getString("q"), m.getJSONArray("o").strings(), m.optString("e"))
         },
         level = o.optString("level", "mid"),
+        track = o.optString("track", defaultTrack),
         story = o.optJSONArray("story").let { arr ->
             if (arr == null) emptyList() else (0 until arr.length()).map { i ->
                 val sc = arr.getJSONObject(i)
@@ -60,13 +63,17 @@ private fun parseQuestion(o: JSONObject): Question {
     )
 }
 
+/** Hem özel sektör hem öğretim görevliliği modunda gösterilen temel konu dosyaları. */
+private val SHARED_FILES = setOf("06_sql.json", "08_ds.json", "09_algo.json")
+
 /** assets/qa altındaki tüm JSON dosyalarını (dosya adı sırasıyla) yükler. */
 fun loadQuestions(ctx: Context): List<Question> {
     val files = ctx.assets.list("qa").orEmpty().filter { it.endsWith(".json") }.sorted()
     return files.flatMap { f ->
         val text = ctx.assets.open("qa/$f").bufferedReader().use { it.readText() }
         val arr = JSONArray(text)
-        (0 until arr.length()).map { parseQuestion(arr.getJSONObject(it)) }
+        val def = if (f in SHARED_FILES) "ortak" else "ozel"
+        (0 until arr.length()).map { parseQuestion(arr.getJSONObject(it), def) }
     }
 }
 
@@ -129,7 +136,21 @@ class Settings(ctx: Context) {
     var levels: Set<String>
         get() = prefs.getStringSet("levels", null)?.toSet()?.takeIf { it.isNotEmpty() } ?: LEVELS.map { it.first }.toSet()
         set(v) = prefs.edit().putStringSet("levels", v).apply()
+
+    /** Çalışma modu: ozel (özel sektör mülakatı) | akademik (öğretim görevliliği giriş sınavı). */
+    var track: String
+        get() = prefs.getString("track", "ozel")!!
+        set(v) = prefs.edit().putString("track", v).apply()
 }
+
+const val TRACK_OZEL = "ozel"
+const val TRACK_AKD = "akademik"
+
+fun inTrack(q: Question, track: String) = q.track == "ortak" || q.track == track
+
+/** Akademik modda seviye adları sınav diline göre. */
+fun levelLabels(track: String) = if (track == TRACK_AKD)
+    listOf("junior" to "📘 Temel", "mid" to "📗 Orta", "senior" to "📕 İleri") else LEVELS
 
 val LEVELS = listOf("junior" to "🌱 Junior", "mid" to "🌿 Mid", "senior" to "🌳 Senior")
 
