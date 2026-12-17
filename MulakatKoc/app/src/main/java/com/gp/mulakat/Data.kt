@@ -98,12 +98,37 @@ class Progress(ctx: Context) {
             1 -> minOf(b, 1)
             else -> minOf(4, b + 1)
         }
-        prefs.edit()
+        val d = today()
+        val e = prefs.edit()
             .putInt("box_$id", nb)
             .putInt("seen_$id", seen(id) + 1)
             .putLong("last_$id", System.currentTimeMillis())
             .putInt("total_reviews", totalReviews() + 1)
-            .apply()
+            .putInt("dn_$d", dayCount(d) + 1)
+        if (result == 2) e.putInt("dok_$d", dayOk(d) + 1)
+        if (seen(id) == 0) e.putInt("dnew_$d", dayNew(d) + 1)
+        if (result == 0) e.putInt("wrong_$id", wrong(id) + 1).putLong("wday_$id", d)
+        e.apply()
+    }
+
+    // ---- Günlük gelişim kaydı (gün = epochDay)
+    fun dayCount(d: Long) = prefs.getInt("dn_$d", 0)
+    fun dayOk(d: Long) = prefs.getInt("dok_$d", 0)
+    fun dayNew(d: Long) = prefs.getInt("dnew_$d", 0)
+    /** O günün sonundaki hakimiyet (0..1), kayıt yoksa -1. */
+    fun dayMastery(d: Long) = prefs.getFloat("dm_$d", -1f)
+    fun snapshot(m: Float) = prefs.edit().putFloat("dm_${today()}", m).apply()
+
+    /** Kaç kez yanlış yapıldı ve en son ne zaman. */
+    fun wrong(id: String) = prefs.getInt("wrong_$id", 0)
+    fun lastWrongDay(id: String) = prefs.getLong("wday_$id", -1)
+
+    /** Bugün ya da dün biten ardışık çalışma günü sayısı. */
+    fun streak(): Int {
+        var d = today(); if (dayCount(d) == 0) d--
+        var n = 0
+        while (dayCount(d) > 0) { n++; d-- }
+        return n
     }
 
     fun gradeFromScore(id: String, score: Int) = grade(id, if (score >= 8) 2 else if (score >= 5) 1 else 0)
@@ -144,7 +169,13 @@ class Settings(ctx: Context) {
     var track: String
         get() = prefs.getString("track", "ozel")!!
         set(v) = prefs.edit().putString("track", v).apply()
+
+    /** Sınav/mülakat tarihi (epochDay), mod başına ayrı. Yoksa null. */
+    fun examDay(track: String): Long? = prefs.getLong("exam_$track", -1).takeIf { it >= 0 }
+    fun setExamDay(track: String, d: Long?) = prefs.edit().putLong("exam_$track", d ?: -1).apply()
 }
+
+fun today(): Long = java.time.LocalDate.now().toEpochDay()
 
 const val TRACK_OZEL = "ozel"
 const val TRACK_AKD = "akademik"

@@ -73,12 +73,13 @@ fun PenText(parts: List<Pair<String, String>>, marks: Set<String>, strikes: Set<
 }
 
 @Composable
-fun StudyScreen(qs: List<Question>) {
+fun StudyScreen(qs: List<Question>, focusId: String? = null) {
     val ctx = LocalContext.current
     val notes = remember { Notes(ctx) }
     val subjects = STUDY_SUBJECTS.filter { (c, _) -> qs.any { it.cat == c } }
-    var subject by rememberSaveable { mutableStateOf(subjects.firstOrNull()?.first) }
-    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    val focus = qs.firstOrNull { it.id == focusId }
+    var subject by rememberSaveable(focusId) { mutableStateOf(focus?.cat ?: subjects.firstOrNull()?.first) }
+    var openId by rememberSaveable(focusId) { mutableStateOf(focus?.id) }
     var showPrint by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
 

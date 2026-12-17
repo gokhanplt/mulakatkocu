@@ -24,6 +24,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,34 +113,70 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
     var chatSeed by remember { mutableStateOf<String?>(null) }
     var cardsCat by remember { mutableStateOf<String?>(null) }
     var cardsFocus by remember { mutableStateOf<String?>(null) }
+    var cardsPool by remember { mutableStateOf<Set<String>?>(null) } // hata tekrarı modu
+    var studyFocus by remember { mutableStateOf<String?>(null) }
+    var examDay by remember(track) { mutableStateOf(settings.examDay(track)) }
     val chat = remember { mutableStateListOf<ChatMsg>() }
-    val onGraded: () -> Unit = { tick++ }
+    val onGraded: () -> Unit = { tick++; progress.snapshot(progress.mastery(qs)) }
     val askAssistant: (String) -> Unit = { chatSeed = it; tab = Tab.Chat }
-    val openCard: (Question) -> Unit = { cardsCat = null; cardsFocus = it.id; tab = Tab.Cards }
+    val openCard: (Question) -> Unit = { cardsCat = null; cardsPool = null; cardsFocus = it.id; tab = Tab.Cards }
+    /** Konu anlatımında varsa orada, yoksa kartta açar. */
+    val openStudy: (Question) -> Unit = { q ->
+        if (STUDY_SUBJECTS.any { it.first == q.cat }) { studyFocus = q.id; tab = Tab.Study } else openCard(q)
+    }
+    val drillMistakes: (List<Question>) -> Unit = { l ->
+        if (l.isNotEmpty()) { cardsCat = null; cardsFocus = null; cardsPool = l.take(15).map { it.id }.toSet(); tab = Tab.Cards }
+    }
+    val plan = remember(qs, tick, examDay) { buildPlan(qs, progress, examDay) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(selected = tab == t, onClick = { stopSpeak(); tab = t },
+                Tab.entries.filter { it != Tab.Chat }.forEach { t ->
+                    NavigationBarItem(selected = tab == t, onClick = { stopSpeak(); cardsPool = null; studyFocus = null; tab = t },
                         icon = { Icon(t.icon, null) },
                         label = { Text(if (t == Tab.Mock && track == TRACK_AKD) "Sözlü" else t.title, fontSize = 11.sp) })
                 }
+            }
+        },
+        floatingActionButton = {
+            if (tab != Tab.Chat) FloatingActionButton(onClick = { stopSpeak(); tab = Tab.Chat },
+                shape = androidx.compose.foundation.shape.CircleShape,
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(64.dp)) {
+                Image(painterResource(R.drawable.ic_mascot), "Asistan", Modifier.size(52.dp))
             }
         }
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) { key(track) {
             when (tab) {
-                Tab.Home -> HomeScreen(qs, progress, settings, tick, levels, track,
+                Tab.Home -> HomeScreen(qs, progress, settings, tick, levels, track, plan, examDay,
+                    onExamDay = { examDay = it; settings.setExamDay(track, it) },
+                    onTask = { t -> when (t.kind) {
+                        TaskKind.Study -> (plan.reread.firstOrNull()
+                            ?: progress.smartOrder(qs.filter { q -> progress.seen(q.id) == 0 && STUDY_SUBJECTS.any { it.first == q.cat } }).firstOrNull())
+                            ?.let(openStudy) ?: run { tab = Tab.Study }
+                        TaskKind.Mistakes -> drillMistakes(plan.mistakes)
+                        TaskKind.Cards -> { cardsCat = null; cardsPool = null; cardsFocus = null; tab = Tab.Cards }
+                        TaskKind.Quiz -> tab = Tab.Quiz
+                        TaskKind.Mock -> tab = Tab.Mock
+                        TaskKind.Print -> tab = Tab.Study
+                    } },
+                    openStudy = openStudy, drillMistakes = { drillMistakes(plan.mistakes) },
+                    askCoach = { askAssistant("Bugün ne çalışayım?") },
                     onTrack = { track = it; settings.track = it; cardsCat = null; cardsFocus = null },
                     onLevels = { levels = it; settings.levels = it; cardsCat = null },
                     goCards = { cardsCat = it; cardsFocus = null; tab = Tab.Cards }, goQuiz = { tab = Tab.Quiz }, goMock = { tab = Tab.Mock })
-                Tab.Study -> StudyScreen(qs)
-                Tab.Cards -> CardsScreen(qs, progress, cardsCat, cardsFocus, speak, askAssistant, onGraded)
-                Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10)
+                Tab.Study -> StudyScreen(qs, studyFocus)
+                Tab.Cards -> CardsScreen(cardsPool?.let { ids -> qs.filter { it.id in ids }.ifEmpty { null } } ?: qs,
+                    progress, cardsCat, cardsFocus, speak, askAssistant, onGraded, mistakeMode = cardsPool != null,
+                    openStudy = openStudy)
+                Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10,
+                    openStudy = openStudy, drill = drillMistakes)
                 Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded, academic = track == TRACK_AKD)
-                Tab.Chat -> ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak, openCard)
+                Tab.Chat -> ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak, openCard,
+                    progress, plan, openStudy, drillMistakes)
             }
         } }
     }
@@ -147,8 +185,14 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
 // ------------------------------------------------------------------ PLAN
 @Composable
 fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick: Int,
-               levels: Set<String>, track: String, onTrack: (String) -> Unit, onLevels: (Set<String>) -> Unit,
+               levels: Set<String>, track: String, plan: DailyPlan, examDay: Long?,
+               onExamDay: (Long?) -> Unit, onTask: (PlanTask) -> Unit, openStudy: (Question) -> Unit,
+               drillMistakes: () -> Unit, askCoach: () -> Unit,
+               onTrack: (String) -> Unit, onLevels: (Set<String>) -> Unit,
                goCards: (String?) -> Unit, goQuiz: () -> Unit, goMock: () -> Unit) {
+    var pickDate by remember { mutableStateOf(false) }
+    if (pickDate) ExamDateDialog(examDay, onExamDay) { pickDate = false }
+    LaunchedEffect(Unit) { progress.snapshot(progress.mastery(qs)) }
     val cats = qs.map { it.cat }.distinct()
     var showSettings by remember { mutableStateOf(false) }
     val mcqCount = qs.sumOf { it.mcq.size }
@@ -164,6 +208,10 @@ fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick:
             FilterChip(!akd, { onTrack(TRACK_OZEL) }, { Text("💼 Özel sektör") }, Modifier.weight(1f))
             FilterChip(akd, { onTrack(TRACK_AKD) }, { Text("🎓 Öğretim görevliliği") }, Modifier.weight(1f))
         }
+        CoachCard(coachMessage(plan, progress), askCoach)
+        PlanCard(plan, examDay, akd, onSetDate = { pickDate = true }, onTask = onTask)
+        MistakesCard(plan, progress, onReread = openStudy, onDrill = drillMistakes)
+        ProgressHistory(progress, progress.mastery(qs))
         Text("Seviye", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val all = LEVELS.map { it.first }.toSet()
@@ -283,7 +331,8 @@ fun CategoryChips(qs: List<Question>, selected: String?, onSelect: (String?) -> 
 
 @Composable
 fun CardsScreen(qs: List<Question>, progress: Progress, initialCat: String?, focusId: String?, speak: (String) -> Unit,
-                askAssistant: (String) -> Unit, onGraded: () -> Unit) {
+                askAssistant: (String) -> Unit, onGraded: () -> Unit, mistakeMode: Boolean = false,
+                openStudy: (Question) -> Unit = {}) {
     var cat by remember { mutableStateOf(initialCat) }
     var current by remember(cat) {
         mutableStateOf(qs.firstOrNull { it.id == focusId && cat == null }
@@ -298,7 +347,9 @@ fun CardsScreen(qs: List<Question>, progress: Progress, initialCat: String?, foc
     }
 
     Column(Modifier.fillMaxSize()) {
-        CategoryChips(qs, cat) { cat = it }
+        if (mistakeMode) Text("❗ Hata tekrarı · ${qs.size} soru · yanlış yaptıkların burada döner", fontSize = 13.sp,
+            color = Color(0xFFFF9A9A), modifier = Modifier.padding(start = 16.dp, top = 10.dp))
+        else CategoryChips(qs, cat) { cat = it }
         AnimatedContent(current, label = "card") { q ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -327,8 +378,9 @@ fun CardsScreen(qs: List<Question>, progress: Progress, initialCat: String?, foc
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { speak(q.a) }) { Icon(Icons.Default.VolumeUp, null); Text(" Dinle") }
                         OutlinedButton(onClick = { askAssistant(q.kw.firstOrNull() ?: q.q) }) {
-                            Icon(Icons.Default.ManageSearch, null); Text(" İlgili konular")
+                            Icon(Icons.Default.ManageSearch, null); Text(" İlgili")
                         }
+                        if (STUDY_SUBJECTS.any { it.first == q.cat }) OutlinedButton(onClick = { openStudy(q) }) { Text("📖 Konu") }
                     }
                     Text("Ne kadar bildin?", fontWeight = FontWeight.Medium)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -448,7 +500,8 @@ fun AnswerBlock(q: Question, showFollowUp: Boolean = true) {
 private data class QuizItem(val q: Question, val mcq: Mcq, val options: List<String>, val correct: Int)
 
 @Composable
-fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, roundSize: Int = 10) {
+fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, roundSize: Int = 10,
+               openStudy: (Question) -> Unit = {}, drill: (List<Question>) -> Unit = {}) {
     var cat by remember { mutableStateOf<String?>(null) }
     var round by remember { mutableIntStateOf(0) }
     val items = remember(cat, round) {
@@ -462,15 +515,27 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
     var idx by remember(cat, round) { mutableIntStateOf(0) }
     var score by remember(cat, round) { mutableIntStateOf(0) }
     var picked by remember(cat, round, idx) { mutableStateOf<Int?>(null) }
+    val wrongs = remember(cat, round) { mutableStateListOf<Question>() }
 
     Column(Modifier.fillMaxSize()) {
         CategoryChips(qs.filter { it.mcq.isNotEmpty() }, cat) { cat = it }
         if (items.isEmpty()) { Text("Bu konuda test sorusu yok.", Modifier.padding(16.dp)); return }
         if (idx >= items.size) {
-            Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
                 Text("$score / ${items.size}", fontSize = 48.sp, fontWeight = FontWeight.Bold, color = masteryColor(score / items.size.toFloat()))
                 Text(if (score >= items.size * 0.8) "Harika! Sözlüye geç." else "Yanlışların kartlarda öne alındı. Bir tur daha?")
+                if (wrongs.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Text("🤖 Önerilen konu tekrarı", fontWeight = FontWeight.SemiBold)
+                    Text("Bu turda yanlış yaptığın konular. Önce konuyu oku, sonra hata tekrarı yap.", fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
+                    wrongs.distinctBy { it.id }.forEach { w ->
+                        Text("📖 ${w.title ?: w.q}", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.fillMaxWidth().clickable { openStudy(w) }.padding(vertical = 6.dp))
+                    }
+                    OutlinedButton(onClick = { drill(wrongs.distinctBy { it.id }) }, Modifier.fillMaxWidth()) { Text("Bu yanlışları kartla tekrar et") }
+                }
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = { round++ }) { Text("Yeni tur") }
             }
@@ -492,7 +557,7 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
                     .clickable(enabled = picked == null) {
                         picked = i
                         val ok = i == it.correct
-                        if (ok) score++
+                        if (ok) score++ else wrongs.add(it.q)
                         progress.grade(it.q.id, if (ok) 2 else 0); onGraded()
                     }.padding(14.dp)) {
                     Text("${'A' + i})  ", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -505,7 +570,12 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
                 if (picked == it.correct) {
                     if (it.mcq.explain.isNotBlank()) Text(it.mcq.explain, fontSize = 14.sp, lineHeight = 20.sp,
                         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)).padding(10.dp))
-                } else WrongAnswerExplain(it.q, it.mcq, it.options[picked!!], it.options[it.correct])
+                } else {
+                    WrongAnswerExplain(it.q, it.mcq, it.options[picked!!], it.options[it.correct])
+                    if (STUDY_SUBJECTS.any { s -> s.first == it.q.cat }) OutlinedButton(onClick = { openStudy(it.q) }, Modifier.fillMaxWidth()) {
+                        Text("📖 Bu konuyu konu anlatımından tekrar oku")
+                    }
+                }
                 Button(onClick = { idx++ }, Modifier.fillMaxWidth()) { Text("Devam") }
             }
         }
@@ -643,18 +713,25 @@ fun MockScreen(qs: List<Question>, engine: SearchEngine, progress: Progress, spe
 }
 
 // ------------------------------------------------------------------ ASİSTAN (çevrimdışı arama)
-data class ChatMsg(val fromUser: Boolean, val text: String, val hits: List<Hit> = emptyList())
+data class ChatMsg(val fromUser: Boolean, val text: String, val hits: List<Hit> = emptyList(),
+                   /** Koç cevabında önerilen sorular. */ val related: List<Question> = emptyList(), val coach: Boolean = false)
 
 @Composable
 fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, chat: MutableList<ChatMsg>,
                seed: String?, clearSeed: () -> Unit, speak: (String) -> Unit, stopSpeak: () -> Unit,
-               openCard: (Question) -> Unit) {
+               openCard: (Question) -> Unit, progress: Progress, plan: DailyPlan,
+               openStudy: (Question) -> Unit, drill: (List<Question>) -> Unit) {
     var input by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
     fun send(text: String) {
         if (text.isBlank()) return
         chat.add(ChatMsg(true, text)); input = ""
+        coachAnswer(text, qs, progress, plan)?.let { (msg, rel) ->
+            chat.add(ChatMsg(false, msg, related = rel, coach = true))
+            if (settings.autoSpeak) speak(msg)
+            return
+        }
         val hits = engine.search(text, 5)
         if (hits.isEmpty()) {
             chat.add(ChatMsg(false, "Soru bankasında bununla eşleşen bir konu bulamadım. Farklı kelimelerle dene " +
@@ -684,7 +761,7 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
         if (chat.isEmpty()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Bir kavram ya da soru yaz; en uygun cevabı ve ilgili konuları getiririm. Mikrofonla sesli de sorabilirsin.")
-                listOf("Saga pattern nedir", "IQueryable ile IEnumerable farkı",
+                listOf("Bugün ne çalışayım?", "Hatalarım", "Zayıf konularım", "Gelişimim nasıl?", "Saga pattern nedir", "IQueryable ile IEnumerable farkı",
                     "Hash table çakışma nasıl çözülür", "Process ile thread farkı",
                     "TCP ile UDP", "Singleton içine scoped servis").forEach { s ->
                     SuggestionChip({ send(s) }, { Text(s) })
@@ -697,6 +774,19 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
                     if (m.fromUser) {
                         Text(m.text, fontSize = 15.sp, modifier = Modifier.widthIn(max = 320.dp)
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = .3f), RoundedCornerShape(14.dp)).padding(12.dp))
+                    } else if (m.coach) {
+                        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary.copy(alpha = .14f), RoundedCornerShape(14.dp))
+                            .padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("🤖 Koç", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            Text(m.text, fontSize = 15.sp, lineHeight = 21.sp)
+                            m.related.forEach { r ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    SuggestionChip({ send(r.q) }, { Text(r.title ?: r.q, fontSize = 13.sp, maxLines = 2) }, Modifier.weight(1f))
+                                    if (STUDY_SUBJECTS.any { it.first == r.cat }) TextButton(onClick = { openStudy(r) }) { Text("📖") }
+                                }
+                            }
+                            if (m.related.isNotEmpty()) OutlinedButton(onClick = { drill(m.related) }) { Text("Bunları kartla çalış") }
+                        }
                     } else if (m.hits.isEmpty()) {
                         Text(m.text, fontSize = 15.sp, modifier = Modifier
                             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(12.dp))
