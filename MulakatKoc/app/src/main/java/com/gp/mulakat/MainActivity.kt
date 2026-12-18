@@ -101,6 +101,7 @@ fun rememberVoiceInput(bias: List<String> = emptyList(), pick: (List<String>) ->
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, settings: Settings,
         speak: (String) -> Unit, stopSpeak: () -> Unit) {
@@ -120,7 +121,10 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
     var examDay by remember(track) { mutableStateOf(settings.examDay(track)) }
     val chat = remember { mutableStateListOf<ChatMsg>() }
     val onGraded: () -> Unit = { tick++; progress.snapshot(progress.mastery(qs)) }
-    val askAssistant: (String) -> Unit = { chatSeed = it; tab = Tab.Chat }
+    // Asistan ayrı sekme değil, üstte açılan katman: alttaki ekran (test, kart…) durumunu korur
+    var chatOpen by rememberSaveable { mutableStateOf(false) }
+    if (tab == Tab.Chat) { tab = Tab.Home; chatOpen = true }
+    val askAssistant: (String) -> Unit = { chatSeed = it; stopSpeak(); chatOpen = true }
     val openCard: (Question) -> Unit = { cardsCat = null; cardsPool = null; cardsFocus = it.id; tab = Tab.Cards }
     /** Konu anlatımında varsa orada, yoksa kartta açar. */
     val openStudy: (Question) -> Unit = { q ->
@@ -136,14 +140,14 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 Tab.entries.filter { it != Tab.Chat }.forEach { t ->
-                    NavigationBarItem(selected = tab == t, onClick = { stopSpeak(); cardsPool = null; studyFocus = null; tab = t },
+                    NavigationBarItem(selected = tab == t, onClick = { stopSpeak(); chatOpen = false; if (tab != t) { cardsPool = null; studyFocus = null; tab = t } },
                         icon = { Icon(t.icon, null) },
                         label = { Text(if (t == Tab.Mock && track == TRACK_AKD) "Sözlü" else t.title, fontSize = 11.sp) })
                 }
             }
         },
         floatingActionButton = {
-            if (tab != Tab.Chat) FloatingActionButton(onClick = { stopSpeak(); tab = Tab.Chat },
+            if (!chatOpen) FloatingActionButton(onClick = { stopSpeak(); chatOpen = true },
                 shape = androidx.compose.foundation.shape.CircleShape,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(64.dp)) {
@@ -177,10 +181,30 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
                 Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10,
                     openStudy = openStudy, drill = drillMistakes)
                 Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded, academic = track == TRACK_AKD)
-                Tab.Chat -> ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak, openCard,
-                    progress, plan, openStudy, drillMistakes)
+                Tab.Chat -> {}
             }
-        } }
+        }
+        if (chatOpen) {
+            val closeChat = { stopSpeak(); chatOpen = false }
+            ModalBottomSheet(onDismissRequest = closeChat,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = MaterialTheme.colorScheme.background) {
+                Column(Modifier.fillMaxHeight(0.92f)) {
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.ic_mascot), null, Modifier.size(28.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Asistan", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = closeChat) { Text("Kapat ✕") }
+                    }
+                    Box(Modifier.weight(1f).imePadding()) {
+                        ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak,
+                            { q -> chatOpen = false; openCard(q) }, progress, plan,
+                            { q -> chatOpen = false; openStudy(q) }, { l -> chatOpen = false; drillMistakes(l) })
+                    }
+                }
+            }
+        }
+        }
     }
 }
 
@@ -760,12 +784,10 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
     LaunchedEffect(chat.size) { if (chat.isNotEmpty()) listState.animateScrollToItem(chat.size - 1) }
 
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Asistan", fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Soru bankasında arar · internet gerekmez", fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
-            }
+        // Başlık ("Asistan") üstteki katman satırında; burada sadece açıklama + araçlar
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Soru bankasında arar · internet gerekmez", fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), modifier = Modifier.weight(1f))
             IconButton(onClick = stopSpeak) { Icon(Icons.Default.VolumeOff, "Sesi durdur") }
             IconButton(onClick = { chat.clear() }) { Icon(Icons.Default.DeleteSweep, "Temizle") }
         }

@@ -34,6 +34,7 @@ val STUDY_SUBJECTS = listOf(
     "Algoritmalar" to "🧮 Algoritma",
     "Veri Yapıları" to "🌲 Veri Yapıları",
     "Veritabanı & SQL" to "🗄 Veritabanı",
+    "Kişisel Mülakat" to "🎤 Kişisel",
 )
 
 /** Bir dersin konuları: önce akademik (müfredat sırası), sonra ortak/pratik sorular. */

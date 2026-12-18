@@ -1,0 +1,251 @@
+[
+ {
+  "id": "ak_ks1",
+  "cat": "Kişisel Mülakat",
+  "t": "Araştırma alanları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Halihazırda ilgilendiğiniz araştırma alanları nelerdir?",
+  "a": "KISA CEVAP (30 sn): \"Yazılım mühendisliği tarafında ölçeklenebilir arka uç sistemleri, veritabanı performansı ve algoritmaların gerçek sistemlerdeki verimliliği ilgimi çekiyor. Özellikle büyük veride sorgu optimizasyonu ve dağıtık sistemler üzerine çalışmak istiyorum.\"\n\nUZUN CEVAP (2 dk): \"Sahada [X] yıl backend geliştirici olarak çalıştım. Bu süreçte en çok zorlandığımız konu, veri büyüdükçe sistemin yavaşlamasıydı. Bu beni üç alana yöneltti: (1) Veritabanı indeksleme ve sorgu optimizasyonu: bir sorgunun neden yavaş olduğunu ölçmek ve iyileştirmek. (2) Dağıtık sistemler ve mikroservis mimarileri: işi birden çok makineye bölerken tutarlılığı korumak. (3) Algoritma verimliliği: teoride O(n log n) olan bir çözümün pratikte bellek ve önbellek nedeniyle nasıl davrandığı. Lisansüstünde bu alanlarda [tez konusu/fikir] üzerine çalışmayı planlıyorum.\"\n\nMESLEK DIŞI DİLLE: \"Büyük bir kütüphanede aradığınız kitabı saniyeler içinde bulmanızı sağlayan düzeni kurmak gibi; verinin hızlı ve güvenilir bulunmasını sağlayan yöntemler üzerine çalışıyorum.\"\n\nEK SORULARA HAZIRLIK: \"Bu alanda okuduğunuz son makale?\" → bir makale adı + tek cümlelik özet hazırla. \"Bunu derslere nasıl yansıtırsınız?\" → sahadan gerçek örneklerle Veritabanı/Algoritma derslerini somutlaştırmak.",
+  "points": [
+   "Kısa ve uzun versiyon hazırla",
+   "Teknik terim + sade dil örneği birlikte",
+   "Somut alan adı ver (veritabanı, dağıtık sistemler, algoritma)",
+   "Saha deneyimiyle bağla",
+   "Gelecek planı / tez fikri ekle"
+  ],
+  "kw": [
+   "araştırma",
+   "alan",
+   "veritabanı",
+   "dağıtık",
+   "algoritma",
+   "optimizasyon",
+   "tez"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et.",
+  "fu": "Takip soruları: Bu alanda okuduğunuz son çalışma nedir? Bu araştırmayı hangi danışmanla/grupla yürütmek istersiniz?",
+  "fa": "Okuduğun bir makaleyi tek cümleyle özetle; bölümdeki ilgili öğretim üyesinin çalışma alanına değin (önceden web sayfasına bak)."
+ },
+ {
+  "id": "ak_ks2",
+  "cat": "Kişisel Mülakat",
+  "t": "Alanı neden seçtiniz",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Bu alanı neden seçtiniz?",
+  "a": "\"Bilgisayar mühendisliğini, soyut bir fikri çalışan bir şeye dönüştürebildiği için seçtim. Sahada çalışırken fark ettim ki en kalıcı çözümler sağlam temel bilgiden (veri yapıları, algoritmalar, veritabanı teorisi) geliyor. Bu temeli hem derinleştirmek hem de öğrencilere aktarmak istiyorum. Uzun vadede kariyerimi akademide, öğretim ve araştırmayı sahayla birleştirerek sürdürmeyi hedefliyorum.\"\n\nİPUCU: Soru aslında 'bu alanda kalacak mısın?' sorusudur. Cevabın sonunda mutlaka uzun vadeli kariyer niyetini net söyle.",
+  "points": [
+   "Kişisel motivasyon (somut bir an/deneyim)",
+   "Teori ile pratiğin bağlantısı",
+   "Öğretme isteği",
+   "Uzun vadeli kariyer niyetini açıkça belirt"
+  ],
+  "kw": [
+   "neden",
+   "motivasyon",
+   "kariyer",
+   "öğretmek",
+   "uzun vadeli"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks3",
+  "cat": "Kişisel Mülakat",
+  "t": "Kariyer hedefleriyle uyum",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Bu pozisyon genel kariyer hedeflerinizle ne kadar örtüşüyor? Sadece derece veya araştırma için mi buradasınız?",
+  "a": "\"Tam örtüşüyor. Hedefim yalnızca bir unvan almak değil; iyi bir eğitimci ve araştırmacı olmak. Öğretim görevlisi olarak derslerde sahadan getirdiğim deneyimi kullanmak, laboratuvar ve proje derslerinde öğrencileri sektöre hazırlamak istiyorum. Lisansüstü çalışmalarımı da bu görevle paralel yürütüp bölüme yayın ve proje olarak katkı vermeyi planlıyorum. Yani derece benim için amaç değil, bu görevi daha iyi yapmanın aracı.\"\n\nİPUCU: 'Sadece derece için mi?' sorusuna 'hayır' demek yetmez; bölüme ne katacağını (ders, lab, proje, öğrenci kulübü, sanayi işbirliği) somut söyle.",
+  "points": [
+   "Görevi kariyerin merkezine koy",
+   "Derece = araç, amaç değil",
+   "Bölüme somut katkılar (ders, lab, proje, sanayi bağlantısı)",
+   "Uzun süre kalma niyeti"
+  ],
+  "kw": [
+   "kariyer",
+   "hedef",
+   "derece",
+   "katkı",
+   "bölüm"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks4",
+  "cat": "Kişisel Mülakat",
+  "t": "En iyi ve en kötü yönetici",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Şu ana dek birlikte çalıştığınız en iyi ve en kötü yöneticilerinizi tarif edin.",
+  "a": "EN İYİ: \"Beklentiyi net koyan, sonra bana alan tanıyan, hata yaptığımda suçlamak yerine 'ne öğrendik' diye soran bir yöneticim vardı. Ondan geri bildirimin nasıl verileceğini öğrendim; bunu öğrencilerle de uygulamak istiyorum.\"\n\nEN KÖTÜ (dengeli anlat, kötüleme!): \"Bir dönem önceliklerin sık değiştiği, iletişimin az olduğu bir yöneticiyle çalıştım. Bunu kişisel almadım; haftalık kısa durum notları göndermeye ve önceliği yazılı teyit etmeye başladım. İş birliğimiz belirgin şekilde düzeldi. Bu bana farklı çalışma tarzlarına uyum sağlamayı öğretti.\"\n\nİPUCU: Kötü yöneticiyi asla isim/kurum vererek eleştirme. Sorunu 'tarz farkı' olarak çerçevele ve SENİN çözüm adımına odaklan.",
+  "points": [
+   "En iyiden öğrendiğin somut bir davranış",
+   "Kötüyü kötülemeden 'tarz farkı' olarak anlat",
+   "Kendi aldığın çözüm adımı",
+   "Sonuç: iş birliği düzeldi / ders çıkardım"
+  ],
+  "kw": [
+   "yönetici",
+   "iletişim",
+   "uyum",
+   "geri bildirim",
+   "çözüm"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks5",
+  "cat": "Kişisel Mülakat",
+  "t": "İş arkadaşları ne söyler",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "İş arkadaşlarınıza sorsak, sizin için ne söylerler?",
+  "a": "\"Sanırım 'güvenilir ve yardımsever' derler. Verdiğim işi zamanında bitiririm; bir arkadaşım takıldığında kendi işimi bırakıp yarım saat birlikte bakmaktan çekinmem. Teknik tartışmalarda 'zor ama adil' bulduklarını da duydum: fikrimi net savunurum ama daha iyi bir argüman gelince kolayca ikna olurum. Örneğin [bir kod incelemesi / proje anı] ...\"\n\nİPUCU: Asla 'bilmiyorum' deme. 2-3 sıfat + her birine kısa bir örnek ver. Akademide bu, meslektaşlarla ve öğrencilerle uyumunu gösterir.",
+  "points": [
+   "Asla 'bilmiyorum' deme",
+   "2-3 dengeli sıfat (güvenilir, sorumlu, yardıma hazır, zor ama adil)",
+   "Her sıfata kısa örnek",
+   "Ekip başarısına bağlılık"
+  ],
+  "kw": [
+   "güvenilir",
+   "sorumlu",
+   "yardımsever",
+   "adil",
+   "ekip"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks6",
+  "cat": "Kişisel Mülakat",
+  "t": "En gurur duyulan başarı",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "En çok gurur duyduğunuz profesyonel başarınızı anlatınız.",
+  "a": "STAR yöntemiyle anlat:\nDurum: \"Çalıştığım projede [ödeme/rapor] servisi yoğun saatlerde [10+ sn] yanıt veriyordu.\"\nGörev: \"Performans sorununu çözmek bana verildi.\"\nEylem: \"Sorguları profilledim, eksik indeksleri ekledim, N+1 sorgu sorununu giderdim ve sık okunan veriyi önbelleğe aldım.\"\nSonuç: \"Yanıt süresi [~1 sn]'ye indi, sunucu maliyeti düştü. Bu süreci ekibe dokümante ederek anlattım.\"\n\nTAKİP SORULARI:\n• Yayınınız var mı? → Varsa adı/dergi; yoksa: \"Henüz yok; bu çalışmayı [vaka çalışması/bildiri] olarak yazmayı planlıyorum.\"\n• Konferansta sunum yaptınız mı? → Varsa anlat; yoksa şirket içi teknik sunumlarını, eğitimlerini, meetup konuşmalarını belirt.",
+  "points": [
+   "STAR: Durum-Görev-Eylem-Sonuç",
+   "Ölçülebilir sonuç (süre, maliyet, yüzde)",
+   "Kendi katkını net ayır ('ben' / 'biz')",
+   "Yayın-sunum sorusuna dürüst ve planlı cevap"
+  ],
+  "kw": [
+   "başarı",
+   "star",
+   "sonuç",
+   "performans",
+   "yayın",
+   "sunum"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et.",
+  "fu": "Herhangi bir yayınınız var mı? Bir konferansta sunum yaptınız mı?",
+  "fa": "Yoksa dürüstçe 'henüz yok' de ve somut plan ver: hangi konuyu, hangi tür bildiri/dergiye yazmayı düşündüğünü söyle; şirket içi sunumlarını örnek göster."
+ },
+ {
+  "id": "ak_ks7",
+  "cat": "Kişisel Mülakat",
+  "t": "Eğitimsiz öğrenme",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Resmi bir eğitim programı olmaksızın bu işi nasıl öğrenebilirsiniz?",
+  "a": "\"Mesleğimin büyük kısmını zaten bu şekilde öğrendim: yeni bir teknolojiye geçtiğimizde resmi dokümantasyonu okuyup küçük bir prototip yazarak başlardım. Burada da benzer bir yol izlerim: (1) Bölümün ders izlencelerini ve geçmiş materyallerini incelerim, (2) deneyimli öğretim üyelerinin derslerine katılıp gözlem yaparım, (3) YÖK ve üniversite mevzuatını okurum, (4) ilk dönem kısa öğrenci geri bildirimleri toplayıp dersi buna göre ayarlarım. Elbette sorularım olduğunda danışmaktan çekinmem.\"\n\nİPUCU: Kendinden emin ol ama 'her şeyi bilirim' havası verme; danışmaya açık olduğunu söyle.",
+  "points": [
+   "Geçmişte kendi kendine öğrenme örneği",
+   "Somut adım adım plan",
+   "Mentorluk / gözlem / geri bildirim",
+   "Özgüven + tevazu"
+  ],
+  "kw": [
+   "öğrenme",
+   "kendi kendine",
+   "plan",
+   "geri bildirim",
+   "mentor"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks8",
+  "cat": "Kişisel Mülakat",
+  "t": "En büyük başarısızlık",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Yaşadığınız en büyük başarısızlığı ve bunun üstesinden nasıl geldiğinizi anlatın.",
+  "a": "\"Bir projede teslim tarihini tutturamadık; çünkü işin karmaşıklığını erken aşamada hafife almıştım ve riskleri zamanında bildirmedim. Fark ettiğimde ekiple ve yöneticimle açıkça konuştum, kapsamı önceliklendirip kritik kısmı teslim ettik, kalanı bir sonraki sürüme aldık. O günden beri tahminlerimi küçük parçalara bölüyor, riski ilk gördüğüm anda paylaşıyorum. Bir sonraki projede teslimi zamanında yaptık.\"\n\nİPUCU: Gerçek bir örnek seç, UYDURMA. Gerçekten yoksa: \"Büyük bir başarısızlık yaşamadım, ama böyle bir durumda şunu yapardım...\" de. Cevabın ağırlığı başarısızlıkta değil, ÖĞRENDİĞİNDE olsun. Suçu başkasına atma.",
+  "points": [
+   "Gerçek örnek, uydurma yok",
+   "Sorumluluğu üstlen",
+   "Ne yaptın (toparlama adımı)",
+   "Ne öğrendin ve sonra nasıl uyguladın"
+  ],
+  "kw": [
+   "başarısızlık",
+   "hata",
+   "sorumluluk",
+   "ders",
+   "öğrendim"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks9",
+  "cat": "Kişisel Mülakat",
+  "t": "Pozisyonun zorlukları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Bu pozisyona dair gördüğünüz başlıca zorluklar nelerdir ve bunlarla nasıl baş edebilirsiniz?",
+  "a": "\"İki zorluk öngörüyorum. Birincisi, ders yükü ile lisansüstü/araştırma çalışmasını dengelemek: bunun için haftalık sabit araştırma saatleri ayırır, dönem başında plan yaparım. İkincisi, farklı seviyelerdeki öğrencilere aynı anda hitap etmek: temel kavramları görsel ve gerçek hayat örnekleriyle anlatır, ileri seviye öğrencilere ek proje önerebilirim. Sahadan geldiğim için iş planlama ve önceliklendirme alışkanlığım bu konuda yardımcı olacak.\"\n\nİPUCU: Çok derine inme, 2 zorluk + her birine kısa çözüm yeter. Kurumu eleştirir gibi konuşma.",
+  "points": [
+   "2 gerçekçi zorluk",
+   "Her birine somut başa çıkma yöntemi",
+   "Genel kal, kurumu eleştirme",
+   "Sahadan gelen yetkinliğe bağla"
+  ],
+  "kw": [
+   "zorluk",
+   "denge",
+   "ders yükü",
+   "öğrenci",
+   "plan"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ },
+ {
+  "id": "ak_ks10",
+  "cat": "Kişisel Mülakat",
+  "t": "Neden en uygun aday",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Sizi bu pozisyona en uygun aday kılan özelliğiniz nedir?",
+  "a": "\"Bence en güçlü yanım teori ile sahayı birleştirebilmem. Veri yapıları, algoritmalar ve veritabanı konularını sadece kitaptan değil, gerçek sistemlerde kullanarak öğrendim; bu sayede öğrencilere 'bunu neden öğreniyoruz' sorusunun cevabını somut örneklerle verebilirim. Buna ek olarak öğrenmeye ve öğretmeye istekliyim, ekip içinde güvenilir biriyim. Elbette akademik tarafta öğreneceğim çok şey var; bunun için de hazırım.\"\n\nİPUCU: 1 ana güçlü yan + kanıt + kuruma faydası. Son cümlede kısa bir tevazu. Diğer adayları kötüleme.",
+  "points": [
+   "Tek ana güçlü yan (teori + saha)",
+   "Kanıt / örnek",
+   "Bölüme ve öğrencilere faydası",
+   "Özgüven + kısa tevazu"
+  ],
+  "kw": [
+   "uygun",
+   "güçlü yan",
+   "teori",
+   "saha",
+   "öğrenci",
+   "katkı"
+  ],
+  "life": "Köşeli parantezli [ ] yerleri kendi deneyiminle doldur, cevabı sesli 2-3 kez prova et."
+ }
+]
