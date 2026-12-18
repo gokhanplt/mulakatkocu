@@ -142,11 +142,13 @@ class Progress(ctx: Context) {
     /** Akıllı sıra: düşük kutu, yüksek öncelik, uzun süredir görülmeyen önce. */
     fun smartOrder(qs: List<Question>): List<Question> {
         val now = System.currentTimeMillis()
-        return qs.sortedBy { q ->
+        // Puan (rastgelelik dahil) her soru için BİR kez hesaplanır; sortedBy içinde Math.random()
+        // kullanmak karşılaştırmayı tutarsız yapıp TimSort'u çökertiyordu.
+        return qs.map { q ->
             val ageMin = (now - last(q.id)) / 60000.0
             val recentPenalty = if (ageMin < 3) 50.0 else 0.0 // az önce görülen kartı hemen tekrar getirme
-            box(q.id) * 10.0 - q.prio * 4.0 - minOf(ageMin, 600.0) / 120.0 + recentPenalty + Math.random() * 3
-        }
+            q to (box(q.id) * 10.0 - q.prio * 4.0 - minOf(ageMin, 600.0) / 120.0 + recentPenalty + Math.random() * 3)
+        }.sortedBy { it.second }.map { it.first }
     }
 
     fun weakest(qs: List<Question>, n: Int) = smartOrder(qs).take(n)

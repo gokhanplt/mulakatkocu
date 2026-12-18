@@ -1,5 +1,7 @@
 package com.gp.mulakat
 
+import androidx.compose.runtime.saveable.rememberSaveable
+
 import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
@@ -108,7 +110,7 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
         val t = allQs.filter { inTrack(it, track) }
         t.filter { it.level in levels }.ifEmpty { t }
     }
-    var tab by remember { mutableStateOf(Tab.Home) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Home) } // ekran yeniden kurulsa da sekme korunur
     var tick by remember { mutableIntStateOf(0) } // ilerleme değişince yeniden çiz
     var chatSeed by remember { mutableStateOf<String?>(null) }
     var cardsCat by remember { mutableStateOf<String?>(null) }
@@ -578,6 +580,7 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
                 }
                 Button(onClick = { idx++ }, Modifier.fillMaxWidth()) { Text("Devam") }
             }
+            Spacer(Modifier.height(80.dp)) // sağ alttaki asistan butonu son satırı örtmesin
         }
     }
 }
