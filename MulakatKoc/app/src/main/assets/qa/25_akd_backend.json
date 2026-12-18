@@ -1,0 +1,1081 @@
+[
+ {
+  "id": "ak_bk1",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Arka-yüz (back-end) nedir?",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Arka-yüz (back-end) yazılım geliştirme nedir? Ön-yüz (front-end) ile farkı nedir? Bir web isteğinin tarayıcıdan veritabanına gidip dönüşünü adım adım anlatınız.",
+  "a": "Arka-yüz, kullanıcının görmediği; iş kurallarını, veri erişimini, kimlik doğrulamayı ve diğer sistemlerle entegrasyonu yürüten sunucu tarafı yazılımdır. Ön-yüz ise tarayıcıda/mobilde çalışan, kullanıcının gördüğü ve etkileşime girdiği katmandır (HTML, CSS, JavaScript). Arka-yüz dilleri ve çatıları: C#/ASP.NET Core, Java/Spring, Python/Django-FastAPI, Node.js/Express, PHP/Laravel.\n\nBir isteğin yolculuğu: (1) Kullanıcı adres yazar; DNS alan adını IP adresine çevirir. (2) Tarayıcı sunucuyla TCP bağlantısı (HTTPS ise TLS el sıkışması) kurar. (3) HTTP isteği gönderilir: metot (GET/POST), yol, başlıklar, gövde. (4) Web sunucusu/ters vekil (Nginx, IIS, Kestrel) isteği uygulamaya iletir. (5) Uygulamada ara katmanlar (middleware) çalışır: günlükleme, kimlik doğrulama, yetkilendirme. (6) Yönlendirme (routing) isteği ilgili denetleyiciye (controller) gönderir. (7) Denetleyici iş katmanını (servis) çağırır, servis veri erişim katmanı (repository/ORM) üzerinden veritabanına SQL gönderir. (8) Sonuç nesneye dönüştürülür, JSON veya HTML olarak serileştirilir. (9) Durum kodu (200, 404, 500…) ile yanıt döner; tarayıcı ekrana çizer.\n\nKatmanlı mimari: Sunum (API/denetleyici) → İş (servis, kurallar) → Veri erişimi (repository) → Veritabanı. Amaç sorumlulukların ayrılması, test edilebilirlik ve bakım kolaylığıdır.",
+  "points": [
+   "Arka-yüz: sunucu tarafı; iş kuralı, veri, güvenlik, entegrasyon",
+   "Ön-yüz: kullanıcının gördüğü arayüz (HTML/CSS/JS)",
+   "İstek yolu: DNS → TCP/TLS → HTTP → sunucu → middleware → routing → controller → servis → veritabanı → JSON yanıt",
+   "Katmanlı mimari: sunum, iş, veri erişimi"
+  ],
+  "kw": [
+   "arka-yüz",
+   "back-end",
+   "ön-yüz",
+   "front-end",
+   "istemci sunucu",
+   "katmanlı mimari",
+   "middleware",
+   "routing",
+   "DNS"
+  ],
+  "life": "Lokanta: ön-yüz salondaki masa, menü ve garsondur; arka-yüz mutfaktır. Garson (API) siparişi alır, mutfak (iş katmanı) yemeği hazırlar, kiler (veritabanı) malzemeyi verir. Müşteri mutfağı hiç görmez ama yemeğin kalitesi oradan gelir.",
+  "mn": "İSTEK YOLU = 'D-T-H-M-R-C-S-V': DNS, TCP, HTTP, Middleware, Routing, Controller, Servis, Veritabanı.",
+  "mcq": [
+   {
+    "q": "Aşağıdakilerden hangisi arka-yüzün sorumluluğu DEĞİLDİR?",
+    "o": [
+     "Düğmenin ekrandaki rengini belirlemek",
+     "Kullanıcının yetkisini kontrol etmek",
+     "Veritabanına kayıt eklemek",
+     "İş kurallarını uygulamak"
+    ],
+    "e": "Görsel sunum ön-yüzün (CSS) işidir."
+   },
+   {
+    "q": "Alan adını IP adresine çeviren sistem hangisidir?",
+    "o": [
+     "DNS",
+     "DHCP",
+     "HTTP",
+     "SMTP"
+    ],
+    "e": "Domain Name System alan adı çözümlemesi yapar."
+   },
+   {
+    "q": "Katmanlı mimaride veritabanına doğrudan erişen katman hangisidir?",
+    "o": [
+     "Veri erişim (repository) katmanı",
+     "Sunum katmanı",
+     "İş katmanı",
+     "Ön-yüz"
+    ],
+    "e": "Sorumluluk ayrımı gereği SQL yalnızca veri erişim katmanında bulunur."
+   }
+  ]
+ },
+ {
+  "id": "ak_bk2",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "HTTP protokolü ve durum kodları",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "HTTP protokolünü açıklayınız. HTTP metotları (GET, POST, PUT, PATCH, DELETE) ve durum kodu sınıfları nelerdir? İdempotent ve güvenli (safe) metot ne demektir? HTTP ile HTTPS farkı nedir?",
+  "a": "HTTP (HyperText Transfer Protocol), istemci-sunucu arasında istek-yanıt modeliyle çalışan, uygulama katmanı, durumsuz (stateless) bir protokoldür. Durumsuzluk: sunucu her isteği bağımsız değerlendirir; oturum bilgisi çerez, token veya sunucu tarafı oturumla taşınır.\n\nİstek yapısı: istek satırı (metot, yol, sürüm), başlıklar (Host, Content-Type, Authorization, Accept), boş satır, gövde. Yanıt: durum satırı (sürüm, kod, açıklama), başlıklar, gövde.\n\nMetotlar: GET kaynak okur (gövde yok, güvenli ve idempotent). POST yeni kaynak oluşturur veya işlem başlatır (idempotent değil). PUT kaynağı bütünüyle değiştirir (idempotent). PATCH kısmi günceller (genelde idempotent değil). DELETE siler (idempotent). HEAD yalnızca başlıkları, OPTIONS desteklenen metotları döner (CORS ön kontrolü).\n\nGüvenli (safe): sunucu durumunu değiştirmez (GET, HEAD, OPTIONS). İdempotent: aynı istek bir ya da çok kez gönderilse de sonuç durumu aynıdır (GET, PUT, DELETE). Ağ hatasında güvenle yeniden denenebilir.\n\nDurum kodları: 1xx bilgi; 2xx başarı (200 OK, 201 Created, 204 No Content); 3xx yönlendirme (301 kalıcı, 302 geçici, 304 Not Modified); 4xx istemci hatası (400 Bad Request, 401 Unauthorized = kimlik yok, 403 Forbidden = yetki yok, 404 Not Found, 409 Conflict, 422, 429 Too Many Requests); 5xx sunucu hatası (500, 502 Bad Gateway, 503 Service Unavailable).\n\nHTTPS = HTTP + TLS. TLS; gizlilik (şifreleme), bütünlük (değiştirilmediği) ve kimlik doğrulama (sertifika) sağlar. El sıkışmada asimetrik şifreleme ile anahtar paylaşılır, veri simetrik şifrelemeyle taşınır. Varsayılan portlar: HTTP 80, HTTPS 443.",
+  "points": [
+   "HTTP: istek-yanıt, uygulama katmanı, durumsuz",
+   "Güvenli: GET/HEAD/OPTIONS; idempotent: GET/PUT/DELETE",
+   "POST idempotent değildir",
+   "401 kimlik yok, 403 yetki yok",
+   "HTTPS = HTTP + TLS (443)"
+  ],
+  "kw": [
+   "HTTP",
+   "HTTPS",
+   "GET",
+   "POST",
+   "PUT",
+   "PATCH",
+   "DELETE",
+   "idempotent",
+   "durum kodu",
+   "401",
+   "403",
+   "404",
+   "500",
+   "TLS",
+   "stateless",
+   "durumsuz"
+  ],
+  "life": "Kargo şubesi: GET 'paketim nerede?' diye sormaktır, kaç kez sorsan değişmez. POST yeni gönderi açmaktır, iki kez yaparsan iki paket gider. 404 'böyle bir takip numarası yok', 500 'şubenin sistemi çöktü', 401 'kimliğini göster', 403 'kimliğini gördüm ama bu pakete yetkin yok'.",
+  "mn": "Kodlar: 2 = 'tamam', 3 = 'şuraya git', 4 = 'SEN hata yaptın', 5 = 'BEN hata yaptım'. 401 kimsin? 403 sen olmazsın.",
+  "mcq": [
+   {
+    "q": "Aynı istek defalarca gönderildiğinde sunucuda birden fazla kayıt oluşturabilecek metot hangisidir?",
+    "o": [
+     "POST",
+     "PUT",
+     "DELETE",
+     "GET"
+    ],
+    "e": "POST idempotent değildir."
+   },
+   {
+    "q": "Kullanıcı giriş yapmış ancak yönetici sayfasına erişim izni yoksa dönülmesi gereken kod hangisidir?",
+    "o": [
+     "403 Forbidden",
+     "401 Unauthorized",
+     "404 Not Found",
+     "400 Bad Request"
+    ],
+    "e": "Kimlik doğrulandı, yetki yok: 403."
+   },
+   {
+    "q": "Yeni kaynak başarıyla oluşturulduğunda dönülmesi en uygun kod hangisidir?",
+    "o": [
+     "201 Created",
+     "200 OK",
+     "204 No Content",
+     "302 Found"
+    ],
+    "e": "201 ve Location başlığı ile yeni kaynağın adresi döner."
+   },
+   {
+    "q": "HTTPS'in varsayılan port numarası hangisidir?",
+    "o": [
+     "443",
+     "80",
+     "8080",
+     "21"
+    ],
+    "e": "HTTP 80, HTTPS 443."
+   }
+  ]
+ },
+ {
+  "id": "ak_bk3",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "REST API tasarımı",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Uygulama Programı Arayüzü (API) nedir? REST mimarisinin kısıtlarını açıklayınız. Bir öğrenci-ders sistemi için RESTful uç noktalar (endpoint) tasarlayınız. API sürümleme, sayfalama ve hata yanıtı nasıl yapılmalıdır?",
+  "a": "API, bir yazılımın başka yazılımlara sunduğu, nasıl kullanılacağı tanımlı arayüzdür (sözleşme). Web API'leri HTTP üzerinden genelde JSON alışverişi yapar.\n\nREST (Representational State Transfer, Roy Fielding 2000) bir mimari stildir; kısıtları: (1) İstemci-sunucu ayrımı. (2) Durumsuzluk: her istek kendi kimlik bilgisini taşır. (3) Önbelleklenebilirlik: yanıt önbelleğe alınabilir olup olmadığını belirtir (Cache-Control, ETag). (4) Tek tip arayüz: kaynaklar URI ile tanımlanır, HTTP metotlarıyla işlenir, temsil (JSON) aktarılır, HATEOAS ile ilişkili bağlantılar verilebilir. (5) Katmanlı sistem: istemci aradaki vekil/yük dengeleyiciyi bilmez. (6) İsteğe bağlı kod gönderimi.\n\nTasarım kuralları: URI'de isim kullan, fiil kullanma; çoğul kaynak adı; hiyerarşi ile ilişki.\nGET /api/v1/ogrenciler → liste\nGET /api/v1/ogrenciler/15 → tek öğrenci\nPOST /api/v1/ogrenciler → ekle (201 + Location)\nPUT /api/v1/ogrenciler/15 → tamamen güncelle\nPATCH /api/v1/ogrenciler/15 → kısmi güncelle\nDELETE /api/v1/ogrenciler/15 → sil (204)\nGET /api/v1/ogrenciler/15/dersler → öğrencinin dersleri\nPOST /api/v1/ogrenciler/15/dersler → derse kaydet\nYanlış örnek: /getOgrenci?id=15, /ogrenciSil/15.\n\nSürümleme: URI'de (/v1/), başlıkta (api-version) veya sorgu dizesinde. Sayfalama: ?sayfa=2&boyut=20 veya imleç (cursor) tabanlı; toplam kayıt sayısı yanıtta verilir. Filtre/sıralama: ?bolum=yazilim&sirala=-ortalama. Hata yanıtı: uygun durum kodu + standart gövde (RFC 7807 Problem Details: type, title, status, detail, errors). Belgeleme: OpenAPI/Swagger.\n\nREST dışındaki yaklaşımlar: SOAP (XML, WSDL, katı sözleşme), GraphQL (istemci istediği alanları sorgular, tek uç nokta), gRPC (Protocol Buffers, HTTP/2, ikili ve hızlı; servisler arası).",
+  "points": [
+   "API: yazılımlar arası tanımlı sözleşme",
+   "REST kısıtları: istemci-sunucu, durumsuz, önbellek, tek tip arayüz, katmanlı, (kod gönderimi)",
+   "URI isim olur, fiil HTTP metodudur; çoğul kaynak",
+   "Sürümleme /v1/, sayfalama ?sayfa=&boyut=",
+   "Hata: doğru durum kodu + Problem Details",
+   "Alternatifler: SOAP, GraphQL, gRPC"
+  ],
+  "kw": [
+   "API",
+   "REST",
+   "RESTful",
+   "endpoint",
+   "uç nokta",
+   "HATEOAS",
+   "OpenAPI",
+   "Swagger",
+   "sürümleme",
+   "sayfalama",
+   "SOAP",
+   "GraphQL",
+   "gRPC",
+   "JSON"
+  ],
+  "life": "Elektrik prizi bir API'dir: ütü de buzdolabı da santralin iç yapısını bilmeden standart fişle elektrik alır. REST de kaynakları standart 'fiş'lerle (GET, POST…) kullanmayı sağlar; santral (sunucu) değişse bile fiş aynı kalır.",
+  "mn": "REST'in 6 kısıtı = 'İS-DÖ-TK + kod': İstemci-Sunucu, Durumsuz, Önbellek, Tek tip arayüz, Katmanlı, (Kod gönderimi isteğe bağlı).",
+  "mcq": [
+   {
+    "q": "Aşağıdaki uç noktalardan hangisi REST tasarım ilkelerine en uygundur?",
+    "o": [
+     "DELETE /api/ogrenciler/15",
+     "GET /api/ogrenciSil?id=15",
+     "POST /api/deleteOgrenci/15",
+     "GET /api/ogrenciler/15/sil"
+    ],
+    "e": "Eylem HTTP metoduyla, kaynak isimle ifade edilir."
+   },
+   {
+    "q": "REST'te sunucunun istemci oturumunu istekler arasında saklamaması hangi kısıttır?",
+    "o": [
+     "Durumsuzluk",
+     "Önbelleklenebilirlik",
+     "Katmanlı sistem",
+     "Tek tip arayüz"
+    ],
+    "e": "Stateless: her istek kendi bağlamını taşır."
+   },
+   {
+    "q": "İstemcinin yalnızca ihtiyaç duyduğu alanları tek uç noktadan sorgulamasına imkân veren yaklaşım hangisidir?",
+    "o": [
+     "GraphQL",
+     "SOAP",
+     "REST",
+     "FTP"
+    ],
+    "e": "GraphQL fazla/eksik veri çekme sorununu çözer."
+   }
+  ],
+  "code": "[ApiController]\n[Route(\"api/v1/ogrenciler\")]\npublic class OgrencilerController : ControllerBase\n{\n    private readonly IOgrenciServisi _servis;\n    public OgrencilerController(IOgrenciServisi servis) => _servis = servis;\n\n    [HttpGet(\"{id:int}\")]\n    public async Task<IActionResult> Getir(int id)\n    {\n        var o = await _servis.GetirAsync(id);\n        return o is null ? NotFound() : Ok(o);\n    }\n\n    [HttpPost]\n    public async Task<IActionResult> Ekle(OgrenciDto dto)\n    {\n        var yeni = await _servis.EkleAsync(dto);\n        return CreatedAtAction(nameof(Getir), new { id = yeni.Id }, yeni);\n    }\n}",
+  "fu": "PUT ile PATCH arasındaki fark nedir?",
+  "fa": "PUT kaynağın tamamını gönderilen temsil ile değiştirir (gönderilmeyen alanlar boşalır) ve idempotenttir; PATCH yalnızca gönderilen alanları günceller."
+ },
+ {
+  "id": "ak_bk4",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "MVC mimarisi ve yaşam döngüsü",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "MVC (Model-View-Controller) mimarisini açıklayınız. Her bileşenin görevi nedir? Bir MVC uygulamasında istek yaşam döngüsünü (request life cycle) anlatınız. MVC'nin avantajları nelerdir?",
+  "a": "MVC, kullanıcı arayüzlü uygulamalarda sorumlulukları üçe ayıran tasarım kalıbıdır (Trygve Reenskaug, 1979, Smalltalk).\nModel: Veri ve iş kurallarını temsil eder (varlık sınıfları, doğrulama, veri erişimi ile ilişki). View: Modeli kullanıcıya sunan görünüm (Razor .cshtml, Thymeleaf, Blade şablonları); mantık içermemelidir. Controller: Kullanıcı isteğini karşılar, modeli günceller/sorgular ve uygun görünümü seçer; Model ile View arasında aracıdır.\n\nASP.NET Core MVC istek yaşam döngüsü: (1) İstek Kestrel/IIS'e gelir. (2) Middleware boru hattı (pipeline) sırayla çalışır: hata yakalama, HTTPS yönlendirme, statik dosyalar, routing, kimlik doğrulama, yetkilendirme. (3) Routing URL'yi controller/action'a eşler (/Ogrenci/Detay/5 → OgrenciController.Detay(5)). (4) Controller örneği bağımlılık enjeksiyonu (DI) ile oluşturulur. (5) Model binding: rota, sorgu dizesi ve form verisi action parametrelerine bağlanır; model doğrulama (ModelState) yapılır. (6) Filtreler çalışır: Authorization → Resource → Action (önce/sonra) → Exception → Result. (7) Action çalışır, bir IActionResult döner (View, Json, Redirect). (8) Result yürütülür: View Engine şablonu modelle birleştirip HTML üretir. (9) Yanıt middleware'lerden geri geçerek istemciye döner.\n\nAvantajlar: sorumlulukların ayrılması, birim test kolaylığı (controller UI'dan bağımsız test edilir), paralel geliştirme (tasarımcı view, geliştirici controller), aynı modele birden çok görünüm, bakım kolaylığı. Dezavantaj: küçük projelerde karmaşıklık, dosya sayısı artışı.\n\nTürevleri: MVP (Presenter), MVVM (ViewModel, veri bağlama; WPF, Android, Angular).",
+  "points": [
+   "Model: veri + iş kuralı; View: sunum; Controller: aracı",
+   "Yaşam döngüsü: middleware → routing → controller (DI) → model binding/doğrulama → filtreler → action → result → view engine",
+   "Filtre sırası: Authorization, Resource, Action, Exception, Result",
+   "Avantaj: ayrım, test, paralel geliştirme",
+   "Türevler: MVP, MVVM"
+  ],
+  "kw": [
+   "MVC",
+   "Model",
+   "View",
+   "Controller",
+   "yaşam döngüsü",
+   "life cycle",
+   "routing",
+   "model binding",
+   "filtre",
+   "action",
+   "Razor",
+   "MVVM",
+   "middleware",
+   "pipeline"
+  ],
+  "life": "Okul kantini: Öğrenci (kullanıcı) tezgâhtaki görevliye (Controller) tost ister. Görevli mutfağa (Model) iletir, tost hazırlanır. Tost tabağa konup (View) sunulur. Görevli tost yapmaz, tabak da tostun tarifini bilmez; herkes kendi işini yapar.",
+  "mn": "Yaşam döngüsü = 'Mİ-RO-CO-BA-FİL-AK-RE': Middleware, Routing, Controller, Binding, Filtre, Action, Result.",
+  "mcq": [
+   {
+    "q": "MVC'de kullanıcı isteğini karşılayıp hangi görünümün döneceğine karar veren bileşen hangisidir?",
+    "o": [
+     "Controller",
+     "Model",
+     "View",
+     "Router"
+    ],
+    "e": "Controller aracıdır."
+   },
+   {
+    "q": "Formdan gelen verinin action metodunun parametrelerine otomatik aktarılmasına ne ad verilir?",
+    "o": [
+     "Model binding",
+     "Routing",
+     "Scaffolding",
+     "Serialization"
+    ],
+    "e": "Model binding rota, sorgu ve form verisini eşler."
+   },
+   {
+    "q": "ASP.NET Core MVC filtrelerinden hangisi ilk çalışır?",
+    "o": [
+     "Authorization filtresi",
+     "Action filtresi",
+     "Result filtresi",
+     "Exception filtresi"
+    ],
+    "e": "Yetki yoksa istek hiç ilerlemez."
+   }
+  ],
+  "fu": "MVC ile MVVM arasındaki temel fark nedir?",
+  "fa": "MVVM'de Controller yerine ViewModel vardır ve View ile ViewModel arasında çift yönlü veri bağlama (data binding) bulunur; View, ViewModel'deki özellik değişimlerini otomatik yansıtır."
+ },
+ {
+  "id": "ak_bk5",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Nesne yönelimli programlama ve SOLID",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Nesne yönelimli programlamanın dört temel ilkesini örnekle açıklayınız. Soyut sınıf ile arayüz (interface) farkı nedir? SOLID prensiplerini kısaca anlatınız.",
+  "a": "Dört ilke: (1) Kapsülleme (encapsulation): veri ve ona ait davranış bir sınıfta toplanır, alanlar private yapılıp kontrollü erişim (property, metot) sağlanır; nesnenin tutarlılığı korunur. Örnek: Hesap.Bakiye dışarıdan atanamaz, yalnızca ParaYatir/ParaCek ile değişir. (2) Kalıtım (inheritance): alt sınıf üst sınıfın üyelerini devralır ('is-a'). Ogrenci : Kisi. (3) Çok biçimlilik (polymorphism): aynı arayüzle farklı davranış. Derleme zamanı: aşırı yükleme (overloading); çalışma zamanı: geçersiz kılma (override, virtual). Sekil.AlanHesapla() Daire'de πr², Kare'de a². (4) Soyutlama (abstraction): gereksiz ayrıntıyı gizleyip temel davranışı ortaya koymak; soyut sınıf ve arayüzle yapılır.\n\nSoyut sınıf vs arayüz: Soyut sınıf örneklenemez; hem gövdeli hem soyut metot, alan ve yapıcı içerebilir; bir sınıf yalnızca bir sınıftan türeyebilir; 'is-a' ilişkisi ve ortak kod paylaşımı için. Arayüz bir sözleşmedir; durum (alan) tutmaz, sınıf birden fazla arayüz uygulayabilir; 'can-do' yetenek ifade eder (IKarsilastirilabilir, IDisposable). (C# 8 / Java 8 sonrası arayüzlerde varsayılan metot mümkündür.)\n\nSOLID: S – Tek Sorumluluk: bir sınıfın değişmek için tek nedeni olmalı (rapor üretme ile e-posta gönderme ayrı sınıflar). O – Açık/Kapalı: genişlemeye açık, değişikliğe kapalı (yeni ödeme türü için yeni sınıf ekle, if-else'i büyütme). L – Liskov Yerine Geçme: alt sınıf üst sınıfın yerine sorunsuz kullanılabilmeli (Kare : Dikdortgen örneği ihlaldir). I – Arayüz Ayrımı: istemciler kullanmadıkları metotlara bağımlı olmamalı; şişman arayüzü böl. D – Bağımlılığın Tersine Çevrilmesi: üst seviye modüller somut sınıflara değil soyutlamalara bağımlı olmalı; bağımlılık enjeksiyonu ile uygulanır.",
+  "points": [
+   "4 ilke: kapsülleme, kalıtım, çok biçimlilik, soyutlama",
+   "Overloading derleme zamanı, overriding çalışma zamanı",
+   "Soyut sınıf: tek kalıtım, durum + kod; arayüz: çoklu, sözleşme",
+   "SOLID: SRP, OCP, LSP, ISP, DIP",
+   "DIP → bağımlılık enjeksiyonu"
+  ],
+  "kw": [
+   "OOP",
+   "nesne yönelimli",
+   "kapsülleme",
+   "encapsulation",
+   "kalıtım",
+   "inheritance",
+   "polimorfizm",
+   "çok biçimlilik",
+   "soyutlama",
+   "abstract",
+   "interface",
+   "arayüz",
+   "SOLID",
+   "overload",
+   "override"
+  ],
+  "life": "Araba: Direksiyon ve pedal (arayüz) tüm arabalarda aynıdır; motorun nasıl çalıştığı gizlidir (kapsülleme/soyutlama). Elektrikli araba benzinli arabadan türese de 'gaza bas' komutu farklı çalışır (çok biçimlilik).",
+  "mn": "SOLID = 'Sınıf Olsun Liskov İle Dertsiz': Single, Open/Closed, Liskov, Interface Segregation, Dependency Inversion.",
+  "mcq": [
+   {
+    "q": "Aynı isimli metodun farklı parametrelerle bir sınıfta birden fazla tanımlanması nedir?",
+    "o": [
+     "Aşırı yükleme (overloading)",
+     "Geçersiz kılma (overriding)",
+     "Kapsülleme",
+     "Kalıtım"
+    ],
+    "e": "Derleme zamanı çok biçimliliği."
+   },
+   {
+    "q": "Yeni bir ödeme yöntemi eklemek için mevcut kodu değiştirmek yerine yeni sınıf eklemeyi öneren SOLID ilkesi hangisidir?",
+    "o": [
+     "Açık/Kapalı (OCP)",
+     "Tek Sorumluluk (SRP)",
+     "Liskov (LSP)",
+     "Arayüz Ayrımı (ISP)"
+    ],
+    "e": "Genişlemeye açık, değişikliğe kapalı."
+   },
+   {
+    "q": "C# ve Java'da bir sınıf için aşağıdakilerden hangisi doğrudur?",
+    "o": [
+     "Birden fazla arayüz uygulayabilir, tek sınıftan türeyebilir",
+     "Birden fazla sınıftan türeyebilir",
+     "Arayüzler örneklenebilir",
+     "Soyut sınıflar yapıcı metot içeremez"
+    ],
+    "e": "Çoklu kalıtım arayüzlerle sağlanır."
+   }
+  ],
+  "code": "public interface IOdeme { void Ode(decimal tutar); }\npublic class KrediKarti : IOdeme { public void Ode(decimal t) => Console.WriteLine($\"Kart: {t}\"); }\npublic class Havale     : IOdeme { public void Ode(decimal t) => Console.WriteLine($\"Havale: {t}\"); }\n\npublic class SiparisServisi            // DIP: somut sınıfa değil arayüze bağımlı\n{\n    private readonly IOdeme _odeme;\n    public SiparisServisi(IOdeme odeme) => _odeme = odeme;   // bağımlılık enjeksiyonu\n    public void Tamamla(decimal t) => _odeme.Ode(t);          // OCP: yeni ödeme = yeni sınıf\n}"
+ },
+ {
+  "id": "ak_bk6",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Bağımlılık enjeksiyonu ve middleware",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Bağımlılık enjeksiyonu (Dependency Injection) nedir, neden kullanılır? Servis yaşam süreleri (Transient, Scoped, Singleton) arasındaki fark nedir? Middleware kavramını açıklayınız.",
+  "a": "Bağımlılık enjeksiyonu, bir sınıfın ihtiyaç duyduğu nesneleri kendisinin 'new' ile oluşturması yerine dışarıdan (genelde yapıcı metotla) almasıdır. Kontrolün tersine çevrilmesi (IoC) ilkesinin uygulamasıdır. Faydaları: gevşek bağlılık, birim testte sahte (mock) nesne verebilme, yapılandırmanın tek yerden yönetimi, değiştirilebilirlik.\n\nYaşam süreleri (ASP.NET Core): Transient: her istendiğinde yeni örnek (hafif, durumsuz servisler). Scoped: her HTTP isteği için tek örnek; istek içinde paylaşılır (DbContext). Singleton: uygulama boyunca tek örnek (önbellek, yapılandırma); iş parçacığı güvenli olmalıdır. Hata: Singleton içine Scoped servis enjekte etmek (captive dependency) – scoped nesne singleton ile birlikte ömür boyu yaşar, DbContext gibi nesnelerde eşzamanlılık hataları ve bayat veri doğurur.\n\nMiddleware: HTTP isteğinin geçtiği boru hattındaki (pipeline) bileşenlerdir. Her biri isteği işleyebilir, sonraki bileşene (next) iletebilir veya kısa devre yapıp yanıtı kendisi dönebilir; yanıt dönüşte ters sırayla geçer. Sıra önemlidir: UseExceptionHandler → UseHttpsRedirection → UseStaticFiles → UseRouting → UseCors → UseAuthentication → UseAuthorization → MapControllers. Kimlik doğrulama yetkilendirmeden önce gelmelidir. Örnek özel middleware: istek süresini ölçen günlükleyici, istek kimliği ekleyici.",
+  "points": [
+   "DI: bağımlılığı dışarıdan (yapıcıdan) almak; IoC",
+   "Fayda: gevşek bağlılık, test, değiştirilebilirlik",
+   "Transient her seferinde, Scoped istek başına, Singleton tek",
+   "Singleton içine Scoped = captive dependency hatası",
+   "Middleware: sıralı boru hattı, next veya kısa devre; Authentication önce Authorization sonra"
+  ],
+  "kw": [
+   "dependency injection",
+   "bağımlılık enjeksiyonu",
+   "IoC",
+   "transient",
+   "scoped",
+   "singleton",
+   "middleware",
+   "pipeline",
+   "captive dependency"
+  ],
+  "life": "Fotoğraf makinesi ve değiştirilebilir objektif: Makine objektifi kendisi üretmez, takılanı kullanır (DI). Havalimanı güvenliği ise middleware gibidir: pasaport kontrolü, X-ray, kapı kontrolü sırayla; herhangi biri seni geri çevirebilir (kısa devre).",
+  "mn": "Ömürler: Transient = 'kâğıt bardak' (her seferinde yeni), Scoped = 'masadaki bardak' (bir oturuş boyunca), Singleton = 'çaydanlık' (herkese tek).",
+  "mcq": [
+   {
+    "q": "ASP.NET Core'da DbContext için önerilen varsayılan yaşam süresi hangisidir?",
+    "o": [
+     "Scoped",
+     "Singleton",
+     "Transient",
+     "Static"
+    ],
+    "e": "Her HTTP isteği kendi DbContext'ini kullanır."
+   },
+   {
+    "q": "Middleware sıralamasında hangisi doğrudur?",
+    "o": [
+     "UseAuthentication, UseAuthorization'dan önce gelir",
+     "UseAuthorization, UseAuthentication'dan önce gelir",
+     "Sıranın önemi yoktur",
+     "UseStaticFiles en sona yazılmalıdır"
+    ],
+    "e": "Önce kim olduğunu bil, sonra yetkisini kontrol et."
+   },
+   {
+    "q": "Bağımlılık enjeksiyonu en çok hangi SOLID ilkesini uygulamaya yardımcı olur?",
+    "o": [
+     "Bağımlılığın Tersine Çevrilmesi",
+     "Tek Sorumluluk",
+     "Liskov",
+     "Arayüz Ayrımı"
+    ],
+    "e": "DIP soyutlamaya bağımlılığı önerir, DI bunu uygular."
+   }
+  ]
+ },
+ {
+  "id": "ak_bk7",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Web güvenliği: OWASP, SQL enjeksiyonu, XSS, CSRF",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Web uygulamalarında sık görülen güvenlik açıklarını (OWASP Top 10) açıklayınız. SQL enjeksiyonu, XSS ve CSRF saldırıları nasıl gerçekleşir ve nasıl önlenir? Parolalar veritabanında nasıl saklanmalıdır?",
+  "a": "OWASP Top 10 öne çıkanlar: Bozuk erişim kontrolü, kriptografik hatalar, enjeksiyon, güvensiz tasarım, yanlış güvenlik yapılandırması, bileşen açıkları, kimlik doğrulama hataları, yazılım/veri bütünlüğü hataları, günlükleme eksikliği, SSRF.\n\nSQL Enjeksiyonu: Kullanıcı girdisi SQL metnine doğrudan eklenince saldırgan sorgunun yapısını değiştirir. Örnek: \"SELECT * FROM Kullanici WHERE ad='\" + ad + \"'\" ifadesine ad = ' OR '1'='1 girilirse tüm kayıtlar döner; '; DROP TABLE Kullanici; -- ile tablo silinebilir. Önlem: parametreli sorgu/hazırlanmış ifade (prepared statement), ORM, saklı yordamlarda da parametre, girdi doğrulama (beyaz liste), veritabanı kullanıcısına en az yetki, hata mesajlarını gizleme.\n\nXSS (Siteler arası betik): Saldırgan sayfaya JavaScript yerleştirir; diğer kullanıcının tarayıcısında çalışır, çerez/oturum çalınabilir. Türleri: depolanan (yorum alanına kaydedilen), yansıyan (URL parametresi), DOM tabanlı. Önlem: çıktı kodlama (HTML encode – Razor varsayılan olarak yapar), Content Security Policy, HttpOnly çerez, girdi temizleme.\n\nCSRF (Siteler arası istek sahteciliği): Kullanıcı bankaya giriş yapmışken kötü sitedeki gizli form bankaya para transferi isteği gönderir; tarayıcı çerezi otomatik ekler. Önlem: anti-forgery token (sunucunun forma koyduğu rastgele değer), SameSite çerez özniteliği, durum değiştiren işlemleri GET ile yapmamak, kritik işlemlerde yeniden doğrulama.\n\nParola saklama: Asla düz metin veya geri çözülebilir şifreleme ile değil; tuzlu (salt) ve yavaş özet fonksiyonu ile: bcrypt, scrypt, Argon2, PBKDF2. Tuz her kullanıcıya özgü rastgele değerdir, gökkuşağı tablolarını etkisiz kılar. MD5/SHA-1 hızlı olduğu için uygun değildir.\n\nDiğer: HTTPS zorunluluğu (HSTS), oran sınırlama (rate limiting), güvenli başlıklar, gizli anahtarları kodda tutmamak, bağımlılıkları güncellemek, en az yetki ilkesi.",
+  "points": [
+   "SQLi önlemi: parametreli sorgu, ORM, en az yetki",
+   "XSS önlemi: çıktı kodlama, CSP, HttpOnly",
+   "CSRF önlemi: anti-forgery token, SameSite, GET ile durum değiştirmeme",
+   "Parola: tuz + yavaş hash (bcrypt/Argon2/PBKDF2); MD5 değil",
+   "OWASP Top 10: erişim kontrolü, kriptografi, enjeksiyon…"
+  ],
+  "kw": [
+   "güvenlik",
+   "OWASP",
+   "SQL injection",
+   "SQL enjeksiyonu",
+   "XSS",
+   "CSRF",
+   "parametreli sorgu",
+   "prepared statement",
+   "hash",
+   "salt",
+   "tuz",
+   "bcrypt",
+   "Argon2",
+   "HttpOnly",
+   "CSP"
+  ],
+  "life": "SQL enjeksiyonu: Bankaya 'Ali'ye 100 TL gönder' formu veriyorsun; biri isim kutusuna 'Ali'ye 100 TL gönder VE kasadaki tüm parayı bana ver' yazıyor, memur da okuduğunu harfiyen uyguluyor. Parametreli sorgu, memura 'isim kutusundaki her şey sadece isimdir, emir değildir' kuralını öğretmektir.",
+  "mn": "3 saldırı 3 kalkan: SQLi → Parametre; XSS → Encode; CSRF → Token. 'PET' kuralı.",
+  "mcq": [
+   {
+    "q": "SQL enjeksiyonuna karşı en etkili önlem hangisidir?",
+    "o": [
+     "Parametreli sorgu kullanmak",
+     "Girdileri büyük harfe çevirmek",
+     "Sorguyu JavaScript ile göndermek",
+     "Veritabanı adını gizlemek"
+    ],
+    "e": "Parametre, girdiyi veri olarak işler, komut olarak değil."
+   },
+   {
+    "q": "Yorum alanına kaydedilen zararlı betiğin sayfayı açan herkesin tarayıcısında çalışması hangi saldırıdır?",
+    "o": [
+     "Depolanan (stored) XSS",
+     "CSRF",
+     "SQL enjeksiyonu",
+     "DDoS"
+    ],
+    "e": "Kalıcı XSS türüdür."
+   },
+   {
+    "q": "Parolaları saklamak için en uygun yöntem hangisidir?",
+    "o": [
+     "Tuz eklenmiş bcrypt/Argon2 özeti",
+     "AES ile şifreleme",
+     "MD5 özeti",
+     "Base64 kodlama"
+    ],
+    "e": "Yavaş ve tuzlu özet; geri çözülemez."
+   },
+   {
+    "q": "CSRF saldırısını önlemek için forma eklenen rastgele değere ne ad verilir?",
+    "o": [
+     "Anti-forgery token",
+     "Salt",
+     "JWT",
+     "Cookie"
+    ],
+    "e": "Sunucu, isteğin kendi formundan geldiğini doğrular."
+   }
+  ],
+  "code": "// YANLIŞ – SQL enjeksiyonuna açık\nvar sql = \"SELECT * FROM Kullanici WHERE Ad = '\" + ad + \"'\";\n\n// DOĞRU – parametreli sorgu\nusing var cmd = new SqlCommand(\"SELECT * FROM Kullanici WHERE Ad = @ad\", baglanti);\ncmd.Parameters.AddWithValue(\"@ad\", ad);\n\n// Parola özeti (BCrypt.Net)\nstring ozet = BCrypt.Net.BCrypt.HashPassword(parola);   // tuz otomatik\nbool dogruMu = BCrypt.Net.BCrypt.Verify(girilen, ozet);"
+ },
+ {
+  "id": "ak_bk8",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Kimlik doğrulama ve yetkilendirme (oturum, JWT, OAuth)",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Kimlik doğrulama (authentication) ile yetkilendirme (authorization) arasındaki fark nedir? Oturum (session/çerez) tabanlı ve token (JWT) tabanlı kimlik doğrulamayı karşılaştırınız. JWT'nin yapısını ve OAuth 2.0'ı açıklayınız.",
+  "a": "Kimlik doğrulama: 'Sen kimsin?' sorusu; kullanıcı adı-parola, çok faktörlü doğrulama (MFA), biyometri. Yetkilendirme: 'Ne yapabilirsin?'; rol tabanlı (RBAC: Admin, Ogretmen), talep/politika tabanlı (claims, policy). Önce kimlik doğrulanır, sonra yetki kontrol edilir.\n\nOturum tabanlı: Giriş sonrası sunucu oturum kaydı oluşturur, tarayıcıya oturum kimliğini çerezle verir; her istekte çerez gelir, sunucu oturumu kendi belleğinde/Redis'te arar. Durumlu (stateful); oturumu iptal etmek kolaydır; çok sunuculu yapıda paylaşılan oturum deposu gerekir; CSRF'e dikkat.\n\nToken (JWT) tabanlı: Giriş sonrası sunucu imzalı bir token üretir; istemci her istekte Authorization: Bearer <token> başlığıyla gönderir. Sunucu durumsuzdur, imzayı doğrulaması yeterlidir; mobil ve mikroservislere uygundur. Dezavantaj: süresi dolmadan iptal zordur (kısa ömürlü erişim tokenı + yenileme/refresh tokenı ile çözülür), token çalınırsa geçerlidir.\n\nJWT yapısı: header.payload.signature – üçü Base64Url kodlu, noktayla ayrılmış. Header: algoritma (HS256, RS256) ve tip. Payload: talepler (sub, name, role, exp, iat, iss, aud). Signature: HMACSHA256(base64(header) + '.' + base64(payload), gizli anahtar). Payload şifreli değildir, yalnızca kodlanmıştır; gizli bilgi konmamalıdır. İmza bütünlüğü sağlar: içerik değiştirilirse imza tutmaz.\n\nOAuth 2.0: Yetki devri protokolüdür; kullanıcının parolasını paylaşmadan üçüncü taraf uygulamaya sınırlı erişim izni (scope) verir. Roller: kaynak sahibi (kullanıcı), istemci (uygulama), yetkilendirme sunucusu, kaynak sunucusu. Akış: Authorization Code (+PKCE) – web/mobil için önerilen; Client Credentials – servisler arası. OpenID Connect, OAuth 2.0 üzerine kimlik katmanı ekler (ID token) – 'Google ile giriş yap'.",
+  "points": [
+   "Authentication = kimsin; Authorization = ne yapabilirsin",
+   "Oturum: sunucuda durum, çerez; JWT: durumsuz, Bearer başlığı",
+   "JWT = header.payload.signature; payload şifreli değil",
+   "Kısa erişim tokenı + refresh token",
+   "OAuth 2.0 yetki devri; OpenID Connect kimlik"
+  ],
+  "kw": [
+   "authentication",
+   "authorization",
+   "kimlik doğrulama",
+   "yetkilendirme",
+   "JWT",
+   "token",
+   "session",
+   "oturum",
+   "çerez",
+   "cookie",
+   "OAuth",
+   "OpenID Connect",
+   "RBAC",
+   "refresh token",
+   "Bearer"
+  ],
+  "life": "Kimlik doğrulama otel resepsiyonunda kimlik göstermektir; yetkilendirme sana verilen kartın yalnızca 305 numaralı odayı ve spor salonunu açmasıdır. JWT, üzerinde 'oda 305, çıkış 20 Aralık' yazan ve otelin mühürlediği karttır; her kapı mührü kontrol eder, resepsiyona sormaz.",
+  "mn": "JWT = 'BAŞ-YÜK-İMZA' (header.payload.signature). OAuth = 'vale anahtarı': arabayı park eder ama bagajı açamaz.",
+  "mcq": [
+   {
+    "q": "JWT'nin hangi bölümü içeriğin değiştirilmediğini garanti eder?",
+    "o": [
+     "İmza (signature)",
+     "Başlık (header)",
+     "Yük (payload)",
+     "Base64 kodlaması"
+    ],
+    "e": "İmza gizli anahtarla üretilir."
+   },
+   {
+    "q": "JWT payload'ı ile ilgili hangisi doğrudur?",
+    "o": [
+     "Şifreli değildir, herkes çözüp okuyabilir",
+     "AES ile şifrelenmiştir",
+     "Yalnızca sunucu okuyabilir",
+     "Parola saklamak için uygundur"
+    ],
+    "e": "Base64Url yalnızca kodlamadır."
+   },
+   {
+    "q": "Kullanıcının parolasını paylaşmadan üçüncü taraf uygulamaya sınırlı erişim yetkisi vermeyi sağlayan protokol hangisidir?",
+    "o": [
+     "OAuth 2.0",
+     "FTP",
+     "SMTP",
+     "LDAP"
+    ],
+    "e": "Yetki devri protokolüdür."
+   }
+  ]
+ },
+ {
+  "id": "ak_bk9",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "ORM, Entity Framework ve veri erişimi",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "ORM (Object-Relational Mapping) nedir? Avantaj ve dezavantajları nelerdir? Entity Framework'te Code First ve migration kavramlarını, Lazy/Eager loading farkını ve N+1 sorgu problemini açıklayınız.",
+  "a": "ORM, nesne yönelimli dildeki sınıflar ile ilişkisel veritabanı tabloları arasında otomatik eşleme yapan katmandır. Örnekler: Entity Framework Core (C#), Hibernate/JPA (Java), Django ORM, Sequelize. Sınıf → tablo, özellik → sütun, nesne → satır, ilişki (navigation property) → yabancı anahtar.\n\nAvantajlar: SQL yazmadan tip güvenli sorgu (LINQ), veritabanı bağımsızlığı, değişiklik takibi, parametreli sorgu ile SQL enjeksiyonu koruması, hızlı geliştirme. Dezavantajlar: üretilen SQL'in verimsiz olabilmesi, soyutlama sızıntısı, karmaşık raporlarda ham SQL gerekmesi, öğrenme eğrisi.\n\nCode First: Önce C# sınıfları yazılır, veritabanı şeması bunlardan üretilir. Database First: var olan veritabanından sınıflar üretilir. Migration: model değişikliklerinin veritabanına sürümlü, geri alınabilir şekilde uygulanması (Add-Migration, Update-Database); şemanın kaynak kodla birlikte versiyonlanmasını sağlar.\n\nYükleme stratejileri: Eager loading – ilişkili veri ana sorguyla birlikte JOIN ile çekilir (Include). Lazy loading – ilişkili veriye ilk erişildiğinde ayrı sorgu atılır (proxy). Explicit loading – geliştirici açıkça yükler.\n\nN+1 problemi: 1 sorgu ile 100 bölüm çekilir, ardından döngüde her bölümün öğrencilerine erişildiğinde lazy loading 100 ayrı sorgu daha atar → toplam 101 sorgu. Çözüm: Include ile eager loading, projeksiyon (Select ile yalnızca gereken alanlar), toplu sorgu. Ayrıca salt okuma sorgularında AsNoTracking performansı artırır.\n\nRepository ve Unit of Work kalıpları: veri erişimini soyutlar; Unit of Work birden çok değişikliği tek işlemde (SaveChanges) kaydeder.",
+  "points": [
+   "ORM: sınıf↔tablo, özellik↔sütun, nesne↔satır",
+   "Code First + migration: şema kodla versiyonlanır",
+   "Eager (Include) / Lazy / Explicit loading",
+   "N+1: döngüde ilişkili veri → çok sorgu; çözüm Include/projeksiyon",
+   "AsNoTracking: salt okuma performansı"
+  ],
+  "kw": [
+   "ORM",
+   "Entity Framework",
+   "EF Core",
+   "Code First",
+   "Database First",
+   "migration",
+   "lazy loading",
+   "eager loading",
+   "Include",
+   "N+1",
+   "LINQ",
+   "Hibernate",
+   "repository",
+   "unit of work"
+  ],
+  "life": "ORM bir tercümandır: Sen Türkçe (C# nesneleri) konuşursun, o veritabanına İngilizce (SQL) aktarır. N+1 problemi ise markete her ürün için ayrı ayrı gitmektir; Include, listeyi alıp tek seferde alışveriş yapmaktır.",
+  "mn": "N+1 = '1 liste + N tek tek' → çare INCLUDE. Lazy = 'lazım olunca', Eager = 'hepsini şimdi'.",
+  "mcq": [
+   {
+    "q": "100 kayıtlık listede her kaydın ilişkili verisine döngüde erişilince 101 sorgu oluşmasına ne ad verilir?",
+    "o": [
+     "N+1 sorgu problemi",
+     "Deadlock",
+     "Kartezyen çarpım",
+     "Phantom read"
+    ],
+    "e": "Lazy loading kaynaklıdır."
+   },
+   {
+    "q": "Entity Framework'te ilişkili verinin ana sorguyla birlikte çekilmesini sağlayan metot hangisidir?",
+    "o": [
+     "Include",
+     "AsNoTracking",
+     "Find",
+     "Attach"
+    ],
+    "e": "Include eager loading yapar."
+   },
+   {
+    "q": "Model değişikliklerinin veritabanı şemasına sürümlü olarak uygulanmasına ne denir?",
+    "o": [
+     "Migration",
+     "Scaffolding",
+     "Seeding",
+     "Mapping"
+    ],
+    "e": "Migration şema değişikliğini kodla izler."
+   }
+  ],
+  "code": "// N+1 – her bölüm için ayrı sorgu\nforeach (var b in db.Bolumler.ToList())\n    Console.WriteLine(b.Ogrenciler.Count);\n\n// Çözüm – tek sorgu (JOIN)\nvar liste = db.Bolumler\n    .Include(b => b.Ogrenciler)\n    .AsNoTracking()\n    .ToList();\n\n// Daha iyisi – yalnızca gereken alan (projeksiyon)\nvar ozet = db.Bolumler\n    .Select(b => new { b.Ad, Sayi = b.Ogrenciler.Count() })\n    .ToList();"
+ },
+ {
+  "id": "ak_bk10",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "İşlem (transaction), eşzamanlılık ve önbellekleme",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Arka-yüz uygulamalarında işlem (transaction) yönetimini ve ACID özelliklerini açıklayınız. Eşzamanlı güncelleme problemi (iyimser/kötümser kilitleme) nasıl çözülür? Önbellekleme (caching) stratejilerini anlatınız.",
+  "a": "İşlem: birlikte başarılı ya da birlikte başarısız olması gereken işlemler kümesi. ACID: Atomiklik (ya hep ya hiç – havalede çekme ve yatırma birlikte), Tutarlılık (kısıtlar korunur), Yalıtım (eşzamanlı işlemler birbirini görmez gibi), Dayanıklılık (onaylanan veri kalıcıdır, günlük/WAL). Uygulamada: BEGIN/COMMIT/ROLLBACK, EF Core'da SaveChanges tek işlemdir, birden çok işlem için BeginTransaction veya TransactionScope.\n\nYalıtım düzeyleri ve anomaliler: Read Uncommitted (kirli okuma), Read Committed (tekrarlanamayan okuma olur), Repeatable Read (hayalet okuma olur), Serializable (hiçbiri; en yavaş). Snapshot/MVCC okuyucuların yazıcıları bekletmesini önler.\n\nKayıp güncelleme (lost update): iki kullanıcı aynı kaydı okuyup değiştirir, sonra yazan öncekinin değişikliğini ezer. Kötümser kilitleme: okurken kaydı kilitle (SELECT … FOR UPDATE); çakışma sık ise uygundur, kilitlenme (deadlock) ve bekleme riski. İyimser kilitleme: kilitlemeden oku, satırdaki sürüm (rowversion/ETag) yazarken kontrol edilir: UPDATE … WHERE Id=@id AND Surum=@eski; etkilenen satır 0 ise çakışma vardır, kullanıcıya bildirilir (EF Core: DbUpdateConcurrencyException; HTTP: 409/412). Çakışma seyrekse uygundur.\n\nÖnbellekleme: Sık okunan, az değişen veriyi hızlı katmanda tutmak. Katmanlar: istemci/tarayıcı (Cache-Control, ETag), CDN, uygulama içi bellek (IMemoryCache), dağıtık önbellek (Redis). Stratejiler: Cache-aside (önce önbelleğe bak, yoksa veritabanından al ve önbelleğe yaz – en yaygın), write-through (yazarken ikisine birden), write-behind. Geçersiz kılma: TTL (süre), veri değişince silme. Riskler: bayat veri, önbellek çığı (cache stampede). 'Bilgisayar biliminde iki zor şey vardır: önbellek geçersizleştirme ve isimlendirme.'",
+  "points": [
+   "ACID: Atomiklik, Tutarlılık, Yalıtım, Dayanıklılık",
+   "Yalıtım düzeyleri ↔ kirli/tekrarlanamayan/hayalet okuma",
+   "Kötümser: önce kilitle; iyimser: sürüm kontrolü ile yaz",
+   "Cache-aside en yaygın; TTL ile geçersiz kılma",
+   "Önbellek katmanları: tarayıcı, CDN, bellek, Redis"
+  ],
+  "kw": [
+   "transaction",
+   "işlem",
+   "ACID",
+   "yalıtım düzeyi",
+   "isolation",
+   "iyimser kilitleme",
+   "optimistic",
+   "kötümser kilitleme",
+   "pessimistic",
+   "rowversion",
+   "deadlock",
+   "cache",
+   "önbellek",
+   "Redis",
+   "cache-aside",
+   "TTL"
+  ],
+  "life": "İyimser kilitleme ortak Google dokümanı gibidir: herkes yazar, aynı satır çakışırsa sistem 'bu kısım sen yazarken değişti' der. Kötümser kilitleme kütüphanedeki tek kitaptır: biri ödünç aldıysa geri getirene kadar kimse alamaz. Önbellek ise sık kullandığın kalemleri masada tutmak; her seferinde depoya inmezsin.",
+  "mn": "ACID = 'Ya hep ya hiç, Kurala uy, Karışma, Unutma'. İyimser = SÜRÜM, kötümser = KİLİT.",
+  "mcq": [
+   {
+    "q": "Havale işleminde paranın bir hesaptan çekilip diğerine yatırılmaması durumunu önleyen ACID özelliği hangisidir?",
+    "o": [
+     "Atomiklik",
+     "Dayanıklılık",
+     "Yalıtım",
+     "Tutarlılık"
+    ],
+    "e": "Ya hep ya hiç."
+   },
+   {
+    "q": "Kaydı kilitlemeden okuyup yazarken sürüm sütununu kontrol eden yöntem hangisidir?",
+    "o": [
+     "İyimser kilitleme",
+     "Kötümser kilitleme",
+     "İki aşamalı kilitleme",
+     "Tablo kilidi"
+    ],
+    "e": "Çakışma seyrekse tercih edilir."
+   },
+   {
+    "q": "Önce önbelleğe bakan, yoksa veritabanından alıp önbelleğe yazan strateji hangisidir?",
+    "o": [
+     "Cache-aside",
+     "Write-through",
+     "Write-behind",
+     "Read-repair"
+    ],
+    "e": "Lazy population olarak da bilinir."
+   }
+  ],
+  "calc": [
+   {
+    "q": "Bir API uç noktası veritabanından 40 ms'de, Redis önbelleğinden 2 ms'de yanıt veriyor. Önbellek isabet oranı %90 ise ortalama yanıt süresi nedir?",
+    "s": [
+     "İsabet: 0,90 · 2 ms = 1,8 ms",
+     "Iska: 0,10 · (2 ms kontrol + 40 ms veritabanı) = 4,2 ms",
+     "Ortalama = 1,8 + 4,2 = 6,0 ms"
+    ],
+    "r": "≈ 6 ms (önbelleksiz 40 ms'ye göre yaklaşık 6,7 kat hızlı)"
+   }
+  ]
+ },
+ {
+  "id": "ak_bk11",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Sunucu işletim sistemleri, web sunucuları ve dağıtım",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Arka-yüz uygulaması bir Linux sunucuya nasıl yayına alınır? Web sunucusu, uygulama sunucusu ve ters vekil (reverse proxy) kavramlarını açıklayınız. Yük dengeleme ve yatay/dikey ölçekleme nedir? Temel Linux komutlarından örnekler veriniz.",
+  "a": "Sunucu işletim sistemleri: Linux (Ubuntu Server, RHEL, Debian) ve Windows Server. Arka-yüz yayınında Linux yaygındır: açık kaynak, kararlı, kaynak tüketimi düşük, konteyner ekosistemi.\n\nWeb sunucusu (Nginx, Apache, IIS): statik dosya sunar, HTTP bağlantılarını yönetir, TLS sonlandırır. Uygulama sunucusu: uygulama kodunu çalıştırır (Kestrel, Tomcat, Gunicorn, Node). Ters vekil: istemciden gelen isteği arkadaki uygulama sunucularına iletir; istemci arkadaki sunucuları görmez. Faydaları: TLS sonlandırma, sıkıştırma, önbellek, güvenlik (uygulama portu dışarı açılmaz), yük dengeleme.\n\nTipik yayın: (1) Uygulama derlenip yayımlanır (dotnet publish / mvn package / Docker imajı). (2) Sunucuya kopyalanır veya imaj çekilir. (3) Servis olarak çalıştırılır (systemd birimi; çökerse yeniden başlat). (4) Nginx ters vekil olarak 80/443'ten gelen isteği localhost:5000'e yönlendirir. (5) Let's Encrypt ile TLS sertifikası. (6) Güvenlik duvarı (ufw) yalnızca 22, 80, 443. (7) Ortam değişkenleri ile bağlantı dizesi ve gizli anahtarlar. (8) Günlük ve izleme. CI/CD ile (GitHub Actions, GitLab CI, Jenkins) bu adımlar otomatikleşir.\n\nÖlçekleme: Dikey (scale up) – aynı makineye daha çok CPU/RAM; sınırlı ve tek hata noktası. Yatay (scale out) – daha çok makine; uygulamanın durumsuz olması gerekir (oturum Redis'te). Yük dengeleyici algoritmaları: Round Robin, en az bağlantı, IP hash; sağlık kontrolü ile arızalı sunucuyu devreden çıkarır.\n\nTemel Linux komutları: ls, cd, pwd, cp, mv, rm, mkdir; cat, less, tail -f (günlük izleme), grep; chmod/chown (izinler, rwx = 4-2-1); ps, top/htop, kill (süreçler); df -h, du (disk), free -h (bellek); systemctl start/stop/status/enable (servis); journalctl -u servis (günlük); ssh, scp; apt/dnf (paket); netstat/ss -tulpn (dinleyen portlar).",
+  "points": [
+   "Web sunucusu: statik + HTTP + TLS; uygulama sunucusu: kodu çalıştırır",
+   "Ters vekil: istemci arkadaki sunucuyu görmez; TLS, yük dengeleme",
+   "Yayın: publish → systemd → Nginx → TLS → güvenlik duvarı → CI/CD",
+   "Dikey = büyüt; yatay = çoğalt (durumsuzluk şart)",
+   "chmod 755 = rwx r-x r-x"
+  ],
+  "kw": [
+   "Linux",
+   "sunucu",
+   "Nginx",
+   "Apache",
+   "IIS",
+   "Kestrel",
+   "reverse proxy",
+   "ters vekil",
+   "yük dengeleme",
+   "load balancer",
+   "ölçekleme",
+   "systemd",
+   "chmod",
+   "CI/CD",
+   "deployment",
+   "yayın"
+  ],
+  "life": "Ters vekil bir şirketin santral görevlisidir: dışarıdan arayan herkes tek numarayı arar, görevli çağrıyı müsait olan çalışana aktarır. Dikey ölçekleme tek garsona paten giydirmek, yatay ölçekleme yeni garson almaktır.",
+  "mn": "chmod rakamları: Okuma 4, Yazma 2, Çalıştırma 1 → 7 = hepsi, 5 = oku+çalıştır, 6 = oku+yaz. '755' = sahibi her şey, diğerleri bak-çalıştır.",
+  "mcq": [
+   {
+    "q": "İstemciden gelen istekleri arkadaki uygulama sunucularına ileten ve onları dış dünyadan gizleyen bileşen hangisidir?",
+    "o": [
+     "Ters vekil (reverse proxy)",
+     "İleri vekil (forward proxy)",
+     "DNS sunucusu",
+     "DHCP sunucusu"
+    ],
+    "e": "Nginx tipik bir ters vekildir."
+   },
+   {
+    "q": "Sunucuya daha fazla makine ekleyerek kapasite artırmaya ne denir?",
+    "o": [
+     "Yatay ölçekleme",
+     "Dikey ölçekleme",
+     "Sanallaştırma",
+     "Bölümlendirme"
+    ],
+    "e": "Scale out."
+   },
+   {
+    "q": "chmod 640 dosya komutu sonrası diğer kullanıcıların izni nedir?",
+    "o": [
+     "Hiçbir izin yok",
+     "Yalnızca okuma",
+     "Okuma ve yazma",
+     "Tüm izinler"
+    ],
+    "e": "6 sahip (rw-), 4 grup (r--), 0 diğer (---)."
+   },
+   {
+    "q": "Linux'ta bir günlük dosyasını canlı olarak izlemek için hangi komut kullanılır?",
+    "o": [
+     "tail -f",
+     "head -n",
+     "cat -n",
+     "ls -l"
+    ],
+    "e": "tail -f dosya sonuna eklenenleri anlık gösterir."
+   }
+  ],
+  "calc": [
+   {
+    "q": "chmod 754 betik.sh komutunun izinlerini rwx biçiminde yazınız.",
+    "s": [
+     "7 = 4+2+1 → rwx (sahip)",
+     "5 = 4+0+1 → r-x (grup)",
+     "4 = 4+0+0 → r-- (diğer)"
+    ],
+    "r": "rwxr-xr--"
+   }
+  ]
+ },
+ {
+  "id": "ak_bk12",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Sanallaştırma ve konteynerler (Docker)",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Sanallaştırma nedir? Hipervizör türlerini açıklayınız. Sanal makine ile konteyner (Docker) arasındaki farklar nelerdir? Dockerfile, imaj, konteyner ve Docker Compose kavramlarını anlatınız.",
+  "a": "Sanallaştırma, tek bir fiziksel donanım üzerinde birden çok yalıtılmış sanal ortam çalıştırmaktır. Faydaları: donanım kullanım verimi, yalıtım, hızlı kurulum, anlık görüntü (snapshot), felaket kurtarma.\n\nHipervizör: sanal makineleri yöneten katman. Tip 1 (bare-metal, doğrudan donanım üzerinde): VMware ESXi, Microsoft Hyper-V, KVM, Xen – veri merkezleri. Tip 2 (hosted, bir işletim sistemi üzerinde): VirtualBox, VMware Workstation – geliştirici makineleri.\n\nSanal makine vs konteyner: Sanal makine her biri kendi tam işletim sistemi çekirdeğiyle çalışır; GB boyutunda, dakikalar içinde açılır, güçlü yalıtım. Konteyner ana makinenin çekirdeğini paylaşır, yalnızca uygulama ve bağımlılıklarını paketler; MB boyutunda, saniyeler içinde açılır, daha hafif ama yalıtım daha zayıf. Linux'ta konteyner yalıtımı namespaces (süreç, ağ, dosya sistemi görünürlüğü) ve cgroups (CPU/bellek sınırı) ile sağlanır.\n\nDocker kavramları: Dockerfile – imajın nasıl oluşturulacağını tarif eden metin (FROM, WORKDIR, COPY, RUN, EXPOSE, ENTRYPOINT). İmaj – katmanlı, salt okunur şablon. Konteyner – imajın çalışan örneği. Kayıt deposu (registry) – Docker Hub. Volume – kalıcı veri. Docker Compose – çok konteynerli uygulamayı (API + veritabanı + Redis) tek YAML dosyasıyla tanımlayıp birlikte çalıştırma. Kubernetes – çok sunuculu konteyner orkestrasyonu (ölçekleme, kendini onarma, yük dengeleme).\n\nÇok aşamalı (multi-stage) derleme: SDK imajında derlenir, yalnızca çalışma zamanı imajına kopyalanır; imaj küçülür. 'Benim makinemde çalışıyordu' sorununu çözer: aynı imaj her ortamda aynı çalışır.",
+  "points": [
+   "Hipervizör Tip 1 (ESXi, Hyper-V, KVM) donanım üstünde; Tip 2 (VirtualBox) OS üstünde",
+   "VM: kendi çekirdeği, GB, ağır; konteyner: çekirdek paylaşır, MB, hafif",
+   "Konteyner yalıtımı: namespaces + cgroups",
+   "Dockerfile → imaj → konteyner; Compose çoklu konteyner",
+   "Kubernetes: orkestrasyon"
+  ],
+  "kw": [
+   "sanallaştırma",
+   "virtualization",
+   "hipervizör",
+   "hypervisor",
+   "sanal makine",
+   "VM",
+   "konteyner",
+   "container",
+   "Docker",
+   "Dockerfile",
+   "imaj",
+   "Docker Compose",
+   "Kubernetes",
+   "namespaces",
+   "cgroups"
+  ],
+  "life": "Sanal makine aynı arsada yapılmış müstakil evlerdir: her birinin kendi temeli, tesisatı var. Konteyner ise apartman daireleridir: temel ve ana tesisat (çekirdek) ortak, her daire kendi eşyasıyla (uygulama) ayrıdır; daha ucuz ve hızlı taşınılır.",
+  "mn": "Docker üçlüsü = 'TARİF → KALIP → KEK': Dockerfile tarif, imaj kalıp, konteyner fırından çıkan kek.",
+  "mcq": [
+   {
+    "q": "Doğrudan donanım üzerinde çalışan hipervizör türü ve örneği hangisidir?",
+    "o": [
+     "Tip 1 – VMware ESXi",
+     "Tip 2 – VirtualBox",
+     "Tip 2 – Hyper-V",
+     "Tip 1 – Docker"
+    ],
+    "e": "Bare-metal hipervizör."
+   },
+   {
+    "q": "Konteynerlerin sanal makinelere göre daha hafif olmasının temel nedeni nedir?",
+    "o": [
+     "Ana makinenin işletim sistemi çekirdeğini paylaşmaları",
+     "Daha az ağ kartı kullanmaları",
+     "Yalnızca Windows'ta çalışmaları",
+     "Sabit diske yazamamaları"
+    ],
+    "e": "Her konteyner kendi çekirdeğini taşımaz."
+   },
+   {
+    "q": "API, veritabanı ve Redis konteynerlerini tek YAML dosyasıyla birlikte tanımlamaya yarayan araç hangisidir?",
+    "o": [
+     "Docker Compose",
+     "Dockerfile",
+     "Docker Hub",
+     "VirtualBox"
+    ],
+    "e": "docker compose up ile hepsi ayağa kalkar."
+   }
+  ],
+  "code": "# Çok aşamalı Dockerfile (ASP.NET Core)\nFROM mcr.microsoft.com/dotnet/sdk:8.0 AS derle\nWORKDIR /src\nCOPY . .\nRUN dotnet publish -c Release -o /app\n\nFROM mcr.microsoft.com/dotnet/aspnet:8.0\nWORKDIR /app\nCOPY --from=derle /app .\nEXPOSE 8080\nENTRYPOINT [\"dotnet\", \"OkulApi.dll\"]"
+ },
+ {
+  "id": "ak_bk13",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Yazılım test, kalite güvencesi ve sürüm kontrolü",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Yazılım testi türlerini (birim, entegrasyon, uçtan uca) açıklayınız. Test piramidi ve TDD nedir? Kalite güvencesi ile kalite kontrol farkı nedir? Git ile sürüm kontrolünde dal (branch) stratejisini anlatınız.",
+  "a": "Test türleri: Birim test – tek bir metot/sınıfı bağımlılıklardan yalıtarak (mock/stub) test eder; hızlı ve çok sayıda (xUnit, NUnit, JUnit). Entegrasyon testi – bileşenlerin birlikte çalışmasını (API + gerçek/test veritabanı) test eder. Uçtan uca (E2E) – kullanıcı senaryosunu baştan sona (Selenium, Playwright) test eder; yavaş ve kırılgan. Ayrıca: kabul testi, regresyon, performans/yük testi (JMeter, k6), güvenlik testi. Kara kutu (iç yapı bilinmez, girdi-çıktı) ve beyaz kutu (kod yolları, kapsama) testleri.\n\nTest piramidi: tabanda çok sayıda birim test, ortada daha az entegrasyon, tepede az sayıda E2E. Test yapısı AAA: Arrange (hazırla), Act (çalıştır), Assert (doğrula).\n\nTDD (Test Driven Development): Kırmızı (önce başarısız test yaz) → Yeşil (testi geçecek en basit kodu yaz) → Yeniden düzenle (refactor). Tasarımı iyileştirir, güvenli değişiklik sağlar.\n\nKalite güvencesi (QA) süreç odaklı ve önleyicidir: standartlar, kod incelemesi, süreç tanımı (ISO 9001, ISO/IEC 25010 kalite modeli, CMMI). Kalite kontrol (QC) ürün odaklı ve tespit edicidir: test ederek hata bulmak. ISO 25010 nitelikleri: işlevsel uygunluk, performans, uyumluluk, kullanılabilirlik, güvenilirlik, güvenlik, bakım yapılabilirlik, taşınabilirlik.\n\nGit: dağıtık sürüm kontrol sistemi. Temel komutlar: clone, status, add, commit, push, pull, branch, checkout/switch, merge, rebase, log. Dal stratejileri: Git Flow (main, develop, feature/*, release/*, hotfix/*), GitHub Flow (main + kısa ömürlü feature dalları + pull request), trunk-based. Pull request ile kod incelemesi ve CI'da otomatik test. Birleştirme çakışması (merge conflict) aynı satırın iki dalda farklı değiştirilmesidir; elle çözülür. Anlamlı commit mesajları ve semantik sürümleme (MAJOR.MINOR.PATCH).",
+  "points": [
+   "Birim (yalıtılmış, hızlı) → entegrasyon → E2E (yavaş)",
+   "Test piramidi: çok birim, az E2E; AAA yapısı",
+   "TDD: Kırmızı → Yeşil → Refactor",
+   "QA süreç/önleyici; QC ürün/tespit edici; ISO 25010",
+   "Git Flow / GitHub Flow; pull request + CI"
+  ],
+  "kw": [
+   "test",
+   "birim test",
+   "unit test",
+   "entegrasyon testi",
+   "E2E",
+   "test piramidi",
+   "TDD",
+   "mock",
+   "kalite güvencesi",
+   "QA",
+   "ISO 25010",
+   "Git",
+   "branch",
+   "merge",
+   "pull request",
+   "CI"
+  ],
+  "life": "Araba üretimi: birim test her vidanın ayrı ayrı kontrolüdür, entegrasyon testi motorun şanzımanla birlikte çalışmasıdır, uçtan uca test arabayı yolda sürmektir. Kalite güvencesi fabrikanın üretim kurallarıdır, kalite kontrol çıkış kapısındaki muayenedir.",
+  "mn": "TDD = trafik ışığı tersten: KIRMIZI (test patlasın) → YEŞİL (geç) → düzelt. AAA = 'Hazırla, Yap, Bak'.",
+  "mcq": [
+   {
+    "q": "Bir metodu bağımlılıklarından sahte nesnelerle yalıtarak test etmeye ne ad verilir?",
+    "o": [
+     "Birim test",
+     "Uçtan uca test",
+     "Yük testi",
+     "Kabul testi"
+    ],
+    "e": "Mock/stub ile yalıtım birim testin özelliğidir."
+   },
+   {
+    "q": "TDD döngüsünün doğru sırası hangisidir?",
+    "o": [
+     "Başarısız test yaz → kodu geçir → yeniden düzenle",
+     "Kodu yaz → test yaz → yayınla",
+     "Yeniden düzenle → test yaz → kodu yaz",
+     "Test yaz → yayınla → kodu yaz"
+    ],
+    "e": "Red-Green-Refactor."
+   },
+   {
+    "q": "Hangisi kalite güvencesi (QA) faaliyetidir?",
+    "o": [
+     "Kodlama standartlarını belirlemek ve kod incelemesi süreci kurmak",
+     "Sürüm sonrası hata bulmak için test koşmak",
+     "Müşteri şikâyetini düzeltmek",
+     "Sunucuyu yeniden başlatmak"
+    ],
+    "e": "QA süreç odaklı ve önleyicidir."
+   }
+  ],
+  "code": "public class HesapTestleri\n{\n    [Fact]\n    public void ParaCek_BakiyeYetersizse_HataFirlatir()\n    {\n        // Arrange\n        var hesap = new Hesap(bakiye: 100);\n        // Act\n        var islem = () => hesap.ParaCek(150);\n        // Assert\n        Assert.Throws<YetersizBakiyeException>(islem);\n    }\n}"
+ },
+ {
+  "id": "ak_bk14",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Mikroservis, mesaj kuyrukları ve yazılım proje yönetimi",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Monolitik ve mikroservis mimarilerini karşılaştırınız. Servisler arası senkron/asenkron iletişim ve mesaj kuyrukları nedir? Arka-yüz yazılım projelerinde çevik (Agile/Scrum) proje yönetimini anlatınız.",
+  "a": "Monolitik mimari: tüm modüller tek kod tabanı ve tek dağıtım birimidir. Avantaj: basit geliştirme, test ve dağıtım, düşük gecikme. Dezavantaj: büyüdükçe karmaşıklık, tek parçanın hatası tümünü etkiler, bağımsız ölçekleme yok, teknoloji kilidi.\n\nMikroservis: uygulama, iş alanına göre (bounded context) ayrılmış, bağımsız dağıtılabilen, kendi veritabanına sahip küçük servislerden oluşur. Avantaj: bağımsız dağıtım ve ölçekleme, hata yalıtımı, ekip özerkliği, teknoloji çeşitliliği. Dezavantaj: dağıtık sistem karmaşıklığı, ağ gecikmesi, dağıtık işlem/veri tutarlılığı (Saga deseni, nihai tutarlılık), izleme zorluğu. Bileşenler: API Gateway (tek giriş noktası, yönlendirme, kimlik doğrulama), servis keşfi, merkezi günlük ve dağıtık izleme (OpenTelemetry), devre kesici (circuit breaker).\n\nİletişim: Senkron – REST/gRPC; çağıran yanıtı bekler, servisler zamansal olarak bağlıdır. Asenkron – mesaj kuyruğu/olay yolu (RabbitMQ, Apache Kafka, Azure Service Bus); üretici mesajı bırakır, tüketici uygun olduğunda işler. Faydaları: gevşek bağlılık, yük tamponlama, dayanıklılık (tüketici kapalıyken mesaj kaybolmaz), yeniden deneme. Modeller: noktadan noktaya kuyruk, yayınla-abone ol (pub/sub). Örnek: sipariş servisi 'SiparisOlusturuldu' olayı yayınlar; stok, fatura ve e-posta servisleri bağımsız tüketir.\n\nProje yönetimi: Şelale (Waterfall) – analiz, tasarım, kodlama, test, bakım sırayla; gereksinimler sabitse uygun. Çevik – kısa yinelemeler, çalışan yazılım, müşteri iş birliği, değişime uyum (Çevik Manifesto, 2001). Scrum: roller – Ürün Sahibi (Product Owner, ürün iş listesini önceliklendirir), Scrum Master (süreci kolaylaştırır, engelleri kaldırır), Geliştirme Ekibi. Etkinlikler – Sprint (1-4 hafta), Sprint Planlama, Günlük Scrum (15 dk: dün ne yaptım, bugün ne yapacağım, engel var mı), Sprint Gözden Geçirme (demo), Sprint Retrospektifi (süreç iyileştirme). Eserler – Ürün İş Listesi, Sprint İş Listesi, Artım. Kanban: iş akışı panosu (Yapılacak–Yapılıyor–Bitti), devam eden iş sınırı (WIP limit). Tahminleme: hikâye puanı (story point), hız (velocity). Kullanıcı hikâyesi biçimi: 'Bir öğrenci olarak, notlarımı görebilmek istiyorum, böylece durumumu takip ederim.'",
+  "points": [
+   "Monolit: tek dağıtım, basit; mikroservis: bağımsız dağıtım/ölçek, kendi veritabanı, karmaşık",
+   "API Gateway, circuit breaker, Saga, dağıtık izleme",
+   "Senkron REST/gRPC; asenkron kuyruk (RabbitMQ, Kafka), pub/sub",
+   "Scrum rolleri: PO, Scrum Master, ekip; etkinlikler: planlama, günlük, gözden geçirme, retrospektif",
+   "Kanban: pano + WIP limiti"
+  ],
+  "kw": [
+   "mikroservis",
+   "microservice",
+   "monolitik",
+   "monolith",
+   "API Gateway",
+   "mesaj kuyruğu",
+   "RabbitMQ",
+   "Kafka",
+   "pub/sub",
+   "Saga",
+   "circuit breaker",
+   "Agile",
+   "çevik",
+   "Scrum",
+   "sprint",
+   "Kanban",
+   "Waterfall"
+  ],
+  "life": "Monolit tek büyük restoran mutfağıdır; mikroservis ise yemek alanındaki ayrı tezgâhlardır (pide, döner, tatlı): biri kapansa diğerleri çalışır. Mesaj kuyruğu, siparişi fişe yazıp askıya asmaktır: ustanın elinin boşalmasını beklemezsin, sıra gelince yapılır.",
+  "mn": "Scrum 3-5-3: 3 rol (PO, SM, Ekip), 5 etkinlik (Sprint, Planlama, Günlük, Gözden geçirme, Retro), 3 eser (Ürün listesi, Sprint listesi, Artım).",
+  "mcq": [
+   {
+    "q": "Mikroservislerde tüm istemci isteklerinin geçtiği tek giriş noktasına ne ad verilir?",
+    "o": [
+     "API Gateway",
+     "Service Mesh",
+     "Load Balancer",
+     "Message Broker"
+    ],
+    "e": "Yönlendirme, kimlik doğrulama, oran sınırlama yapar."
+   },
+   {
+    "q": "Tüketici servis geçici olarak kapalıyken mesajların kaybolmamasını sağlayan iletişim biçimi hangisidir?",
+    "o": [
+     "Mesaj kuyruğu ile asenkron iletişim",
+     "Senkron REST çağrısı",
+     "Doğrudan veritabanı paylaşımı",
+     "FTP aktarımı"
+    ],
+    "e": "Kuyruk mesajı tüketici dönene kadar saklar."
+   },
+   {
+    "q": "Scrum'da ürün iş listesini önceliklendirmekten sorumlu rol hangisidir?",
+    "o": [
+     "Ürün Sahibi (Product Owner)",
+     "Scrum Master",
+     "Geliştirici",
+     "Proje müdürü"
+    ],
+    "e": "PO 'ne' yapılacağına karar verir."
+   },
+   {
+    "q": "Sprint sonunda ekibin süreci nasıl iyileştireceğini konuştuğu toplantı hangisidir?",
+    "o": [
+     "Sprint Retrospektifi",
+     "Sprint Gözden Geçirme",
+     "Günlük Scrum",
+     "Sprint Planlama"
+    ],
+    "e": "Gözden geçirme ürünü, retrospektif süreci değerlendirir."
+   }
+  ]
+ },
+ {
+  "id": "ak_bk15",
+  "cat": "Arka-Yüz Yazılım",
+  "t": "Ders anlatımı: bir arka-yüz konusunu öğretmek",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Öğretim görevlisi olarak Arka-Yüz Yazılım Geliştirme programında 'REST API geliştirme' konusunu ilk kez görecek önlisans öğrencilerine nasıl anlatırsınız? Ders planınızı, yöntemlerinizi ve ölçme-değerlendirme yaklaşımınızı açıklayınız.",
+  "a": "Bu soru jürinin pedagojik yeterliliği ve meslek yüksekokulunun uygulama odaklı yapısını anlayıp anlamadığını ölçer. Yapılandırılmış bir cevap verin:\n\n1) Öğrenme çıktıları (ders sonunda öğrenci…): HTTP metotlarını ve durum kodlarını açıklar; bir kaynak için CRUD uç noktaları tasarlar; ASP.NET Core/Node ile çalışan bir API yazar; Postman/Swagger ile test eder.\n\n2) Ön bilgi ve motivasyon (10 dk): Öğrencinin bildiği bir örnekten başlarım: 'Telefonunuzdaki hava durumu uygulaması veriyi nereden alıyor?' Tarayıcıda gerçek bir açık API çağırıp JSON'u gösteririm. Lokanta-garson benzetmesiyle istemci-sunucu ilişkisini kurarım.\n\n3) Kavram (20 dk): HTTP istek-yanıt yapısı, metotlar, durum kodları; kaynak ve URI tasarımı. Kısa sorularla anlık kontrol (Kahoot/el kaldırma).\n\n4) Canlı kodlama (30 dk): Adım adım 'Öğrenci' kaynağı için GET ve POST uç noktası yazarım; hataları bilerek yapıp düzeltirim (404, 400). Swagger'da test ederim.\n\n5) Uygulama (laboratuvar, 40 dk): Öğrenciler eşli programlama ile 'Kitap' kaynağı için PUT ve DELETE ekler. Ben sıralar arasında dolaşıp destek veririm; hızlı bitirenlere sayfalama veya doğrulama gibi ek görev veririm (farklılaştırma).\n\n6) Kapanış (10 dk): Özet, sık hatalar, çıkış kartı (exit ticket): 'Bugün öğrendiğin en önemli şey ve hâlâ belirsiz olan bir nokta.'\n\nÖlçme-değerlendirme: Biçimlendirici (haftalık lab görevleri, kod incelemesi, anlık sorular) ve düzey belirleyici (dönem projesi: gerçek bir problem için REST API + veritabanı + kimlik doğrulama; GitHub teslimi, sunum). Rubrik ile şeffaf puanlama: işlevsellik, kod kalitesi, test, belgeleme.\n\nMeslek yüksekokulu bağlamı: Uygulama ağırlıklı, sektör ihtiyacına dönük, işyeri eğitimine (staj) hazırlık. Sektörden konuk konuşmacı, gerçek proje örnekleri, Git ve takım çalışması alışkanlığı. Farklı düzeydeki öğrenciler için video kayıtları ve ek kaynak; teknik İngilizce terimlerin Türkçe karşılıklarıyla verilmesi. Bloom taksonomisine göre hatırlama → anlama → uygulama → oluşturma basamaklarını izlerim.",
+  "points": [
+   "Öğrenme çıktılarıyla başla (Bloom fiilleri: açıklar, tasarlar, yazar)",
+   "Günlük hayattan örnekle motivasyon",
+   "Kavram → canlı kodlama → eşli uygulama → çıkış kartı",
+   "Biçimlendirici + düzey belirleyici değerlendirme, rubrik",
+   "MYO: uygulama ağırlıklı, sektör ve staj odaklı"
+  ],
+  "kw": [
+   "ders anlatımı",
+   "ders planı",
+   "öğrenme çıktısı",
+   "Bloom",
+   "ölçme değerlendirme",
+   "rubrik",
+   "canlı kodlama",
+   "eşli programlama",
+   "meslek yüksekokulu",
+   "pedagoji",
+   "öğretim yöntemi"
+  ],
+  "life": "Yüzme öğretmeni havuz kenarında saatlerce suyun kaldırma kuvvetini anlatmaz; kısa bir gösterimden sonra öğrenciyi sığ suya sokar ve yanında durur. Yazılım dersinde de kısa anlatım, canlı gösterim ve hemen ardından elle uygulama en kalıcı öğrenmeyi sağlar.",
+  "mn": "Ders akışı = 'HEDEF – MERAK – KAVRAM – GÖSTER – YAPTIR – TOPARLA'.",
+  "mcq": [
+   {
+    "q": "Meslek yüksekokulunda bir programlama dersinin değerlendirmesinde en uygun yaklaşım hangisidir?",
+    "o": [
+     "Lab görevleri ve dönem projesini rubrikle değerlendirmek",
+     "Yalnızca kâğıt üzerinde tanım sorusu sormak",
+     "Sadece devam durumuna not vermek",
+     "Yalnızca final sınavı yapmak"
+    ],
+    "e": "Uygulama odaklı program, uygulama ağırlıklı ölçme gerektirir."
+   },
+   {
+    "q": "Bloom taksonomisinde 'Öğrenci çalışan bir REST API tasarlar ve geliştirir' çıktısı hangi basamaktadır?",
+    "o": [
+     "Oluşturma (yaratma)",
+     "Hatırlama",
+     "Anlama",
+     "Kavrama"
+    ],
+    "e": "Özgün ürün ortaya koymak en üst basamaktır."
+   },
+   {
+    "q": "Ders sonunda öğrencinin öğrendiklerini ve belirsiz kalan noktayı yazdığı kısa değerlendirme aracına ne denir?",
+    "o": [
+     "Çıkış kartı (exit ticket)",
+     "Rubrik",
+     "Portfolyo",
+     "Final sınavı"
+    ],
+    "e": "Biçimlendirici bir değerlendirme aracıdır."
+   }
+  ]
+ }
+]

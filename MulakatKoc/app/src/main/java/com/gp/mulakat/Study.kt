@@ -34,6 +34,7 @@ val STUDY_SUBJECTS = listOf(
     "Algoritmalar" to "🧮 Algoritma",
     "Veri Yapıları" to "🌲 Veri Yapıları",
     "Veritabanı & SQL" to "🗄 Veritabanı",
+    "Arka-Yüz Yazılım" to "⚙️ Arka-Yüz",
     "Kişisel Mülakat" to "🎤 Kişisel",
 )
 
