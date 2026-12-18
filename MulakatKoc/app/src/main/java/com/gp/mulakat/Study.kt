@@ -177,8 +177,12 @@ fun TopicReader(q: Question, no: Int, total: Int, notes: Notes, onBack: () -> Un
                 Text("❓ Sınav sorusu", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                 Text(q.q, fontSize = 15.sp, lineHeight = 21.sp)
             }
+            q.mn?.let { MnemonicBox(it) }
+            val vizzes = TOPIC_VIZ[q.id].orEmpty()
             paras.forEachIndexed { pi, ss ->
                 PenText(ss.mapIndexed { si, s -> "a$pi.$si" to s }, marks, strikes, active, 16.sp, 24.sp, tap)
+                // Görseller metnin arasına dağıtılır: ilk paragraftan sonra 1., ortada 2., …
+                vizzes.forEachIndexed { vi, v -> if (vizSlot(vi, vizzes.size, paras.size) == pi) VizBox(v) }
             }
             if (q.points.isNotEmpty()) {
                 Text("Anahtar noktalar", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.secondary)
@@ -186,6 +190,7 @@ fun TopicReader(q: Question, no: Int, total: Int, notes: Notes, onBack: () -> Un
             }
             q.code?.let { CodeBox(it) }
             q.life?.let { LifeBox(it) }
+            q.calc.forEachIndexed { i, c -> CalcBox(c, i + 1) }
             q.note?.let {
                 Text("⚠️ $it", fontSize = 13.sp, color = Color(0xFFFFC857),
                     modifier = Modifier.background(Color(0x33FFC857), RoundedCornerShape(8.dp)).padding(8.dp))
@@ -201,7 +206,7 @@ fun TopicReader(q: Question, no: Int, total: Int, notes: Notes, onBack: () -> Un
                     var open by remember(q.id, i) { mutableStateOf(false) }
                     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
                         .clickable { open = !open }.padding(10.dp)) {
-                        Text("${i + 1}. ${m.q}", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text("${i + 1}. ${if (m.calc) "🧮 " else ""}${m.q}", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         if (open) {
                             Text("✅ ${m.options.first()}", fontSize = 14.sp, color = Color(0xFF4FD1A5), modifier = Modifier.padding(top = 4.dp))
                             if (m.explain.isNotBlank()) Text(m.explain, fontSize = 13.sp, lineHeight = 18.sp)
@@ -249,3 +254,7 @@ fun PrintDialog(qs: List<Question>, current: String, notes: Notes, close: () -> 
         },
         dismissButton = { TextButton(onClick = close) { Text("Vazgeç") } })
 }
+
+/** vi'inci görselin hangi paragraftan sonra gösterileceği (görseller metne eşit aralıkla dağılır). */
+private fun vizSlot(vi: Int, nViz: Int, nPara: Int): Int =
+    if (nPara <= 1) 0 else minOf(nPara - 1, (vi * nPara) / nViz.coerceAtLeast(1))

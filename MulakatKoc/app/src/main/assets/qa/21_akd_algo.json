@@ -55,10 +55,45 @@
      "Giriş, işlem, çıkış"
     ],
     "e": "Yapısal programlamanın temeli: sequence, selection, iteration."
+   },
+   {
+    "q": "for i = 1..n { for j = 1..i { say++ } } döngüsü n = 6 için say değişkenini kaça çıkarır?",
+    "o": [
+     "21",
+     "36",
+     "15",
+     "30"
+    ],
+    "e": "1+2+…+6 = 6·7/2 = 21.",
+    "c": 1
+   },
+   {
+    "q": "i = 1; while (i < n) i = i * 2; döngüsü n = 100 için kaç kez döner?",
+    "o": [
+     "7",
+     "6",
+     "50",
+     "10"
+    ],
+    "e": "i: 1,2,4,8,16,32,64 → 7 tur; 128 ≥ 100 olunca durur. Genel: ⌈log₂n⌉.",
+    "c": 1
    }
   ],
   "fu": "Bir sayının asal olup olmadığını bulan algoritmanın sözde kodunu yazar mısın?",
-  "fa": "n<2 ise asal değil. i=2'den √n'e kadar: n mod i = 0 ise asal değil, dur. Döngü bitti ise asal. √n'e kadar bakmak yeter çünkü n=a·b ise çarpanlardan biri √n'den küçük veya eşittir; karmaşıklık O(√n)."
+  "fa": "n<2 ise asal değil. i=2'den √n'e kadar: n mod i = 0 ise asal değil, dur. Döngü bitti ise asal. √n'e kadar bakmak yeter çünkü n=a·b ise çarpanlardan biri √n'den küçük veya eşittir; karmaşıklık O(√n).",
+  "mn": "SoGiBi: Sonluluk, Girdi, Belirlilik (+ Çıktı, Etkinlik). Akış şemasında ◇ = soru sor, ▭ = iş yap, ▱ = al/ver, ⬭ = başla/bitir.",
+  "calc": [
+   {
+    "q": "toplam = 0; i = 1'den n'e kadar: i tekse toplam += i. n = 7 için toplam kaç olur ve toplama satırı kaç kez çalışır?",
+    "s": [
+     "Tek i değerleri: 1, 3, 5, 7",
+     "Toplama satırı 4 kez çalışır (her tek i için bir kez)",
+     "toplam = 1 + 3 + 5 + 7 = 16",
+     "Kontrol: ilk k tek sayının toplamı k² → k = 4 ⇒ 16 ✓"
+    ],
+    "r": "toplam = 16, satır 4 kez çalışır"
+   }
+  ]
  },
  {
   "id": "ak_al16",
@@ -106,10 +141,49 @@
      "n log n",
      "2n"
     ],
-    "e": "j'inci eleman j kez karşılaştırılır: 1 + 2 + … + (n−1)."
+    "e": "j'inci eleman j kez karşılaştırılır: 1 + 2 + … + (n−1).",
+    "c": 1
+   },
+   {
+    "q": "Insertion sort [4, 3, 2, 1] dizisinde toplam kaç kaydırma yapar?",
+    "o": [
+     "6",
+     "4",
+     "3",
+     "10"
+    ],
+    "e": "Ters sıralı n elemanda n(n−1)/2 = 4·3/2 = 6 ters çift.",
+    "c": 1
+   },
+   {
+    "q": "Selection sort 10 elemanlı bir dizide toplam kaç karşılaştırma yapar?",
+    "o": [
+     "45",
+     "100",
+     "10",
+     "90"
+    ],
+    "e": "Girdiden bağımsız: (n−1)+(n−2)+…+1 = n(n−1)/2 = 45.",
+    "c": 1
    }
   ],
-  "code": "void insertionSort(int A[], int n) {\n    for (int j = 1; j < n; j++) {     // değişmez: A[0..j-1] sıralı\n        int key = A[j], i = j - 1;\n        while (i >= 0 && A[i] > key) {\n            A[i + 1] = A[i];\n            i--;\n        }\n        A[i + 1] = key;\n    }\n}"
+  "code": "void insertionSort(int A[], int n) {\n    for (int j = 1; j < n; j++) {     // değişmez: A[0..j-1] sıralı\n        int key = A[j], i = j - 1;\n        while (i >= 0 && A[i] > key) {\n            A[i + 1] = A[i];\n            i--;\n        }\n        A[i + 1] = key;\n    }\n}",
+  "mn": "Değişmez = 'domino kuralı': Başta doğru (ilk taş), her adım korur (taş taşı devirir), bitince sonuç doğru (son taş). BAŞ–KOR–SON.",
+  "calc": [
+   {
+    "q": "Insertion sort [5, 2, 4, 6, 1, 3] dizisini sıralarken toplam kaç kaydırma (eleman yer değişimi) yapar?",
+    "s": [
+     "Kaydırma sayısı = ters çift (inversion) sayısıdır: i < j ve A[i] > A[j]",
+     "5 için: (5,2) (5,4) (5,1) (5,3) → 4",
+     "2 için: (2,1) → 1",
+     "4 için: (4,1) (4,3) → 2",
+     "6 için: (6,1) (6,3) → 2",
+     "1 ve 3: 0",
+     "Toplam = 4 + 1 + 2 + 2 = 9"
+    ],
+    "r": "9 kaydırma; sıralı dizi [1, 2, 3, 4, 5, 6]"
+   }
+  ]
  },
  {
   "id": "ak_al2",
@@ -148,7 +222,8 @@
      "f(n) = O(n⁴)",
      "f(n) = Ω(n²)"
     ],
-    "e": "Baskın terim n³ olduğundan f, n² ile üstten sınırlanamaz; O(n⁴) ve Ω(n²) doğru (sıkı değil)."
+    "e": "Baskın terim n³ olduğundan f, n² ile üstten sınırlanamaz; O(n⁴) ve Ω(n²) doğru (sıkı değil).",
+    "c": 1
    },
    {
     "q": "lim(n→∞) f(n)/g(n) = 0 ise hangisi kesinlikle doğrudur?",
@@ -169,10 +244,46 @@
      "Θ(1)"
     ],
     "e": "Dizi zaten sıralıysa her eleman tek karşılaştırmayla yerinde kalır: n-1 karşılaştırma."
+   },
+   {
+    "q": "Θ(n²) bir algoritma n = 1000 için 1 saniye sürüyor. n = 3000 için yaklaşık ne kadar sürer?",
+    "o": [
+     "9 saniye",
+     "3 saniye",
+     "6 saniye",
+     "27 saniye"
+    ],
+    "e": "(3000/1000)² = 9 kat.",
+    "c": 1
+   },
+   {
+    "q": "n = 1024 için log₂n ve n·log₂n değerleri nedir?",
+    "o": [
+     "10 ve 10240",
+     "10 ve 1024",
+     "32 ve 32768",
+     "20 ve 20480"
+    ],
+    "e": "2¹⁰ = 1024 ⇒ log₂n = 10; n log n = 1024·10.",
+    "c": 1
    }
   ],
   "fu": "log(n!) hangi asimptotik sınıftadır?",
-  "fa": "Θ(n log n). Stirling yaklaşımıyla ya da basitçe: log n! = Σ log i ≤ n log n, ve terimlerin yarısı log(n/2)'den büyük olduğundan ≥ (n/2)log(n/2). Bu, karşılaştırmalı sıralama alt sınırının da temelidir."
+  "fa": "Θ(n log n). Stirling yaklaşımıyla ya da basitçe: log n! = Σ log i ≤ n log n, ve terimlerin yarısı log(n/2)'den büyük olduğundan ≥ (n/2)log(n/2). Bu, karşılaştırmalı sıralama alt sınırının da temelidir.",
+  "mn": "O = tavan (en fazla, ≤), Ω = taban (en az, ≥), Θ = sandviç (ikisi birden, =). Büyüme sırası: 1 < log n < n < n log n < n² < 2ⁿ < n!",
+  "calc": [
+   {
+    "q": "f(n) = 3n² + 10n + 5 için f(n) = O(n²) olduğunu c ve n₀ sabitlerini bularak gösterin.",
+    "s": [
+     "Tanım: n ≥ n₀ için f(n) ≤ c·g(n) olacak c, n₀ bul",
+     "n ≥ 1 için 10n ≤ 10n² ve 5 ≤ 5n²",
+     "3n² + 10n + 5 ≤ 3n² + 10n² + 5n² = 18n²",
+     "c = 18, n₀ = 1 seçilirse koşul sağlanır",
+     "Alternatif: c = 4 seçersek 10n + 5 ≤ n² gerekir → n ≥ 11 (121 ≥ 115) ⇒ n₀ = 11"
+    ],
+    "r": "c = 18, n₀ = 1 (veya c = 4, n₀ = 11) ⇒ f(n) = O(n²)"
+   }
+  ]
  },
  {
   "id": "ak_al3",
@@ -210,7 +321,8 @@
      "Θ(n)",
      "Θ(n² log n)"
     ],
-    "e": "a=4, b=2 → n^(log₂4) = n². f(n)=n daha küçük, durum 1 → Θ(n²)."
+    "e": "a=4, b=2 → n^(log₂4) = n². f(n)=n daha küçük, durum 1 → Θ(n²).",
+    "c": 1
    },
    {
     "q": "T(n) = T(n/2) + 1 hangi algoritmanın rekürans bağıntısıdır ve çözümü nedir?",
@@ -220,7 +332,8 @@
      "Doğrusal arama, Θ(n)",
      "Quicksort, Θ(n²)"
     ],
-    "e": "Her adımda problemin yarısıyla devam edilir, sabit iş yapılır."
+    "e": "Her adımda problemin yarısıyla devam edilir, sabit iş yapılır.",
+    "c": 1
    },
    {
     "q": "T(n) = T(n−1) + n, T(1)=1 bağıntısının çözümü nedir?",
@@ -230,11 +343,57 @@
      "Θ(n)",
      "Θ(2ⁿ)"
     ],
-    "e": "Açılım: n + (n−1) + … + 1 = n(n+1)/2. Master teoremi bu biçime uygulanmaz."
+    "e": "Açılım: n + (n−1) + … + 1 = n(n+1)/2. Master teoremi bu biçime uygulanmaz.",
+    "c": 1
+   },
+   {
+    "q": "T(n) = 2T(n/4) + √n bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(√n · log n)",
+     "Θ(√n)",
+     "Θ(n)",
+     "Θ(n log n)"
+    ],
+    "e": "n^(log₄2) = n^(1/2) = √n = f(n) ⇒ Durum 2: Θ(√n log n).",
+    "c": 1
+   },
+   {
+    "q": "T(n) = 3T(n/2) + n² bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(n²)",
+     "Θ(n^1.58)",
+     "Θ(n² log n)",
+     "Θ(n³)"
+    ],
+    "e": "n^(log₂3) ≈ n^1.58 < n² ⇒ Durum 3 (düzenlilik: 3(n/2)² = ¾n² ≤ c·n²) ⇒ Θ(n²).",
+    "c": 1
    }
   ],
   "fu": "T(n) = 2T(n−1) + 1 bağıntısını çöz; hangi probleme aittir?",
-  "fa": "Hanoi kuleleri: n diski taşımak için n−1 diski yardımcıya, en büyüğü hedefe, n−1 diski hedefe taşırız. Açılımla T(n) = 2ⁿ − 1 = Θ(2ⁿ)."
+  "fa": "Hanoi kuleleri: n diski taşımak için n−1 diski yardımcıya, en büyüğü hedefe, n−1 diski hedefe taşırız. Açılımla T(n) = 2ⁿ − 1 = Θ(2ⁿ).",
+  "mn": "Master teoremi = 'kim büyük?' yarışı: n^(log_b a) ile f(n)'yi karşılaştır. Yaprak büyükse yaprak kazanır, kök büyükse kök kazanır, berabereyse log n ile çarp.",
+  "calc": [
+   {
+    "q": "T(n) = 2T(n/2) + n (merge sort) bağıntısını Master teoremi ile çözün.",
+    "s": [
+     "a = 2, b = 2, f(n) = n",
+     "n^(log_b a) = n^(log₂2) = n¹ = n",
+     "f(n) = n ile n^(log_b a) = n aynı mertebede → Durum 2",
+     "T(n) = Θ(n^(log_b a) · log n) = Θ(n log n)"
+    ],
+    "r": "Θ(n log n)"
+   },
+   {
+    "q": "T(n) = 8T(n/2) + n² bağıntısını çözün.",
+    "s": [
+     "a = 8, b = 2, f(n) = n²",
+     "n^(log₂8) = n³",
+     "f(n) = n² polinom olarak n³'ten küçük (ε = 1) → Durum 1",
+     "T(n) = Θ(n³)"
+    ],
+    "r": "Θ(n³)"
+   }
+  ]
  },
  {
   "id": "ak_al13",
@@ -271,7 +430,8 @@
      "O(n)",
      "O(n log n)"
     ],
-    "e": "Toplam kopyalama maliyeti 2n'den azdır; n'e bölününce sabit."
+    "e": "Toplam kopyalama maliyeti 2n'den azdır; n'e bölününce sabit.",
+    "c": 1
    },
    {
     "q": "Amortize analizi ortalama durum analizinden ayıran özellik nedir?",
@@ -282,6 +442,42 @@
      "Bellek karmaşıklığını ölçer"
     ],
     "e": "Amortize sonuç herhangi bir işlem dizisi için geçerlidir."
+   },
+   {
+    "q": "Kapasite 1'den başlayıp dolunca 2 katına çıkan diziye 16 eleman eklenince toplam kaç kopyalama yapılır?",
+    "o": [
+     "15",
+     "16",
+     "31",
+     "8"
+    ],
+    "e": "Kopyalar: 1 + 2 + 4 + 8 = 15 (16. ekleme kapasite 16'ya sığar).",
+    "c": 1
+   },
+   {
+    "q": "Dinamik dizi dolunca kapasite 2 katı yerine sabit +10 artırılırsa n eklemenin toplam maliyeti ne olur?",
+    "o": [
+     "Θ(n²)",
+     "Θ(n)",
+     "Θ(n log n)",
+     "Θ(log n)"
+    ],
+    "e": "Her 10 eklemede bir tüm dizi kopyalanır: 10+20+…+n ≈ n²/20 ⇒ Θ(n²); amortize O(n).",
+    "c": 1
+   }
+  ],
+  "mn": "Amortize = 'kumbara': Ucuz işlemlerde fazladan jeton biriktir, pahalı kopyalamayı birikmiş jetonla öde. İki katına büyüyen dizi: eleman başına 3 jeton yeter.",
+  "calc": [
+   {
+    "q": "Kapasitesi 1'den başlayan ve dolunca iki katına çıkan bir diziye 9 eleman ekleniyor. Her eklemenin maliyeti (yazma + kopyalama) nedir, toplam ve amortize maliyet kaçtır?",
+    "s": [
+     "Kopyalama, dizi doluyken eklemede olur: 2., 3., 5., 9. eklemelerde (kapasite 1→2→4→8→16)",
+     "Maliyetler: 1, 2, 3, 1, 5, 1, 1, 1, 9",
+     "Toplam = 9 yazma + (1+2+4+8) kopya = 9 + 15 = 24",
+     "24 ≤ 3n = 27 ✓ (muhasebe yöntemi: eleman başına 3 jeton)",
+     "Amortize maliyet = 24 / 9 ≈ 2,7 = O(1)"
+    ],
+    "r": "Toplam 24, işlem başına O(1)"
    }
   ]
  },
@@ -322,7 +518,8 @@
      "512",
      "1024"
     ],
-    "e": "⌊log₂1024⌋ + 1 = 11 (10 yarılamada aralık 1 elemana iner, son kontrol ile 11)."
+    "e": "⌊log₂1024⌋ + 1 = 11 (10 yarılamada aralık 1 elemana iner, son kontrol ile 11).",
+    "c": 1
    },
    {
     "q": "İkili aramanın bağlı listede verimli olmamasının nedeni nedir?",
@@ -343,6 +540,49 @@
      "O(n²)"
     ],
     "e": "Her adımda yalnızca bir tarafa inilir: n + n/2 + n/4 + … ≈ 2n."
+   },
+   {
+    "q": "1000 elemanlı sıralı bir dizide ikili arama en fazla kaç karşılaştırma yapar?",
+    "o": [
+     "10",
+     "11",
+     "500",
+     "9"
+    ],
+    "e": "⌊log₂1000⌋ + 1 = 9 + 1 = 10.",
+    "c": 1
+   },
+   {
+    "q": "Sırasız 100 elemanlı dizide doğrusal aramada, aranan eleman dizide varsa ortalama kaç karşılaştırma yapılır?",
+    "o": [
+     "50,5",
+     "100",
+     "50",
+     "7"
+    ],
+    "e": "Başarılı aramada ortalama (n+1)/2 = 101/2 = 50,5.",
+    "c": 1
+   }
+  ],
+  "mn": "İkili arama = sözlükte kelime aramak: ortadan aç, yarısını at. Her soru alanı yarıya indirir ⇒ en fazla ⌊log₂n⌋ + 1 karşılaştırma.",
+  "calc": [
+   {
+    "q": "A = [3, 8, 15, 21, 34, 42, 57, 63, 77] dizisinde ikili arama ile 57 aranıyor. Adımları ve karşılaştırma sayısını yazın.",
+    "s": [
+     "low = 0, high = 8 → mid = (0+8)/2 = 4 → A[4] = 34 < 57 → low = 5",
+     "low = 5, high = 8 → mid = (5+8)/2 = 6 → A[6] = 57 = 57 → bulundu"
+    ],
+    "r": "2 karşılaştırmada, indeks 6'da bulunur"
+   },
+   {
+    "q": "A = [10, 20, 30, …, 100] (10 eleman, indeks 0–9) dizisinde interpolasyon araması ile 70'in ilk tahmin konumu nedir?",
+    "s": [
+     "pos = low + (x − A[low]) · (high − low) / (A[high] − A[low])",
+     "pos = 0 + (70 − 10) · (9 − 0) / (100 − 10)",
+     "pos = 60 · 9 / 90 = 6",
+     "A[6] = 70 → ilk denemede bulunur"
+    ],
+    "r": "pos = 6, tek sondada bulunur"
    }
   ]
  },
@@ -404,11 +644,49 @@
      "Taban durum"
     ],
     "e": "Bölme sadece orta indeksi hesaplar; Θ(n)'lik iş merge adımındadır."
+   },
+   {
+    "q": "Sıralı [1, 4, 7] ve [2, 3, 9] dizileri merge sort'un birleştirme adımında birleştirilirken kaç karşılaştırma yapılır?",
+    "o": [
+     "5",
+     "6",
+     "3",
+     "4"
+    ],
+    "e": "1:2, 4:2, 4:3, 4:9, 7:9 → 5 karşılaştırma; kalan 9 karşılaştırmasız eklenir. En fazla m+n−1.",
+    "c": 1
+   },
+   {
+    "q": "8 elemanlı bir dizide merge sort'un özyineleme ağacı kaç birleştirme seviyesine sahiptir?",
+    "o": [
+     "3",
+     "8",
+     "4",
+     "2"
+    ],
+    "e": "log₂8 = 3 seviye; her seviyede toplam n iş ⇒ n log n.",
+    "c": 1
    }
   ],
   "fu": "Partition işleminin sözde kodunu yaz (Lomuto).",
   "fa": "pivot = A[son]; i = bas−1; j bas..son−1 için: A[j] ≤ pivot ise i++, A[i] ile A[j] yer değiştir. Son olarak A[i+1] ile A[son] yer değiştir, i+1 döndür. Θ(n) sürer.",
-  "code": "void quickSort(int A[], int lo, int hi) {\n    if (lo < hi) {\n        int p = partition(A, lo, hi);   // Lomuto\n        quickSort(A, lo, p - 1);\n        quickSort(A, p + 1, hi);\n    }\n}\nint partition(int A[], int lo, int hi) {\n    int pivot = A[hi], i = lo - 1;\n    for (int j = lo; j < hi; j++)\n        if (A[j] <= pivot) swap(&A[++i], &A[j]);\n    swap(&A[i + 1], &A[hi]);\n    return i + 1;\n}"
+  "code": "void quickSort(int A[], int lo, int hi) {\n    if (lo < hi) {\n        int p = partition(A, lo, hi);   // Lomuto\n        quickSort(A, lo, p - 1);\n        quickSort(A, p + 1, hi);\n    }\n}\nint partition(int A[], int lo, int hi) {\n    int pivot = A[hi], i = lo - 1;\n    for (int j = lo; j < hi; j++)\n        if (A[j] <= pivot) swap(&A[++i], &A[j]);\n    swap(&A[i + 1], &A[hi]);\n    return i + 1;\n}",
+  "mn": "Merge sort: 'Böl kolay, birleştir zor' (iş sonda). Quicksort: 'Böl zor, birleştir yok' (iş başta, pivotta). Sıralı diziye ilk/son pivot = felaket (n²).",
+  "calc": [
+   {
+    "q": "A = [2, 8, 7, 1, 3, 5, 6, 4] dizisinde son eleman (4) pivot seçilerek Lomuto bölümlemesi yapılıyor. Bölümleme sonrası dizi ve pivotun yeri nedir?",
+    "s": [
+     "pivot = 4, i = −1; j dizide soldan sağa gezer, A[j] ≤ 4 ise i++ ve A[i] ↔ A[j]",
+     "j=0: 2 ≤ 4 → i=0, takas(0,0) → [2,8,7,1,3,5,6,4]",
+     "j=1,2: 8 ve 7 > 4 → değişiklik yok",
+     "j=3: 1 ≤ 4 → i=1, takas(1,3) → [2,1,7,8,3,5,6,4]",
+     "j=4: 3 ≤ 4 → i=2, takas(2,4) → [2,1,3,8,7,5,6,4]",
+     "j=5,6: 5 ve 6 > 4 → değişiklik yok",
+     "Son: pivotu i+1 = 3'e koy, takas(3,7) → [2,1,3,4,7,5,6,8]"
+    ],
+    "r": "[2, 1, 3, 4, 7, 5, 6, 8]; pivot indeks 3'te — solu ≤ 4, sağı > 4"
+   }
+  ]
  },
  {
   "id": "ak_al5",
@@ -446,7 +724,8 @@
      "n²",
      "n log n"
     ],
-    "e": "Her olası permütasyon farklı bir yaprağa karşılık gelmelidir."
+    "e": "Her olası permütasyon farklı bir yaprağa karşılık gelmelidir.",
+    "c": 1
    },
    {
     "q": "Radix sort'ta her basamak için kullanılan sıralamanın hangi özelliği zorunludur?",
@@ -467,6 +746,41 @@
      "Θ(k log n)"
     ],
     "e": "Sayma Θ(n), önek toplam Θ(k), yerleştirme Θ(n)."
+   },
+   {
+    "q": "4 elemanı sıralayan karşılaştırma tabanlı bir algoritma en kötü durumda en az kaç karşılaştırma yapmak zorundadır?",
+    "o": [
+     "5",
+     "4",
+     "6",
+     "24"
+    ],
+    "e": "⌈log₂(4!)⌉ = ⌈log₂24⌉ = ⌈4,58⌉ = 5.",
+    "c": 1
+   },
+   {
+    "q": "Radix sort (LSD) ile [170, 45, 75, 90, 802, 24, 2, 66] birler basamağına göre kararlı sıralandıktan sonra dizi nedir?",
+    "o": [
+     "[170, 90, 802, 2, 24, 45, 75, 66]",
+     "[2, 24, 45, 66, 75, 90, 170, 802]",
+     "[90, 170, 2, 802, 24, 75, 45, 66]",
+     "[802, 2, 170, 90, 24, 45, 75, 66]"
+    ],
+    "e": "Birler: 0,0,2,2,4,5,5,6; eşitlerde ilk sıra korunur (170 önce 90; 802 önce 2; 45 önce 75).",
+    "c": 1
+   }
+  ],
+  "mn": "Karar ağacı: n! sonuç = n! yaprak ⇒ yükseklik ≥ log₂(n!) ≈ n log n. Karşılaştırmasız (counting, radix, bucket) sıralamalar bu duvarı aşar çünkü 'soru sormaz, sayar'.",
+  "calc": [
+   {
+    "q": "Counting sort ile A = [2, 5, 3, 0, 2, 3, 0, 3] (k = 5) sıralanıyor. Sayaç (C) ve birikimli sayaç dizilerini bulun.",
+    "s": [
+     "Sayaç C[0..5]: 0→2, 1→0, 2→2, 3→3, 4→0, 5→1 ⇒ C = [2, 0, 2, 3, 0, 1]",
+     "Birikimli: C[i] += C[i−1] ⇒ [2, 2, 4, 7, 7, 8] (C[i] = i'den küçük-eşit eleman sayısı)",
+     "Sondan başa yerleştir (kararlılık): her A[j] için B[C[A[j]]] = A[j], C[A[j]]−−",
+     "Sonuç B = [0, 0, 2, 2, 3, 3, 3, 5]"
+    ],
+    "r": "C = [2,0,2,3,0,1], birikimli [2,2,4,7,7,8], sıralı [0,0,2,2,3,3,3,5]"
    }
   ]
  },
@@ -529,10 +843,59 @@
      "min(c[i−1][j], c[i][j−1])"
     ],
     "e": "Karakterler eşleşmiyorsa birini atlayan iki alt problemin en iyisi alınır."
+   },
+   {
+    "q": "'kitten' kelimesini 'sitting' kelimesine çeviren en az düzenleme (Levenshtein) mesafesi kaçtır?",
+    "o": [
+     "3",
+     "2",
+     "4",
+     "7"
+    ],
+    "e": "k→s, e→i, sona g ekle: 3 işlem.",
+    "c": 1
+   },
+   {
+    "q": "X = ABCBDAB ve Y = BDCABA dizgilerinin en uzun ortak alt dizisinin (LCS) uzunluğu kaçtır?",
+    "o": [
+     "4",
+     "3",
+     "5",
+     "6"
+    ],
+    "e": "Örneğin BCBA veya BDAB; DP tablosunun köşesi 4.",
+    "c": 1
    }
   ],
   "fu": "Kesirli (fractional) sırt çantası neden DP değil açgözlü yöntemle çözülür?",
-  "fa": "Eşyalar bölünebildiği için değer/ağırlık oranı en yüksek olandan başlayarak doldurmak her zaman optimaldir (açgözlü seçim özelliği sağlanır), O(n log n). 0/1 durumunda bu seçim optimal olmayabilir, bu nedenle DP gerekir."
+  "fa": "Eşyalar bölünebildiği için değer/ağırlık oranı en yüksek olandan başlayarak doldurmak her zaman optimaldir (açgözlü seçim özelliği sağlanır), O(n log n). 0/1 durumunda bu seçim optimal olmayabilir, bu nedenle DP gerekir.",
+  "mn": "DP = 'not defteri': Aynı alt problemi ikinci kez çözme, tablodan oku. Tarif: 1) Alt problemi tanımla 2) Yineleme yaz 3) Tabloyu küçükten büyüğe doldur 4) Cevabı tablonun köşesinden al.",
+  "calc": [
+   {
+    "q": "0/1 sırt çantası: Kapasite W = 5; eşyalar (ağırlık, değer): (2, 3), (3, 4), (4, 5), (5, 6). En büyük toplam değer nedir?",
+    "s": [
+     "K[i][c] = max(K[i−1][c], K[i−1][c − wᵢ] + vᵢ)  (c ≥ wᵢ ise)",
+     "i=1 (2,3): c = 0..5 → [0, 0, 3, 3, 3, 3]",
+     "i=2 (3,4): [0, 0, 3, 4, 4, 7]  (c=5: 3 + 4 = 7)",
+     "i=3 (4,5): [0, 0, 3, 4, 5, 7]",
+     "i=4 (5,6): [0, 0, 3, 4, 5, 7]",
+     "Geri izleme: K[4][5] = K[2][5] = 7 → eşya 1 ve 2 seçilir (2+3 = 5 kg)"
+    ],
+    "r": "En büyük değer 7 (1. ve 2. eşya)"
+   },
+   {
+    "q": "X = ABCB, Y = BDCAB için LCS uzunluğunu tabloyla bulun.",
+    "s": [
+     "xᵢ = yⱼ ise c[i][j] = c[i−1][j−1] + 1, değilse max(üst, sol)",
+     "Satır A: [0, 0, 0, 1, 1]",
+     "Satır B: [1, 1, 1, 1, 2]",
+     "Satır C: [1, 1, 2, 2, 2]",
+     "Satır B: [1, 1, 2, 2, 3]",
+     "Sağ alt köşe = 3 → LCS = BCB"
+    ],
+    "r": "LCS uzunluğu 3 (BCB)"
+   }
+  ]
  },
  {
   "id": "ak_al7",
@@ -591,6 +954,43 @@
      "Dijkstra"
     ],
     "e": "Floyd-Warshall dinamik programlamaya dayanır."
+   },
+   {
+    "q": "Etkinlikler (başlangıç, bitiş): (1,4) (3,5) (0,6) (5,7) (3,9) (5,9) (6,10) (8,11) (8,12) (2,14) (12,16). En erken biten açgözlü seçimle en fazla kaç etkinlik seçilir?",
+    "o": [
+     "4",
+     "3",
+     "5",
+     "6"
+    ],
+    "e": "(1,4) → (5,7) → (8,11) → (12,16): 4 etkinlik.",
+    "c": 1
+   },
+   {
+    "q": "Kesirli sırt çantası, W = 50; eşyalar (ağırlık, değer): (10, 60), (20, 100), (30, 120). En büyük değer nedir?",
+    "o": [
+     "240",
+     "220",
+     "180",
+     "280"
+    ],
+    "e": "Birim değer: 6, 5, 4. 10 + 20 tam alınır (160), kalan 20 kg'lık 30'luğun 2/3'ü: 80 ⇒ 240.",
+    "c": 1
+   }
+  ],
+  "mn": "Açgözlü = 'şimdi en iyisini al, geri dönme'. Doğru çalışması için 2 şart: açgözlü seçim özelliği + optimal alt yapı. Huffman: en az kullanılan harf en uzun kodu alır.",
+  "calc": [
+   {
+    "q": "Frekanslar A:8, B:4, C:2, D:2. Huffman kodlarını ve toplam bit sayısını bulun; sabit uzunluklu kodla karşılaştırın.",
+    "s": [
+     "En küçük iki düğümü birleştir: C(2) + D(2) = 4",
+     "Kuyruk: B(4), CD(4), A(8) → B + CD = 8",
+     "Kuyruk: A(8), BCD(8) → kök 16",
+     "Kodlar (sol 0, sağ 1): A = 0, B = 10, C = 110, D = 111",
+     "Toplam bit = 8·1 + 4·2 + 2·3 + 2·3 = 8 + 8 + 6 + 6 = 28",
+     "Sabit uzunluk: 4 harf ⇒ 2 bit × 16 = 32 bit; tasarruf %12,5"
+    ],
+    "r": "A=0, B=10, C=110, D=111; 28 bit (ortalama 1,75 bit/harf)"
    }
   ]
  },
@@ -640,7 +1040,45 @@
      "r1 = c2",
      "r1·c1 = r2·c2"
     ],
-    "e": "Çaprazda satır farkı ile sütun farkı mutlak değerce eşittir."
+    "e": "Çaprazda satır farkı ile sütun farkı mutlak değerce eşittir.",
+    "c": 1
+   },
+   {
+    "q": "4-vezir probleminin kaç farklı çözümü vardır?",
+    "o": [
+     "2",
+     "1",
+     "4",
+     "0"
+    ],
+    "e": "(2,4,1,3) ve onun aynası (3,1,4,2).",
+    "c": 1
+   },
+   {
+    "q": "n = 4 elemanlı bir kümenin tüm alt kümelerini üreten (her eleman: al/alma) durum uzayı ağacında kaç yaprak vardır?",
+    "o": [
+     "16",
+     "8",
+     "24",
+     "4"
+    ],
+    "e": "Her düzeyde 2 seçenek ⇒ 2⁴ = 16 yaprak.",
+    "c": 1
+   }
+  ],
+  "mn": "Geri izleme = labirentte ip çözmek: ilerle, çıkmazsa ipi sararak son kavşağa dön. Dal-sınır = 'bu yol en iyiden zaten kötü' diyerek dalı hiç girmeden kes.",
+  "calc": [
+   {
+    "q": "4-vezir problemini geri izleme ile çözün (satır başına bir vezir, sütunlar 1–4).",
+    "s": [
+     "Satır 1: sütun 1 dene",
+     "Satır 2: 1, 2 çakışır (sütun/çapraz) → sütun 3",
+     "Satır 3: hiçbir sütun uygun değil → geri dön",
+     "Satır 2: sütun 4 → Satır 3: sütun 2 → Satır 4: hiçbiri uygun değil → geri dön … satır 1'e kadar geri dönülür",
+     "Satır 1: sütun 2 → Satır 2: sütun 4 → Satır 3: sütun 1 → Satır 4: sütun 3 ✓",
+     "Çapraz kontrol: |r1 − r2| = |c1 − c2| ise aynı çapraz"
+    ],
+    "r": "İlk çözüm (2, 4, 1, 3); toplam 2 çözüm: (2,4,1,3) ve (3,1,4,2)"
    }
   ]
  },
@@ -702,6 +1140,43 @@
      "Döngü içeren yönlü graf"
     ],
     "e": "Döngü varsa döngüdeki düğümlerden hangisinin önce geleceği belirlenemez."
+   },
+   {
+    "q": "Kenarlar A→B, A→C, B→D, C→D olan DAG için aşağıdakilerden hangisi geçerli bir topolojik sıradır?",
+    "o": [
+     "A, C, B, D",
+     "B, A, C, D",
+     "A, D, B, C",
+     "D, C, B, A"
+    ],
+    "e": "Her u→v kenarında u, v'den önce gelmeli: A önce, D en son.",
+    "c": 1
+   },
+   {
+    "q": "10 düğümlü, 15 kenarlı yönsüz bir grafın komşuluk listesinde toplam kaç komşu girişi bulunur?",
+    "o": [
+     "30",
+     "15",
+     "100",
+     "45"
+    ],
+    "e": "Yönsüz grafta her kenar iki listede görünür: 2E = 30. BFS/DFS bu yüzden O(V + E).",
+    "c": 1
+   }
+  ],
+  "mn": "BFS = suya taş atınca halka halka yayılan dalga (kuyruk). DFS = labirentte duvarı takip edip dibe inmek (yığın). İkisi de O(V + E).",
+  "calc": [
+   {
+    "q": "Komşuluk listesi: A: B, C | B: D, E | C: F | D: – | E: F | F: –. A'dan BFS ve DFS sıralarını ve BFS uzaklıklarını bulun.",
+    "s": [
+     "BFS (kuyruk): A çıkar → B, C ekle",
+     "B çıkar → D, E ekle; C çıkar → F ekle",
+     "BFS sırası: A, B, C, D, E, F",
+     "Uzaklıklar: B = C = 1; D = E = F = 2",
+     "DFS (yığın/özyineleme): A → B → D (dip) → geri → E → F → geri → C (F zaten ziyaret edildi)",
+     "DFS sırası: A, B, D, E, F, C"
+    ],
+    "r": "BFS: A B C D E F; DFS: A B D E F C"
    }
   ]
  },
@@ -762,6 +1237,44 @@
      "d[kaynak] sıfırdan büyükse"
     ],
     "e": "Negatif döngü yoksa V−1 tur sonunda tüm mesafeler kesinleşmiş olmalıdır."
+   },
+   {
+    "q": "V = 5 ve E = 10 olan bir grafta Bellman-Ford en fazla kaç kenar gevşetme işlemi yapar (negatif döngü kontrolü hariç)?",
+    "o": [
+     "40",
+     "50",
+     "10",
+     "25"
+    ],
+    "e": "(V − 1) · E = 4 · 10 = 40.",
+    "c": 1
+   },
+   {
+    "q": "Floyd-Warshall'da d[1][3] = 9, d[1][2] = 4, d[2][3] = 3 ve k = 2 ara düğümü işleniyor. Yeni d[1][3] nedir?",
+    "o": [
+     "7",
+     "9",
+     "4",
+     "12"
+    ],
+    "e": "min(9, 4 + 3) = 7: 2 üzerinden geçmek kısaltır.",
+    "c": 1
+   }
+  ],
+  "mn": "Dijkstra = 'en yakın kasabayı kesinleştir, oradan komşulara bak' (negatif kenar YOK). Bellman-Ford = 'herkesi V−1 kez gevşet' (negatif olur). Floyd = 'k üzerinden geçmek kısaltır mı?' (tüm çiftler, V³).",
+  "calc": [
+   {
+    "q": "Yönlü graf: S→A 10, S→C 5, A→B 1, A→C 2, C→A 3, C→B 9, C→D 2, B→D 4, D→B 6, D→S 7. S'den Dijkstra uzaklıklarını bulun.",
+    "s": [
+     "Başlangıç: d(S) = 0, diğerleri ∞",
+     "S çıkar: A = 10, C = 5",
+     "C (5) çıkar: A = min(10, 5+3) = 8, B = 5+9 = 14, D = 5+2 = 7",
+     "D (7) çıkar: B = min(14, 7+6) = 13",
+     "A (8) çıkar: B = min(13, 8+1) = 9",
+     "B (9) çıkar: D zaten kesin",
+     "Kesinleşme sırası: S, C, D, A, B"
+    ],
+    "r": "d(S)=0, d(C)=5, d(D)=7, d(A)=8, d(B)=9"
    }
   ]
  },
@@ -822,6 +1335,44 @@
      "BFS"
     ],
     "e": "Kruskal yoğun grafta O(V² log V) olur; matrisli Prim O(V²)."
+   },
+   {
+    "q": "Aynı grafta (A-B 4, A-C 1, B-C 2, B-D 5, C-D 8, D-E 2, B-E 6, C-E 9) Prim A'dan başlarsa kenarlar hangi sırayla eklenir?",
+    "o": [
+     "AC, CB, BD, DE",
+     "AC, BC, DE, BD",
+     "AB, AC, BD, DE",
+     "AC, CD, DE, BC"
+    ],
+    "e": "A→C(1), sonra C→B(2), sonra B→D(5) (en ucuz dışarı kenar), sonra D→E(2).",
+    "c": 1
+   },
+   {
+    "q": "12 düğümlü bağlı bir grafın minimum yayılan ağacında kaç kenar vardır?",
+    "o": [
+     "11",
+     "12",
+     "66",
+     "6"
+    ],
+    "e": "Her yayılan ağaçta V − 1 kenar.",
+    "c": 1
+   }
+  ],
+  "mn": "Kruskal = 'en ucuz kenarı al, döngü yapıyorsa at' (kenar odaklı, Union-Find). Prim = 'ağacı bir düğümden büyüt, en ucuz dışarı uzanan kenarı ekle' (düğüm odaklı). Her MST'de V − 1 kenar.",
+  "calc": [
+   {
+    "q": "Kenarlar: A-B 4, A-C 1, B-C 2, B-D 5, C-D 8, D-E 2, B-E 6, C-E 9. Kruskal ile MST'yi bulun.",
+    "s": [
+     "Ağırlığa göre sırala: AC1, BC2, DE2, AB4, BD5, BE6, CD8, CE9",
+     "AC 1 → al",
+     "BC 2 → al",
+     "DE 2 → al",
+     "AB 4 → A ve B zaten bağlı (A-C-B) → döngü, at",
+     "BD 5 → al (iki bileşen birleşir)",
+     "4 kenar = V − 1 → dur"
+    ],
+    "r": "MST = {AC, BC, DE, BD}, toplam ağırlık 10"
    }
   ]
  },
@@ -872,6 +1423,45 @@
      "Metin sırasız olduğu için"
     ],
     "e": "Hash eşitliği eşleşmeyi garanti etmez; çakışmalar olabilir."
+   },
+   {
+    "q": "P = AABAAA deseninin KMP önek tablosu (π) hangisidir?",
+    "o": [
+     "[0, 1, 0, 1, 2, 2]",
+     "[0, 1, 0, 1, 2, 3]",
+     "[0, 0, 0, 1, 2, 2]",
+     "[0, 1, 2, 0, 1, 2]"
+    ],
+    "e": "AA→1, AAB→0, AABA→1, AABAA→2 (AA), AABAAA→2 (AA; AAB ≠ AAA).",
+    "c": 1
+   },
+   {
+    "q": "n = 10 uzunluklu metinde m = 3 uzunluklu desen kaba kuvvetle aranırken kaç başlangıç konumu denenir?",
+    "o": [
+     "8",
+     "10",
+     "7",
+     "30"
+    ],
+    "e": "n − m + 1 = 8 konum; en kötü O((n−m+1)·m).",
+    "c": 1
+   }
+  ],
+  "mn": "KMP'nin sırrı π tablosu: 'eşleşen kısmın hem başı hem sonu olan en uzun parça'. Uyuşmazlıkta metinde geri gitme, desende π kadar geri kay.",
+  "calc": [
+   {
+    "q": "P = ABABACA deseni için KMP önek (π) tablosunu hesaplayın.",
+    "s": [
+     "π[i] = P[0..i]'nin kendisi olmayan, hem öneki hem soneki olan en uzun parçanın uzunluğu",
+     "A → 0",
+     "AB → 0",
+     "ABA → 1 (A)",
+     "ABAB → 2 (AB)",
+     "ABABA → 3 (ABA)",
+     "ABABAC → 0",
+     "ABABACA → 1 (A)"
+    ],
+    "r": "π = [0, 0, 1, 2, 3, 0, 1]"
    }
   ]
  },
@@ -937,9 +1527,44 @@
      "Sırt çantası"
     ],
     "e": "Cook-Levin teoremi, 1971."
+   },
+   {
+    "q": "10 şehirli simetrik gezgin satıcı probleminde (TSP) kaba kuvvetle kaç farklı tur denenir?",
+    "o": [
+     "181.440",
+     "3.628.800",
+     "362.880",
+     "45"
+    ],
+    "e": "(n − 1)! / 2 = 9! / 2 = 362.880 / 2 = 181.440.",
+    "c": 1
+   },
+   {
+    "q": "n değişkenli bir SAT formülü için kaba kuvvet kaç atamayı dener? (n = 20)",
+    "o": [
+     "1.048.576",
+     "400",
+     "20",
+     "2.432.902.008.176.640.000"
+    ],
+    "e": "Her değişken 0/1 ⇒ 2²⁰ = 1.048.576 atama.",
+    "c": 1
    }
   ],
   "fu": "Durma problemi (halting problem) hangi sınıftadır?",
-  "fa": "Karar verilemez (undecidable) bir problemdir; hiçbir algoritma onu genel olarak çözemez. NP-zordur ama NP'de değildir, dolayısıyla NP-tam değildir."
+  "fa": "Karar verilemez (undecidable) bir problemdir; hiçbir algoritma onu genel olarak çözemez. NP-zordur ama NP'de değildir, dolayısıyla NP-tam değildir.",
+  "mn": "P = kolay ÇÖZ. NP = kolay DOĞRULA (Sudoku: çözmek zor, kontrol kolay). NP-tam = NP'nin 'en zorları'; biri polinomda çözülürse hepsi çözülür. İndirgeme yönü: BİLİNEN → YENİ.",
+  "calc": [
+   {
+    "q": "Saniyede 10⁹ işlem yapan bir bilgisayarda n = 40 için 2ⁿ ve n³ adımlı algoritmalar ne kadar sürer?",
+    "s": [
+     "n³ = 40³ = 64.000 adım → 64.000 / 10⁹ = 0,000064 s",
+     "2⁴⁰ = 1.099.511.627.776 ≈ 1,1 · 10¹² adım",
+     "1,1 · 10¹² / 10⁹ ≈ 1100 s ≈ 18 dakika",
+     "n = 60 olsa 2⁶⁰ / 10⁹ ≈ 1,15 · 10⁹ s ≈ 36 yıl!"
+    ],
+    "r": "n³: 64 mikrosaniye; 2ⁿ: ~18 dakika — üstel büyüme pratikte çözülemezlik demektir"
+   }
+  ]
  }
 ]

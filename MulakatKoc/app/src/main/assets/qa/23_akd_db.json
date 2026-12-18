@@ -57,6 +57,41 @@
      "Yedekleme ve kurtarma"
     ],
     "e": "VTYS'ler maliyet ve karmaşıklık açısından dezavantajlıdır."
+   },
+   {
+    "q": "Bir VTYS'de 4 kullanıcı grubuna ayrı görünümler tanımlanmış. ANSI/SPARC'ta kaç dış şema, kaç kavramsal şema, kaç iç şema vardır?",
+    "o": [
+     "4 dış, 1 kavramsal, 1 iç",
+     "4 dış, 4 kavramsal, 1 iç",
+     "1 dış, 1 kavramsal, 4 iç",
+     "4 dış, 4 kavramsal, 4 iç"
+    ],
+    "e": "Birçok dış şema olabilir; kavramsal ve iç şema veritabanı başına birdir.",
+    "c": 1
+   },
+   {
+    "q": "Kavramsal şemaya yeni bir sütun eklendiğinde mevcut görünümleri kullanan uygulamaların değişmemesi hangi kavramdır?",
+    "o": [
+     "Mantıksal veri bağımsızlığı",
+     "Fiziksel veri bağımsızlığı",
+     "Veri bütünlüğü",
+     "Eşzamanlılık"
+    ],
+    "e": "Kavramsal ↔ dış seviye arasındaki bağımsızlık mantıksaldır.",
+    "c": 1
+   }
+  ],
+  "mn": "ANSI/SPARC = 3 katlı bina: DIŞ (vitrin – kullanıcı görünümleri), KAVRAMSAL (ana plan – tüm şema), İÇ (bodrum – diskteki dosyalar). Mantıksal bağımsızlık: üst iki kat arası; fiziksel bağımsızlık: alt iki kat arası.",
+  "calc": [
+   {
+    "q": "Dosya sisteminde 3 farklı uygulama (öğrenci işleri, kütüphane, yurt) aynı 5000 öğrencinin 200 baytlık kaydını ayrı ayrı tutuyor. Veri tekrarı ne kadar yer harcıyor?",
+    "s": [
+     "Her uygulama: 5000 · 200 = 1.000.000 bayt ≈ 1 MB",
+     "3 kopya: 3 MB",
+     "VTYS ile tek kopya: 1 MB",
+     "Gereksiz tekrar: 2 MB (%66) + tutarsızlık riski (adres bir dosyada değişir, diğerinde eski kalır)"
+    ],
+    "r": "2 MB gereksiz tekrar; VTYS merkezî tek kopya ile çözer"
    }
   ]
  },
@@ -121,6 +156,41 @@
      "Mantıksal tasarım"
     ],
     "e": "Fiziksel tasarım performans ve depolama ile ilgilenir."
+   },
+   {
+    "q": "4 varlık, 1 M:N, 2 tane 1:N, 1 tane 1:1 ilişki ve 1 çok değerli nitelik içeren ER diyagramı en az kaç tabloya dönüşür?",
+    "o": [
+     "6",
+     "9",
+     "5",
+     "8"
+    ],
+    "e": "4 varlık + 1 M:N + 1 çok değerli = 6; 1:N ve 1:1 yabancı anahtarla çözülür.",
+    "c": 1
+   },
+   {
+    "q": "Hiyerarşik modelde her kaydın en fazla kaç ebeveyni olabilir?",
+    "o": [
+     "1",
+     "2",
+     "Sınırsız",
+     "0"
+    ],
+    "e": "Ağaç yapısı: tek ebeveyn; çoklu ebeveyn ağ (network) modelidir.",
+    "c": 1
+   }
+  ],
+  "mn": "Tasarım sırası G-K-M-F: Gereksinim (ne lazım?) → Kavramsal (ER çiz) → Mantıksal (tablolara dök) → Fiziksel (indeks, dosya). Ev yapmak gibi: ihtiyaç → eskiz → proje → inşaat.",
+  "calc": [
+   {
+    "q": "ER diyagramında 3 güçlü varlık, 2 adet M:N ilişki, 2 adet 1:N ilişki ve 1 çok değerli nitelik var. İlişkisel şemada en az kaç tablo oluşur?",
+    "s": [
+     "Her güçlü varlık → 1 tablo: 3",
+     "Her M:N ilişki → ara tablo: 2",
+     "1:N ilişki → tablo yok, N tarafına yabancı anahtar: 0",
+     "Çok değerli nitelik → ayrı tablo: 1"
+    ],
+    "r": "3 + 2 + 0 + 1 = 6 tablo"
    }
   ]
  },
@@ -185,6 +255,41 @@
      "N:1"
     ],
     "e": "Bir öğrenci birden fazla ders alır, bir dersi birden fazla öğrenci alır."
+   },
+   {
+    "q": "ÇALIŞAN (1) — (N) BAĞIMLI zayıf ilişkisinde çalışanın anahtarı CalNo, bağımlının kısmi anahtarı Ad ise BAĞIMLI'nın birincil anahtarı nedir?",
+    "o": [
+     "(CalNo, Ad)",
+     "Ad",
+     "CalNo",
+     "(Ad, DogumTarihi)"
+    ],
+    "e": "Zayıf varlık anahtarı = sahibin anahtarı + kısmi anahtar.",
+    "c": 1
+   },
+   {
+    "q": "Yaş niteliği DoğumTarihi'nden hesaplanıyorsa ER diyagramında nasıl gösterilir?",
+    "o": [
+     "Kesikli çizgili elips (türetilmiş nitelik)",
+     "Çift çizgili elips",
+     "Altı çizili elips",
+     "Dikdörtgen"
+    ],
+    "e": "Türetilmiş nitelik kesikli elipstir.",
+    "c": 1
+   }
+  ],
+  "mn": "ER sembolleri: ▭ varlık, ◇ ilişki, ⬭ nitelik; çift çizgi = 'zayıf/çok', kesikli = 'türetilmiş', altı çizili = anahtar. Kardinalite oku: 'Bir öğrenci kaç ders?' + 'Bir ders kaç öğrenci?'",
+  "calc": [
+   {
+    "q": "1000 öğrenci ve 50 ders var; her öğrenci tam 5 ders alıyor. 'Kayıt olur' (M:N) ilişkisinin kaç örneği vardır ve bir dersin ortalama kaç öğrencisi olur?",
+    "s": [
+     "Her öğrenci 5 ders ⇒ ilişki örneği = 1000 · 5 = 5000 (öğrenci, ders) çifti",
+     "Ders başına ortalama öğrenci = 5000 / 50 = 100",
+     "Bir öğrenci birden çok ders, bir ders birden çok öğrenci ⇒ M:N",
+     "Ara tabloda (KAYIT) 5000 satır olur"
+    ],
+    "r": "5000 kayıt; ders başına ortalama 100 öğrenci"
    }
   ]
  },
@@ -246,6 +351,42 @@
      "Öğrenci tablosunun birincil anahtarı yapılarak"
     ],
     "e": "Virgüllü liste 1NF'yi ihlal eder; sabit sütunlar esnek değildir."
+   },
+   {
+    "q": "YAZAR ve KİTAP arasında M:N 'yazar' ilişkisi var; 300 yazar, 500 kitap ve 800 yazar-kitap eşleşmesi bulunuyor. Ara tabloda kaç satır olur?",
+    "o": [
+     "800",
+     "500",
+     "300",
+     "150.000"
+    ],
+    "e": "Ara tablo her eşleşme için bir satır tutar.",
+    "c": 1
+   },
+   {
+    "q": "PERSONEL (1) — yönetir — (1) BÖLÜM ilişkisinde her bölümün mutlaka bir yöneticisi varsa, yabancı anahtar en uygun hangi tabloya konur?",
+    "o": [
+     "BÖLÜM tablosuna YoneticiNo",
+     "PERSONEL tablosuna BolumNo",
+     "Ayrı bir ara tabloya",
+     "İki tabloya da"
+    ],
+    "e": "1:1'de tam katılımlı taraf (BÖLÜM) FK'yı alırsa NULL oluşmaz.",
+    "c": 1
+   }
+  ],
+  "mn": "Dönüşüm kuralları: Varlık → tablo. 1:N → 'çok' tarafa FK (çocuk babanın adını taşır). M:N → ara tablo (iki FK = birleşik PK). Çok değerli → ayrı tablo. 1:1 → herhangi bir tarafa FK (tercihen tam katılımlı tarafa).",
+  "calc": [
+   {
+    "q": "ÖĞRENCİ(OgrNo, Ad), DERS(DersKod, Ad), BÖLÜM(BolNo, Ad). Öğrenci–Ders M:N (Not niteliği ile), Bölüm–Öğrenci 1:N. İlişkisel şemayı yazın.",
+    "s": [
+     "BÖLÜM(BolNo 🔑, Ad)",
+     "ÖĞRENCİ(OgrNo 🔑, Ad, BolNo → BÖLÜM)  ← 1:N, FK 'çok' tarafta",
+     "DERS(DersKod 🔑, Ad)",
+     "KAYIT(OgrNo 🔑→, DersKod 🔑→, Not)  ← M:N ara tablo; ilişkinin niteliği (Not) buraya",
+     "Toplam 4 tablo"
+    ],
+    "r": "4 tablo: BÖLÜM, ÖĞRENCİ (BolNo FK), DERS, KAYIT (OgrNo + DersKod birleşik PK)"
    }
   ]
  },
@@ -292,7 +433,8 @@
      "Derece 600, kardinalite 5",
      "Derece 5, kardinalite 600"
     ],
-    "e": "Derece nitelik sayısı, kardinalite demet sayısıdır."
+    "e": "Derece nitelik sayısı, kardinalite demet sayısıdır.",
+    "c": 1
    },
    {
     "q": "Birincil anahtarın NULL olamayacağını belirten kural hangisidir?",
@@ -313,6 +455,40 @@
      "Süper anahtar yalnızca bir tane olabilir"
     ],
     "e": "Aday anahtardan herhangi bir nitelik çıkarılırsa benzersizlik bozulur."
+   },
+   {
+    "q": "R(A, B, C) ilişkisinde aday anahtarlar A ve B ise kaç süper anahtar vardır?",
+    "o": [
+     "6",
+     "4",
+     "8",
+     "3"
+    ],
+    "e": "A içeren 4 + B içeren 4 − ikisini birden içeren 2 = 6 (A, B, AB, AC, BC, ABC).",
+    "c": 1
+   },
+   {
+    "q": "R(A, B, C, D, E) ilişkisinde tek aday anahtar AB ise kaç süper anahtar vardır?",
+    "o": [
+     "8",
+     "16",
+     "4",
+     "32"
+    ],
+    "e": "A ve B sabit; C, D, E serbest: 2³ = 8.",
+    "c": 1
+   }
+  ],
+  "mn": "Tablo sözlüğü: satır = demet (kardinalite = satır sayısı), sütun = nitelik (derece = sütun sayısı). Süper anahtar ⊇ aday anahtar (minimal) ⊇ birincil anahtar (seçilen). Kurallar: PK NULL olmaz (varlık), FK boşa işaret etmez (referans).",
+  "calc": [
+   {
+    "q": "R(A, B, C, D) ilişkisinde tek aday anahtar A ise kaç süper anahtar vardır?",
+    "s": [
+     "Süper anahtar = A'yı içeren her nitelik kümesi",
+     "A sabit; B, C, D her biri ya var ya yok: 2³ = 8 seçenek",
+     "Liste: A, AB, AC, AD, ABC, ABD, ACD, ABCD"
+    ],
+    "r": "8 süper anahtar"
    }
   ]
  },
@@ -356,7 +532,8 @@
      "Derece 7, kardinalite 15",
      "Derece 12, kardinalite 50"
     ],
-    "e": "Kartezyen çarpımda nitelik sayıları toplanır, demet sayıları çarpılır."
+    "e": "Kartezyen çarpımda nitelik sayıları toplanır, demet sayıları çarpılır.",
+    "c": 1
    },
    {
     "q": "'Bütün dersleri alan öğrencileri bulun' sorgusu ilişkisel cebirde hangi işlemle ifade edilir?",
@@ -377,6 +554,40 @@
      "Bölme (÷)"
     ],
     "e": "SELECT listesi ise izdüşüme (π) karşılık gelir."
+   },
+   {
+    "q": "Birleşime uygun R ve S için |R| = 5, |S| = 4 ve |R ∩ S| = 2 ise |R ∪ S| ve |R − S| nedir?",
+    "o": [
+     "7 ve 3",
+     "9 ve 1",
+     "7 ve 1",
+     "9 ve 3"
+    ],
+    "e": "|R ∪ S| = 5 + 4 − 2 = 7; |R − S| = 5 − 2 = 3.",
+    "c": 1
+   },
+   {
+    "q": "KAYIT(OgrNo, DersKod): (1,A) (1,B) (2,A) (3,A) (3,B); DERS(DersKod): A, B. KAYIT ÷ DERS sonucu hangisidir?",
+    "o": [
+     "{1, 3}",
+     "{1, 2, 3}",
+     "{2}",
+     "{1}"
+    ],
+    "e": "Hem A hem B alan öğrenciler: 1 ve 3.",
+    "c": 1
+   }
+  ],
+  "mn": "σ (sigma) = Satır seçer (WHERE) — 'yatay keser'; π (pi) = sütun seçer (SELECT) — 'dikey keser'. × her şeyi eşler (|R|·|S|), ⋈ eşleşenleri birleştirir, ÷ 'hepsini alanlar' sorusudur.",
+  "calc": [
+   {
+    "q": "ÖĞRENCİ (4 satır: 1-Ali-BM, 2-Ayşe-EE, 3-Can-BM, 4-Deniz-MAT) tablosunda: σ Bolum='BM'(ÖĞRENCİ), π Bolum(ÖĞRENCİ) ve ÖĞRENCİ × DERS (DERS 3 satır) kaç satır döndürür?",
+    "s": [
+     "σ Bolum='BM': Ali ve Can → 2 satır (sütunlar aynı kalır)",
+     "π Bolum: BM, EE, BM, MAT → tekrarlar atılır (küme) → 3 satır: BM, EE, MAT",
+     "ÖĞRENCİ × DERS: 4 · 3 = 12 satır; derece = 3 + DERS'in nitelik sayısı"
+    ],
+    "r": "σ → 2 satır, π → 3 satır, × → 12 satır"
    }
   ]
  },
@@ -418,7 +629,8 @@
      "{A, B, C}",
      "{A}"
     ],
-    "e": "Geçişlilikle A → B → C → D; A aday anahtardır."
+    "e": "Geçişlilikle A → B → C → D; A aday anahtardır.",
+    "c": 1
    },
    {
     "q": "X → Y ve Y → Z ise X → Z kuralı hangi Armstrong aksiyomudur?",
@@ -438,11 +650,49 @@
      "C",
      "ABC"
     ],
-    "e": "(AB)⁺ = {A,B,C,D,E}; A ve B hiçbir sağ tarafta yok, bu yüzden her anahtarda bulunmalıdır; ABC minimal değildir."
+    "e": "(AB)⁺ = {A,B,C,D,E}; A ve B hiçbir sağ tarafta yok, bu yüzden her anahtarda bulunmalıdır; ABC minimal değildir.",
+    "c": 1
+   },
+   {
+    "q": "R(A, B, C, D, E), F = {A → B, BC → D, D → E} için (AC)⁺ nedir?",
+    "o": [
+     "{A, B, C, D, E}",
+     "{A, B, C}",
+     "{A, C, D}",
+     "{A, B, C, D}"
+    ],
+    "e": "AC → B (A→B) → D (BC→D) → E (D→E).",
+    "c": 1
+   },
+   {
+    "q": "R(A, B, C, D), F = {AB → C, C → D, D → A} için aday anahtarlar hangileridir?",
+    "o": [
+     "AB, BC, BD",
+     "Yalnızca AB",
+     "AB ve CD",
+     "B"
+    ],
+    "e": "B hiç sağda yok. AB⁺, BC⁺ (C→D→A), BD⁺ (D→A, AB→C) hepsi tüm nitelikleri verir.",
+    "c": 1
    }
   ],
   "fu": "F = {A → B, B → A, A → C} olan R(A, B, C) ilişkisinin aday anahtarları nelerdir?",
-  "fa": "A⁺ = {A, B, C} ve B⁺ = {B, A, C}; her ikisi de tek nitelikli ve minimal olduğu için aday anahtarlar A ve B'dir. Biri birincil, diğeri alternatif anahtar seçilir."
+  "fa": "A⁺ = {A, B, C} ve B⁺ = {B, A, C}; her ikisi de tek nitelikli ve minimal olduğu için aday anahtarlar A ve B'dir. Biri birincil, diğeri alternatif anahtar seçilir.",
+  "mn": "Kapanış (X⁺) = domino: X'ten başla, sol tarafı elindekiyle eşleşen her FB'nin sağını ekle, değişmeyene kadar devam et. X⁺ tüm nitelikleri kapsıyorsa X süper anahtardır. Hiç sağda görünmeyen nitelik HER anahtarda olmalı!",
+  "calc": [
+   {
+    "q": "R(A, B, C, D, E, F), F = {A → BC, CD → E, B → D, E → A}. A⁺'yı hesaplayın ve aday anahtarları bulun.",
+    "s": [
+     "A⁺: {A} → A→BC: {A,B,C} → B→D: {A,B,C,D} → CD→E: {A,B,C,D,E} → E→A: değişmez",
+     "A⁺ = {A, B, C, D, E} — F yok ⇒ A anahtar değil",
+     "F hiçbir FB'nin sağında yok ⇒ her anahtarda F olmalı",
+     "AF⁺ = tümü ✓, EF⁺ = E→A ile tümü ✓",
+     "BCF⁺: B→D, CD→E, E→A ⇒ tümü ✓; CDF⁺: CD→E, E→A, A→BC ⇒ tümü ✓",
+     "Bunların alt kümeleri anahtar değil (BF, CF, DF ... eksik kalır)"
+    ],
+    "r": "A⁺ = {A,B,C,D,E}; aday anahtarlar: AF, EF, BCF, CDF"
+   }
+  ]
  },
  {
   "id": "ak_db7",
@@ -517,7 +767,45 @@
      "3NF",
      "BCNF"
     ],
-    "e": "Tek nitelikli anahtar olduğu için kısmi bağımlılık yok (2NF); ancak BolumAdi geçişli bağımlı → 3NF değil."
+    "e": "Tek nitelikli anahtar olduğu için kısmi bağımlılık yok (2NF); ancak BolumAdi geçişli bağımlı → 3NF değil.",
+    "c": 1
+   },
+   {
+    "q": "R(A, B, C, D), anahtar AB, F = {AB → C, B → D}. R en fazla hangi normal formdadır?",
+    "o": [
+     "1NF",
+     "2NF",
+     "3NF",
+     "BCNF"
+    ],
+    "e": "D anahtarın parçası B'ye bağlı: kısmi bağımlılık ⇒ 2NF değil.",
+    "c": 1
+   },
+   {
+    "q": "R(A, B, C), F = {AB → C, C → B}. Aday anahtarlar AB ve AC. R en fazla hangi normal formdadır?",
+    "o": [
+     "3NF",
+     "BCNF",
+     "2NF",
+     "1NF"
+    ],
+    "e": "C → B'de C süper anahtar değil ⇒ BCNF değil; ama B asal nitelik ⇒ 3NF.",
+    "c": 1
+   }
+  ],
+  "mn": "Normal formlar = 'anahtar, bütün anahtar ve anahtardan başka hiçbir şey' (… so help me Codd). 1NF: atomik. 2NF: anahtarın PARÇASINA bağımlılık yok. 3NF: anahtar olmayana bağımlılık (geçişli) yok. BCNF: her FB'nin solu süper anahtar.",
+  "calc": [
+   {
+    "q": "NOTLAR(OgrNo, DersKod, OgrAd, DersAd, Not); FB: OgrNo → OgrAd, DersKod → DersAd, (OgrNo, DersKod) → Not. Normal formu bulun ve BCNF'ye ayrıştırın.",
+    "s": [
+     "Anahtar: (OgrNo, DersKod)",
+     "OgrAd yalnızca OgrNo'ya, DersAd yalnızca DersKod'a bağlı ⇒ kısmi bağımlılık ⇒ 2NF değil (1NF)",
+     "Ayrıştırma: ÖĞRENCİ(OgrNo, OgrAd)",
+     "DERS(DersKod, DersAd)",
+     "NOT(OgrNo, DersKod, Not)",
+     "Her tabloda tüm FB'lerin solu anahtar ⇒ hepsi BCNF; ortak nitelikler anahtar ⇒ kayıpsız"
+    ],
+    "r": "1NF; 3 tabloya ayrılınca BCNF"
    }
   ]
  },
@@ -584,10 +872,46 @@
      "7 ve 7",
      "7 ve 10"
     ],
-    "e": "COUNT(sütun) NULL değerleri saymaz."
+    "e": "COUNT(sütun) NULL değerleri saymaz.",
+    "c": 1
+   },
+   {
+    "q": "Aynı NOTLAR tablosunda SELECT COUNT(*) FROM NOTLAR WHERE Not > 55 GROUP BY Bolum kaç satır döndürür?",
+    "o": [
+     "2",
+     "3",
+     "4",
+     "6"
+    ],
+    "e": "WHERE önce: (BM,80), (BM,60), (EE,90), (EE,70) kalır; MAT tamamen elenir ⇒ BM ve EE: 2 grup.",
+    "c": 1
+   },
+   {
+    "q": "Maas sütununda değerler 1000, 2000, NULL, 3000 ise AVG(Maas) sonucu nedir?",
+    "o": [
+     "2000",
+     "1500",
+     "NULL",
+     "1000"
+    ],
+    "e": "Toplam fonksiyonlar NULL'ı atlar: 6000 / 3 = 2000.",
+    "c": 1
    }
   ],
-  "code": "CREATE TABLE BOLUM (\n  BolumNo  INT PRIMARY KEY,\n  BolumAdi VARCHAR(50) NOT NULL UNIQUE\n);\nCREATE TABLE OGRENCI (\n  OgrNo   INT PRIMARY KEY,\n  Ad      VARCHAR(40) NOT NULL,\n  BolumNo INT REFERENCES BOLUM(BolumNo) ON DELETE SET NULL,\n  Ortalama DECIMAL(4,2) CHECK (Ortalama BETWEEN 0 AND 4)\n);\n-- Öğrenci sayısı 50'den fazla olan bölümler\nSELECT b.BolumAdi, COUNT(*) AS Sayi\nFROM OGRENCI o JOIN BOLUM b ON o.BolumNo = b.BolumNo\nGROUP BY b.BolumAdi HAVING COUNT(*) > 50 ORDER BY Sayi DESC;\n-- Kendi bölüm ortalamasının üzerindeki öğrenciler (bağıntılı alt sorgu)\nSELECT o.Ad FROM OGRENCI o\nWHERE o.Ortalama > (SELECT AVG(x.Ortalama) FROM OGRENCI x WHERE x.BolumNo = o.BolumNo);"
+  "code": "CREATE TABLE BOLUM (\n  BolumNo  INT PRIMARY KEY,\n  BolumAdi VARCHAR(50) NOT NULL UNIQUE\n);\nCREATE TABLE OGRENCI (\n  OgrNo   INT PRIMARY KEY,\n  Ad      VARCHAR(40) NOT NULL,\n  BolumNo INT REFERENCES BOLUM(BolumNo) ON DELETE SET NULL,\n  Ortalama DECIMAL(4,2) CHECK (Ortalama BETWEEN 0 AND 4)\n);\n-- Öğrenci sayısı 50'den fazla olan bölümler\nSELECT b.BolumAdi, COUNT(*) AS Sayi\nFROM OGRENCI o JOIN BOLUM b ON o.BolumNo = b.BolumNo\nGROUP BY b.BolumAdi HAVING COUNT(*) > 50 ORDER BY Sayi DESC;\n-- Kendi bölüm ortalamasının üzerindeki öğrenciler (bağıntılı alt sorgu)\nSELECT o.Ad FROM OGRENCI o\nWHERE o.Ortalama > (SELECT AVG(x.Ortalama) FROM OGRENCI x WHERE x.BolumNo = o.BolumNo);",
+  "mn": "Mantıksal çalışma sırası: 'FWGHSO' — From, Where, Group by, Having, Select, Order by. WHERE satırı süzer (gruplamadan ÖNCE), HAVING grubu süzer (SONRA). COUNT(*) NULL sayar, COUNT(sütun) saymaz.",
+  "calc": [
+   {
+    "q": "NOTLAR(Bolum, Not): (BM, 80), (BM, 60), (EE, 90), (EE, 70), (EE, 50), (MAT, 40). SELECT Bolum, AVG(Not), COUNT(*) FROM NOTLAR GROUP BY Bolum HAVING AVG(Not) >= 70 sonucu nedir?",
+    "s": [
+     "GROUP BY: BM {80, 60}, EE {90, 70, 50}, MAT {40}",
+     "AVG: BM = 70, EE = 70, MAT = 40",
+     "COUNT(*): BM = 2, EE = 3, MAT = 1",
+     "HAVING AVG ≥ 70: BM ve EE kalır"
+    ],
+    "r": "(BM, 70, 2) ve (EE, 70, 3) — 2 satır"
+   }
+  ]
  },
  {
   "id": "ak_db13",
@@ -652,6 +976,41 @@
      "ON DELETE"
     ],
     "e": "REVOKE ... CASCADE ile devredilen yetkiler de geri alınır."
+   },
+   {
+    "q": "Stok 12 iken BEFORE INSERT tetikleyici 'Adet > Stok ise hata ver' kuralını uyguluyor. 5, 4 ve 6 adetlik siparişler sırayla geliyor (her başarılı siparişte stok düşüyor). Kaç sipariş reddedilir?",
+    "o": [
+     "1",
+     "0",
+     "2",
+     "3"
+    ],
+    "e": "12−5 = 7, 7−4 = 3; 6 > 3 ⇒ üçüncü reddedilir.",
+    "c": 1
+   },
+   {
+    "q": "A kullanıcısı B'ye SELECT yetkisini WITH GRANT OPTION ile verdi, B de C'ye verdi. A, B'den yetkiyi REVOKE ... CASCADE ile alırsa ne olur?",
+    "o": [
+     "B ve C'nin yetkisi birlikte gider",
+     "Yalnızca B'nin yetkisi gider",
+     "Hiçbir şey olmaz",
+     "Yalnızca C'nin yetkisi gider"
+    ],
+    "e": "CASCADE, verilmiş yetki zincirini de geri alır.",
+    "c": 1
+   }
+  ],
+  "mn": "View = vitrin (veri yok, sorgu var), Stored procedure = hazır tarif (çağırınca çalışır), Trigger = alarm (olay olunca kendiliğinden çalışır). Güvenlik: GRANT ver, REVOKE al; parametreli sorgu = SQL enjeksiyonuna kalkan.",
+  "calc": [
+   {
+    "q": "URUN tablosunda stok 50. SIPARIS tablosuna AFTER INSERT tetikleyici bağlı: UPDATE URUN SET Stok = Stok − NEW.Adet. Sırasıyla 5, 10 ve 20 adetlik siparişler eklenirse stok ve tetikleyici çalışma sayısı nedir?",
+    "s": [
+     "Her INSERT için tetikleyici bir kez çalışır (FOR EACH ROW)",
+     "50 − 5 = 45",
+     "45 − 10 = 35",
+     "35 − 20 = 15"
+    ],
+    "r": "Stok 15; tetikleyici 3 kez çalışır"
    }
   ]
  },
@@ -731,6 +1090,41 @@
      "İkisi de geri alınır"
     ],
     "e": "Wait-die: eski bekler, genç ölür (geri alınır). Wound-wait'te ise eski, genci geri aldırır."
+   },
+   {
+    "q": "S: r1(A), w1(A), r2(A), w2(A), r1(B), w1(B) çizelgesi hangi seri sıraya eşdeğerdir?",
+    "o": [
+     "T1 → T2",
+     "T2 → T1",
+     "Hiçbiri, döngü var",
+     "İkisi de"
+    ],
+    "e": "A üzerindeki tüm çakışmalar T1 → T2; B'ye yalnızca T1 erişir ⇒ döngü yok.",
+    "c": 1
+   },
+   {
+    "q": "r1(X), r2(X), w1(X), w2(X) çizelgesinde hangi sorun oluşur ve serileştirilebilir mi?",
+    "o": [
+     "Kayıp güncelleme; serileştirilemez (T1→T2→T1)",
+     "Kirli okuma; serileştirilebilir",
+     "Hayalet okuma; serileştirilebilir",
+     "Sorun yok"
+    ],
+    "e": "r1–w2 ⇒ T1→T2; r2–w1 ⇒ T2→T1 ⇒ döngü; T1'in yazdığı değeri T2 ezer.",
+    "c": 1
+   }
+  ],
+  "mn": "Öncelik grafı: aynı veri üzerinde ÇAKIŞAN iki işlem (en az biri yazma: r-w, w-r, w-w) ⇒ önce gelen → sonra gelen ok. Döngü varsa serileştirilemez. 2PL = önce sadece kilit topla (büyüme), sonra sadece bırak (küçülme).",
+  "calc": [
+   {
+    "q": "S: r1(X), r2(Y), w2(X), r1(Y), w1(Y), c1, c2. Öncelik grafını çizin; çizelge çakışma serileştirilebilir mi?",
+    "s": [
+     "X üzerinde: r1(X) önce, w2(X) sonra ⇒ T1 → T2",
+     "Y üzerinde: r2(Y) önce, w1(Y) sonra ⇒ T2 → T1",
+     "r2(Y) ve r1(Y): ikisi de okuma ⇒ çakışma yok",
+     "Graf: T1 → T2 → T1 ⇒ döngü"
+    ],
+    "r": "Döngü var ⇒ çakışma serileştirilebilir DEĞİL"
    }
   ]
  },
@@ -799,6 +1193,41 @@
      "Normalizasyonu sağlaması"
     ],
     "e": "Checkpoint öncesi commit edilmiş işlemler zaten diske yazılmıştır."
+   },
+   {
+    "q": "Aynı log'da ertelenmiş güncelleme (NO-UNDO/REDO) kullanılsaydı T3 için ne yapılırdı?",
+    "o": [
+     "Hiçbir şey; değişikliği diske hiç yazılmamıştır",
+     "UNDO",
+     "REDO",
+     "Önce REDO sonra UNDO"
+    ],
+    "e": "Ertelenmiş güncellemede commit öncesi diske yazılmaz ⇒ UNDO gerekmez.",
+    "c": 1
+   },
+   {
+    "q": "Log: [start T1] [write T1 X] [start T2] [write T2 Y] [commit T1] [start T3] [write T3 Z] → ÇÖKÜŞ (checkpoint yok). UNDO/REDO ile kaç işlem UNDO edilir?",
+    "o": [
+     "2 (T2 ve T3)",
+     "1 (T3)",
+     "3",
+     "0"
+    ],
+    "e": "T1 commit ⇒ REDO; T2 ve T3 commit görmedi ⇒ UNDO.",
+    "c": 1
+   }
+  ],
+  "mn": "Kurtarma kuralı: Çöküşten önce COMMIT görmüş = yeniden yap (REDO, baştan sona), görmemiş = geri al (UNDO, sondan başa). Checkpoint'ten önce bitenlere dokunma. WAL: 'önce deftere yaz, sonra kasaya koy'.",
+  "calc": [
+   {
+    "q": "Log: [start T1] [write T1, A, 10, 20] [start T2] [commit T1] [checkpoint] [start T3] [write T2, B, 5, 15] [write T3, C, 7, 9] [commit T2] → ÇÖKÜŞ. Anında güncelleme (UNDO/REDO) ile hangi işlemler ne yapılır?",
+    "s": [
+     "T1: checkpoint'ten önce commit ⇒ değişiklikleri diskte, hiçbir şey yapılmaz",
+     "T2: çöküşten önce commit ⇒ REDO: B = 15",
+     "T3: commit yok ⇒ UNDO: C = 7 (eski değer)",
+     "Sıra: önce UNDO (sondan başa), sonra REDO (baştan sona)"
+    ],
+    "r": "T1 → işlem yok; T2 → REDO (B = 15); T3 → UNDO (C = 7)"
    }
   ]
  },
@@ -867,6 +1296,43 @@
      "Tek kayıt ekleme"
     ],
     "e": "Hash fonksiyonu sıralamayı korumaz; komşu değerler farklı kovalara dağılır."
+   },
+   {
+    "q": "Blok boyutu 4096 bayt, kayıt 200 bayt, 100.000 kayıt. Dosya kaç blok tutar?",
+    "o": [
+     "5000",
+     "4883",
+     "20",
+     "500"
+    ],
+    "e": "bfr = ⌊4096/200⌋ = 20; b = 100.000 / 20 = 5000.",
+    "c": 1
+   },
+   {
+    "q": "Fan-out 100 olan çok seviyeli indeksle 1.000.000 indeks girdisi kaç seviyede indekslenir?",
+    "o": [
+     "3",
+     "2",
+     "6",
+     "20"
+    ],
+    "e": "⌈log₁₀₀ 10⁶⌉ = 3; veri dahil 4 blok erişimi.",
+    "c": 1
+   }
+  ],
+  "mn": "Disk = depo, blok = koli. Önce koli başına kayıt (bfr = ⌊B/R⌋), sonra koli sayısı (b = ⌈r/bfr⌉). Tarama b/2, ikili arama log₂b, indeks: indeks seviyeleri + 1. Seyrek indeks = her kolinin ilk etiketi.",
+  "calc": [
+   {
+    "q": "r = 30.000 kayıt, kayıt boyutu R = 100 bayt, blok B = 1024 bayt. Doğrusal tarama, ikili arama ve tek seviyeli birincil indeks (anahtar 9 + işaretçi 6 bayt) ile kaç blok erişimi gerekir?",
+    "s": [
+     "bfr = ⌊1024 / 100⌋ = 10 kayıt/blok",
+     "b = ⌈30.000 / 10⌉ = 3000 blok",
+     "Doğrusal (anahtar alan, ortalama): b/2 = 1500 erişim",
+     "İkili arama: ⌈log₂3000⌉ = 12 erişim",
+     "İndeks girdisi 15 bayt ⇒ bfrᵢ = ⌊1024 / 15⌋ = 68; birincil indeks seyrek ⇒ 3000 girdi",
+     "İndeks blokları = ⌈3000 / 68⌉ = 45 ⇒ ⌈log₂45⌉ = 6 erişim + 1 veri bloğu = 7"
+    ],
+    "r": "Tarama 1500, ikili arama 12, indeksle 7 blok erişimi"
    }
   ]
  },
@@ -930,6 +1396,42 @@
      "Fark etmez"
     ],
     "e": "Maliyet bR + bR·bS olduğundan bR küçük olmalıdır."
+   },
+   {
+    "q": "ÖĞRENCİ tablosunda 10.000 satır ve 20 farklı bölüm var (düzgün dağılım). σ Bolum = 'BM' kaç satır döndürür (tahmini)?",
+    "o": [
+     "500",
+     "20",
+     "10.000",
+     "200"
+    ],
+    "e": "Seçicilik 1/20 ⇒ 10.000 / 20 = 500.",
+    "c": 1
+   },
+   {
+    "q": "SİPARİŞ (5000 satır) ile MÜŞTERİ (1000 satır) SİPARİŞ.MusteriNo = MÜŞTERİ.MusteriNo (MÜŞTERİ'nin anahtarı, FK zorunlu) ile birleştirilirse sonuç kaç satırdır?",
+    "o": [
+     "5000",
+     "1000",
+     "5.000.000",
+     "6000"
+    ],
+    "e": "Her sipariş tam bir müşteriyle eşleşir ⇒ |SİPARİŞ| = 5000.",
+    "c": 1
+   }
+  ],
+  "mn": "Optimizasyon altın kuralı: 'Erken süz, erken kırp' — σ ve π'yi ağaçta AŞAĞI it. Blok iç içe döngü: KÜÇÜK tablo DIŞTA (b_dış + b_dış · b_iç). Hash join sadece '=' için.",
+  "calc": [
+   {
+    "q": "R: 100 blok, S: 500 blok. Blok iç içe döngü join maliyetini her iki sırada hesaplayın.",
+    "s": [
+     "Formül: b_dış + b_dış · b_iç",
+     "R dışta: 100 + 100 · 500 = 50.100 blok erişimi",
+     "S dışta: 500 + 500 · 100 = 50.500 blok erişimi",
+     "Fark: 400 erişim ⇒ küçük tablo dışta olmalı",
+     "İkisi de join sütununa göre sıralı olsaydı sort-merge: 100 + 500 = 600"
+    ],
+    "r": "R dışta 50.100 (daha iyi); S dışta 50.500; sıralı merge 600"
    }
   ]
  },
@@ -997,6 +1499,51 @@
      "Parçalama ve çoğaltma"
     ],
     "e": "P kaçınılmaz kabul edilir; sistem ya C ya da A'dan ödün verir."
+   },
+   {
+    "q": "N = 7 kopyalı sistemde yazma çoğunluğu W = 4 ise tutarlı okuma için en az kaç kopya okunmalıdır?",
+    "o": [
+     "4",
+     "3",
+     "1",
+     "7"
+    ],
+    "e": "R + W > N ⇒ R > 3 ⇒ R = 4.",
+    "c": 1
+   },
+   {
+    "q": "PERSONEL(No, Ad, Sehir, Maas) tablosu Sehir = 'Ankara' ve Sehir ≠ 'Ankara' olarak ikiye bölünüyor. Bu hangi parçalamadır ve tablo nasıl yeniden oluşturulur?",
+    "o": [
+     "Yatay; parçaların birleşimi (∪)",
+     "Dikey; join (⋈)",
+     "Yatay; join (⋈)",
+     "Dikey; birleşim (∪)"
+    ],
+    "e": "Satırlar seçimle (σ) bölündü ⇒ yatay ⇒ ∪ ile birleştirilir.",
+    "c": 1
+   }
+  ],
+  "mn": "Parçalama: YATAY = satırları böl (σ, şubeye göre), DİKEY = sütunları böl (π, PK her parçada). 2PC = nikâh: 'Evet mi?' (hazırlık) → herkes 'evet' derse 'kıydım' (commit), biri 'hayır' derse iptal.",
+  "calc": [
+   {
+    "q": "Bir koordinatör ve 4 katılımcılı iki aşamalı onayda (2PC), işlem başarıyla commit edilirse kaç mesaj gönderilir?",
+    "s": [
+     "Aşama 1: PREPARE → 4 mesaj",
+     "Katılımcılar oy verir (VOTE-COMMIT) → 4 mesaj",
+     "Aşama 2: GLOBAL-COMMIT → 4 mesaj",
+     "Onay (ACK) → 4 mesaj"
+    ],
+    "r": "4 · 4 = 16 mesaj (genel: 4n)"
+   },
+   {
+    "q": "N = 5 kopyalı bir veride okuma ve yazma çoğunluğu (quorum) nasıl seçilmeli?",
+    "s": [
+     "Kural 1: R + W > N (her okuma son yazmayı görür)",
+     "Kural 2: W > N/2 (iki yazma çakışmaz)",
+     "W = 3 ⇒ R + 3 > 5 ⇒ R ≥ 3",
+     "Alternatif: W = 5 ise R = 1 yeter (okuma hızlı, yazma yavaş)"
+    ],
+    "r": "W = 3, R = 3 (veya W = 5, R = 1)"
    }
   ]
  }

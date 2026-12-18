@@ -506,21 +506,28 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
                openStudy: (Question) -> Unit = {}, drill: (List<Question>) -> Unit = {}) {
     var cat by remember { mutableStateOf<String?>(null) }
     var round by remember { mutableIntStateOf(0) }
-    val items = remember(cat, round) {
-        val pool = qs.filter { it.mcq.isNotEmpty() && (cat == null || it.cat == cat) }
+    var calcOnly by rememberSaveable { mutableStateOf(false) }
+    val hasCalc = remember(qs) { qs.any { q -> q.mcq.any { it.calc } } }
+    val items = remember(cat, round, calcOnly) {
+        val ok: (Mcq) -> Boolean = { !calcOnly || it.calc }
+        val pool = qs.filter { q -> q.mcq.any(ok) && (cat == null || q.cat == cat) }
         progress.smartOrder(pool).take(roundSize).map { q ->
-            val m = q.mcq.random()
+            val m = q.mcq.filter(ok).random()
             val shuffled = m.options.withIndex().shuffled()
             QuizItem(q, m, shuffled.map { it.value }, shuffled.indexOfFirst { it.index == 0 })
         }
     }
-    var idx by remember(cat, round) { mutableIntStateOf(0) }
-    var score by remember(cat, round) { mutableIntStateOf(0) }
-    var picked by remember(cat, round, idx) { mutableStateOf<Int?>(null) }
-    val wrongs = remember(cat, round) { mutableStateListOf<Question>() }
+    var idx by remember(cat, round, calcOnly) { mutableIntStateOf(0) }
+    var score by remember(cat, round, calcOnly) { mutableIntStateOf(0) }
+    var picked by remember(cat, round, calcOnly, idx) { mutableStateOf<Int?>(null) }
+    val wrongs = remember(cat, round, calcOnly) { mutableStateListOf<Question>() }
 
     Column(Modifier.fillMaxSize()) {
         CategoryChips(qs.filter { it.mcq.isNotEmpty() }, cat) { cat = it }
+        if (hasCalc) Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(!calcOnly, { calcOnly = false }, { Text("Tüm sorular") })
+            FilterChip(calcOnly, { calcOnly = true }, { Text("🧮 Sadece hesaplamalı") })
+        }
         if (items.isEmpty()) { Text("Bu konuda test sorusu yok.", Modifier.padding(16.dp)); return }
         if (idx >= items.size) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -547,6 +554,7 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             LinearProgressIndicator(progress = { idx / items.size.toFloat() }, Modifier.fillMaxWidth())
             Text("Soru ${idx + 1}/${items.size} · Puan $score · ${it.q.cat}", fontSize = 13.sp)
+            if (it.mcq.calc) Text("🧮 Hesaplamalı soru: kâğıt kalemle çöz", fontSize = 12.sp, color = Color(0xFFFFD54F))
             Text(it.mcq.q, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             it.options.forEachIndexed { i, o ->
                 val bg = when {

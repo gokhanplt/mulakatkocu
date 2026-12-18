@@ -47,6 +47,43 @@
      "Bellek adreslerini doğrudan tanımlar"
     ],
     "e": "Örneğin Kuyruk ADT'si dizi ya da bağlı liste ile gerçekleştirilebilir."
+   },
+   {
+    "q": "Boş kuyruğa enqueue(1), enqueue(2), enqueue(3), dequeue(), enqueue(4), dequeue() uygulanıyor. Öndeki eleman nedir?",
+    "o": [
+     "3",
+     "1",
+     "4",
+     "2"
+    ],
+    "e": "FIFO: 1 ve 2 çıkar, kuyruk [3, 4].",
+    "c": 1
+   },
+   {
+    "q": "1000 int (4 bayt) saklanacak. Dizi ile tek yönlü bağlı liste (düğüm: 4 bayt veri + 8 bayt işaretçi) arasındaki bellek farkı nedir?",
+    "o": [
+     "Liste 3 kat: 12.000 bayta karşı 4.000 bayt",
+     "Eşit: 4.000 bayt",
+     "Liste 2 kat: 8.000 bayt",
+     "Dizi 3 kat fazla"
+    ],
+    "e": "Dizi 1000·4 = 4000; liste 1000·12 = 12000.",
+    "c": 1
+   }
+  ],
+  "mn": "ADT = menü (NE yapılır: push, pop…), veri yapısı = mutfak (NASIL yapılır: dizi mi, bağlı liste mi). Doğrusal: dizi, liste, yığın, kuyruk. Doğrusal değil: ağaç, graf.",
+  "calc": [
+   {
+    "q": "Boş bir yığına sırasıyla push(3), push(5), pop(), push(7), push(2), pop() uygulanıyor. Tepedeki eleman ve eleman sayısı nedir?",
+    "s": [
+     "push(3) → [3]",
+     "push(5) → [3, 5]",
+     "pop() → 5 çıkar → [3]",
+     "push(7) → [3, 7]",
+     "push(2) → [3, 7, 2]",
+     "pop() → 2 çıkar → [3, 7]"
+    ],
+    "r": "Tepe = 7, eleman sayısı = 2"
    }
   ]
  },
@@ -87,7 +124,8 @@
      "2340",
      "2068"
     ],
-    "e": "2000 + (3·20 + 5)·4 = 2000 + 65·4 = 2260."
+    "e": "2000 + (3·20 + 5)·4 = 2000 + 65·4 = 2260.",
+    "c": 1
    },
    {
     "q": "Aynı dizi sütun öncelikli saklansaydı A[3][5]'in adresi ne olurdu?",
@@ -97,7 +135,8 @@
      "2140",
      "2053"
     ],
-    "e": "2000 + (5·10 + 3)·4 = 2000 + 53·4 = 2212."
+    "e": "2000 + (5·10 + 3)·4 = 2000 + 53·4 = 2212.",
+    "c": 1
    },
    {
     "q": "Dizilerde indeks ile erişimin O(1) olmasının nedeni nedir?",
@@ -108,6 +147,42 @@
      "Hash fonksiyonu kullanılması"
     ],
     "e": "Adres = taban + indeks × boyut; tek aritmetik işlem."
+   },
+   {
+    "q": "A[−5..20] tek boyutlu dizisi, taban adres 1000, eleman boyutu 4 bayt. A[3]'ün adresi nedir?",
+    "o": [
+     "1032",
+     "1012",
+     "1020",
+     "1052"
+    ],
+    "e": "1000 + (3 − (−5))·4 = 1000 + 8·4 = 1032.",
+    "c": 1
+   },
+   {
+    "q": "10×10'luk bir alt üçgen matriste yalnızca köşegen ve altı saklanırsa kaç göz gerekir?",
+    "o": [
+     "55",
+     "100",
+     "45",
+     "50"
+    ],
+    "e": "n(n+1)/2 = 10·11/2 = 55.",
+    "c": 1
+   }
+  ],
+  "mn": "Satır öncelikli = kitap okumak (satır satır, C/Java): B + (i·n + j)·w. Sütun öncelikli = gazete sütunu (Fortran/MATLAB): B + (j·m + i)·w. 'Önündeki eleman sayısı × boyut'.",
+  "calc": [
+   {
+    "q": "A[1..10][1..15] dizisi (alt sınırlar 1), taban B = 500, eleman boyutu w = 2 bayt. A[4][6]'nın adresini satır ve sütun öncelikli hesaplayın.",
+    "s": [
+     "m = 10 satır, n = 15 sütun; alt sınırı çıkar: i' = 4 − 1 = 3, j' = 6 − 1 = 5",
+     "Satır öncelikli: önünde 3 tam satır (3·15 = 45) + 5 eleman = 50 eleman",
+     "Adres = 500 + 50·2 = 600",
+     "Sütun öncelikli: önünde 5 tam sütun (5·10 = 50) + 3 eleman = 53 eleman",
+     "Adres = 500 + 53·2 = 606"
+    ],
+    "r": "Satır öncelikli 600, sütun öncelikli 606"
    }
   ]
  },
@@ -169,9 +244,45 @@
      "Dinamik boyutlu olmaması"
     ],
     "e": "prev işaretçisi her düğümde ek bellek tüketir."
+   },
+   {
+    "q": "Düğümü 4 bayt veri + 2 × 4 bayt işaretçi olan çift yönlü bağlı listede 100 eleman kaç bayt tutar?",
+    "o": [
+     "1200",
+     "800",
+     "400",
+     "1000"
+    ],
+    "e": "100 · (4 + 4 + 4) = 1200 bayt.",
+    "c": 1
+   },
+   {
+    "q": "Yalnızca head işaretçisi olan n elemanlı tek yönlü listede son elemanı silmenin maliyeti nedir?",
+    "o": [
+     "O(n)",
+     "O(1)",
+     "O(log n)",
+     "O(n²)"
+    ],
+    "e": "Sondan bir önceki düğüme ulaşmak için baştan dolaşmak gerekir.",
+    "c": 1
    }
   ],
-  "code": "struct Node { int data; struct Node *next; };\n\nvoid insertFront(struct Node **head, int x) {\n    struct Node *n = malloc(sizeof *n);\n    n->data = x; n->next = *head; *head = n;\n}\nvoid deleteKey(struct Node **head, int key) {\n    struct Node *cur = *head, *prev = NULL;\n    while (cur && cur->data != key) { prev = cur; cur = cur->next; }\n    if (!cur) return;                     // bulunamadı\n    if (prev) prev->next = cur->next; else *head = cur->next;\n    free(cur);\n}"
+  "code": "struct Node { int data; struct Node *next; };\n\nvoid insertFront(struct Node **head, int x) {\n    struct Node *n = malloc(sizeof *n);\n    n->data = x; n->next = *head; *head = n;\n}\nvoid deleteKey(struct Node **head, int key) {\n    struct Node *cur = *head, *prev = NULL;\n    while (cur && cur->data != key) { prev = cur; cur = cur->next; }\n    if (!cur) return;                     // bulunamadı\n    if (prev) prev->next = cur->next; else *head = cur->next;\n    free(cur);\n}",
+  "mn": "Bağlı liste = hazine avı: her ipucu (düğüm) bir sonrakinin yerini söyler. Ekleme kuralı: ÖNCE yeni düğümü bağla (yeni→next = p→next), SONRA eskisini çevir (p→next = yeni). Ters sıra = liste kopar!",
+  "calc": [
+   {
+    "q": "Liste: head → 10 → 20 → 30 → null. Önce 10'dan sonra 15 eklenir, sonra 30 silinir. Gerekli işaretçi işlemleri ve son liste nedir?",
+    "s": [
+     "p = 10 düğümü; yeni = 15",
+     "yeni→next = p→next (15 → 20)",
+     "p→next = yeni (10 → 15)",
+     "30'u silmek için öncülü bul: q = 20 (baştan dolaşma, O(n))",
+     "q→next = q→next→next (20 → null), 30 düğümünü serbest bırak"
+    ],
+    "r": "head → 10 → 15 → 20 → null"
+   }
+  ]
  },
  {
   "id": "ak_ds4",
@@ -211,7 +322,8 @@
      "A B + C * D E − /",
      "* A + B C − / D E"
     ],
-    "e": "Parantez içi önce: B C +, sonra A ile *: A B C + *, sonra D E /, en son −."
+    "e": "Parantez içi önce: B C +, sonra A ile *: A B C + *, sonra D E /, en son −.",
+    "c": 1
    },
    {
     "q": "5 3 2 * + 4 − postfix ifadesinin değeri nedir?",
@@ -221,7 +333,8 @@
      "3",
      "15"
     ],
-    "e": "3·2 = 6; 5 + 6 = 11; 11 − 4 = 7."
+    "e": "3·2 = 6; 5 + 6 = 11; 11 − 4 = 7.",
+    "c": 1
    },
    {
     "q": "Aşağıdakilerden hangisi yığın kullanımına örnek DEĞİLDİR?",
@@ -232,6 +345,43 @@
      "Metin editöründe geri al işlemi"
     ],
     "e": "Geliş sırasıyla işlem FIFO'dur; kuyruk kullanılır."
+   },
+   {
+    "q": "6 2 / 3 − 4 2 * + postfix ifadesinin değeri nedir?",
+    "o": [
+     "8",
+     "5",
+     "0",
+     "11"
+    ],
+    "e": "6/2 = 3; 3−3 = 0; 4·2 = 8; 0 + 8 = 8.",
+    "c": 1
+   },
+   {
+    "q": "A * (B + C) infix ifadesinin prefix (önek) karşılığı hangisidir?",
+    "o": [
+     "* A + B C",
+     "+ * A B C",
+     "A B C + *",
+     "* + A B C"
+    ],
+    "e": "Önce iç ifade: + B C; sonra * A (+ B C).",
+    "c": 1
+   }
+  ],
+  "mn": "Postfix'e çevirme: harfler direkt çıktıya, operatörler yığında bekler; yığındaki operatör daha güçlüyse (* / > + −) önce o çıkar. Değerlendirme: sayı → push, operatör → iki pop, sonucu push.",
+  "calc": [
+   {
+    "q": "(A + B) * C − D / E infix ifadesini postfix'e çevirin; A=2, B=3, C=4, D=8, E=2 için değerini bulun.",
+    "s": [
+     "( → yığına; A → çıktı; + → yığına; B → çıktı; ) → '+' çıkar ⇒ A B +",
+     "* → yığına; C → çıktı ⇒ A B + C",
+     "− gelir: yığında * (daha güçlü) → çıkar ⇒ A B + C *, − yığına",
+     "D → çıktı; / → yığına (/ > −); E → çıktı; sonda / ve − çıkar",
+     "Postfix: A B + C * D E / −",
+     "Değer: 2 3 + → 5; 5 4 * → 20; 8 2 / → 4; 20 4 − → 16"
+    ],
+    "r": "A B + C * D E / −  =  16"
    }
   ]
  },
@@ -273,7 +423,8 @@
      "Bir eleman var",
      "Yarı dolu"
     ],
-    "e": "(rear + 1) mod 8 = 3 = front → dolu (7 eleman)."
+    "e": "(rear + 1) mod 8 = 3 = front → dolu (7 eleman).",
+    "c": 1
    },
    {
     "q": "İkili yığın (heap) ile gerçekleştirilen öncelik kuyruğunda ekleme ve en yüksek öncelikliyi çıkarma maliyetleri nedir?",
@@ -294,6 +445,42 @@
      "Dairesel kuyruk"
     ],
     "e": "Double-ended queue."
+   },
+   {
+    "q": "N = 10 boyutlu dairesel kuyrukta front = 7, rear = 3 ise kuyrukta kaç eleman vardır?",
+    "o": [
+     "6",
+     "4",
+     "5",
+     "7"
+    ],
+    "e": "(3 − 7 + 10) mod 10 = 6.",
+    "c": 1
+   },
+   {
+    "q": "N = 6, bir gözü boş bırakan dairesel kuyruk, front = rear = 0. 4 enqueue, 3 dequeue, 4 enqueue yapılınca rear kaç olur?",
+    "o": [
+     "2",
+     "8",
+     "4",
+     "0"
+    ],
+    "e": "rear = (0 + 4 + 4) mod 6 = 2; front = 3; (2+1) mod 6 = 3 = front ⇒ kuyruk dolu.",
+    "c": 1
+   }
+  ],
+  "mn": "Dairesel kuyruk = saat kadranı: 11'den sonra 0 gelir ⇒ (i + 1) mod N. Bir göz boş kalır: BOŞ ⇔ front == rear, DOLU ⇔ (rear + 1) mod N == front. Eleman sayısı = (rear − front + N) mod N.",
+  "calc": [
+   {
+    "q": "N = 8, bir gözü boş bırakan dairesel kuyruk (front = rear = 0 başlangıç). 5 enqueue, 2 dequeue, 3 enqueue yapılıyor. front, rear, eleman sayısı nedir ve kuyruk dolu mu?",
+    "s": [
+     "5 enqueue: rear = 5 (elemanlar 1..5. gözlerde)",
+     "2 dequeue: front = 2",
+     "3 enqueue: rear = (5 + 3) mod 8 = 0 (başa sardı)",
+     "Eleman sayısı = (0 − 2 + 8) mod 8 = 6",
+     "Dolu mu? (0 + 1) mod 8 = 1 ≠ 2 → hayır, 1 yer daha var (kapasite N − 1 = 7)"
+    ],
+    "r": "front = 2, rear = 0, 6 eleman, dolu değil"
    }
   ]
  },
@@ -336,7 +523,8 @@
      "32",
      "15"
     ],
-    "e": "2⁵ − 1 = 31."
+    "e": "2⁵ − 1 = 31.",
+    "c": 1
    },
    {
     "q": "Naif özyinelemeli Fibonacci fonksiyonunun zaman karmaşıklığı hangisidir?",
@@ -357,9 +545,46 @@
      "Kayıt dosyasında"
     ],
     "e": "Her çağrı için bir aktivasyon kaydı (stack frame) oluşturulur."
+   },
+   {
+    "q": "Naif özyinelemeli fib(6) hesaplanırken toplam kaç fonksiyon çağrısı yapılır?",
+    "o": [
+     "25",
+     "15",
+     "13",
+     "32"
+    ],
+    "e": "c(6) = c(5) + c(4) + 1 = 15 + 9 + 1 = 25.",
+    "c": 1
+   },
+   {
+    "q": "6 diskli Hanoi kuleleri en az kaç hamlede çözülür?",
+    "o": [
+     "63",
+     "64",
+     "36",
+     "31"
+    ],
+    "e": "T(n) = 2T(n−1) + 1 ⇒ 2ⁿ − 1 = 63.",
+    "c": 1
    }
   ],
-  "code": "int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n\nvoid hanoi(int n, char from, char via, char to) {\n    if (n == 0) return;                 // temel durum\n    hanoi(n - 1, from, to, via);\n    printf(\"%d. disk: %c -> %c\\n\", n, from, to);\n    hanoi(n - 1, via, from, to);\n}"
+  "code": "int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n\nvoid hanoi(int n, char from, char via, char to) {\n    if (n == 0) return;                 // temel durum\n    hanoi(n - 1, from, to, via);\n    printf(\"%d. disk: %c -> %c\\n\", n, from, to);\n    hanoi(n - 1, via, from, to);\n}",
+  "mn": "Özyineleme = matruşka bebek: her açılan bebek (çağrı) yığına konur, en küçüğe (temel durum) gelince içten dışa kapanır. Temel durum yoksa → stack overflow.",
+  "calc": [
+   {
+    "q": "Naif fib(n) = fib(n−1) + fib(n−2), fib(0) = 0, fib(1) = 1. fib(5) hesaplanırken toplam kaç çağrı yapılır?",
+    "s": [
+     "Çağrı sayısı: c(n) = c(n−1) + c(n−2) + 1, c(0) = c(1) = 1",
+     "c(2) = 1 + 1 + 1 = 3",
+     "c(3) = 3 + 1 + 1 = 5",
+     "c(4) = 5 + 3 + 1 = 9",
+     "c(5) = 9 + 5 + 1 = 15",
+     "fib(2) 3 kez, fib(3) 2 kez tekrar hesaplanır → üstel; memoization ile n+1 = 6 farklı çağrı yeter"
+    ],
+    "r": "15 çağrı (memoization ile 6)"
+   }
+  ]
  },
  {
   "id": "ak_ds6",
@@ -402,7 +627,8 @@
      "D E B C F G A",
      "A C G F B E D"
     ],
-    "e": "Kök A; sol alt ağaç {D,B,E} (kök B), sağ {F,C,G} (kök C). Postorder: D E B F G C A."
+    "e": "Kök A; sol alt ağaç {D,B,E} (kök B), sağ {F,C,G} (kök C). Postorder: D E B F G C A.",
+    "c": 1
    },
    {
     "q": "Yüksekliği 4 olan (kök seviye 0) bir ikili ağaçta en fazla kaç düğüm bulunur?",
@@ -412,7 +638,8 @@
      "15",
      "32"
     ],
-    "e": "2^(h+1) − 1 = 2⁵ − 1 = 31."
+    "e": "2^(h+1) − 1 = 2⁵ − 1 = 31.",
+    "c": 1
    },
    {
     "q": "Bir ikili ağaçta 2 çocuklu 10 düğüm varsa yaprak sayısı kaçtır?",
@@ -422,11 +649,48 @@
      "20",
      "9"
     ],
-    "e": "n₀ = n₂ + 1."
+    "e": "n₀ = n₂ + 1.",
+    "c": 1
+   },
+   {
+    "q": "100 düğümlü tam (complete) bir ikili ağacın yüksekliği nedir (kök seviye 0)?",
+    "o": [
+     "6",
+     "7",
+     "10",
+     "50"
+    ],
+    "e": "⌊log₂100⌋ = 6 (2⁶ = 64 ≤ 100 < 128).",
+    "c": 1
+   },
+   {
+    "q": "Bir ikili ağaçta 15 yaprak varsa kaç tane 2 çocuklu düğüm vardır?",
+    "o": [
+     "14",
+     "15",
+     "16",
+     "7"
+    ],
+    "e": "n₀ = n₂ + 1 ⇒ n₂ = 14.",
+    "c": 1
    }
   ],
   "fu": "Bir ikili ağacın yüksekliğini hesaplayan özyinelemeli fonksiyonu nasıl yazarsın?",
-  "fa": "height(null) = −1 (kenar sayısı tanımıyla); height(n) = 1 + max(height(n.sol), height(n.sağ)). Her düğüm bir kez ziyaret edildiği için O(n)."
+  "fa": "height(null) = −1 (kenar sayısı tanımıyla); height(n) = 1 + max(height(n.sol), height(n.sağ)). Her düğüm bir kez ziyaret edildiği için O(n).",
+  "mn": "Dolaşmalar kökün YERİNE göre adlanır: PREorder = Kök önce (K-S-S), INorder = Kök ortada (S-K-S), POSTorder = Kök sonda (S-S-K). Yaprak = 2 çocuklu + 1.",
+  "calc": [
+   {
+    "q": "Inorder: D B E A F C, Postorder: D E B F C A olan ikili ağacı kurun ve preorder dolaşmasını bulun.",
+    "s": [
+     "Postorder'ın sonu kök: A",
+     "Inorder'da A'nın solu {D, B, E}, sağı {F, C}",
+     "Sol alt ağaç postorder: D E B → kök B; solu D, sağı E",
+     "Sağ alt ağaç postorder: F C → kök C; inorder F C ⇒ F, C'nin sol çocuğu",
+     "Preorder (K-S-S): A B D E C F"
+    ],
+    "r": "Preorder = A B D E C F"
+   }
+  ]
  },
  {
   "id": "ak_ds7",
@@ -464,7 +728,8 @@
      "3",
      "5"
     ],
-    "e": "Her eleman sağ çocuk olur; ağaç dejenere bir zincire dönüşür."
+    "e": "Her eleman sağ çocuk olur; ağaç dejenere bir zincire dönüşür.",
+    "c": 1
    },
    {
     "q": "BST'de iki çocuklu bir düğüm silinirken yerine genellikle hangi düğüm konur?",
@@ -485,9 +750,44 @@
      "Level-order"
     ],
     "e": "Sol (küçükler) – kök – sağ (büyükler)."
+   },
+   {
+    "q": "Boş BST'ye sırasıyla 45, 25, 65, 15, 35, 55, 75, 30 eklenince 30'u bulmak için kaç karşılaştırma yapılır?",
+    "o": [
+     "4",
+     "3",
+     "5",
+     "2"
+    ],
+    "e": "45 → 25 → 35 → 30: 4 karşılaştırma.",
+    "c": 1
+   },
+   {
+    "q": "3 farklı anahtarla kaç farklı yapıda BST oluşturulabilir?",
+    "o": [
+     "5",
+     "6",
+     "3",
+     "9"
+    ],
+    "e": "Catalan sayısı C₃ = (1/4)·C(6,3) = 5.",
+    "c": 1
    }
   ],
-  "code": "Node* insert(Node* r, int k) {\n    if (!r) return newNode(k);\n    if (k < r->key) r->left  = insert(r->left, k);\n    else if (k > r->key) r->right = insert(r->right, k);\n    return r;\n}\nNode* removeKey(Node* r, int k) {\n    if (!r) return NULL;\n    if (k < r->key) r->left = removeKey(r->left, k);\n    else if (k > r->key) r->right = removeKey(r->right, k);\n    else {\n        if (!r->left)  { Node* t = r->right; free(r); return t; }\n        if (!r->right) { Node* t = r->left;  free(r); return t; }\n        Node* s = r->right; while (s->left) s = s->left;   // ardıl\n        r->key = s->key;\n        r->right = removeKey(r->right, s->key);\n    }\n    return r;\n}"
+  "code": "Node* insert(Node* r, int k) {\n    if (!r) return newNode(k);\n    if (k < r->key) r->left  = insert(r->left, k);\n    else if (k > r->key) r->right = insert(r->right, k);\n    return r;\n}\nNode* removeKey(Node* r, int k) {\n    if (!r) return NULL;\n    if (k < r->key) r->left = removeKey(r->left, k);\n    else if (k > r->key) r->right = removeKey(r->right, k);\n    else {\n        if (!r->left)  { Node* t = r->right; free(r); return t; }\n        if (!r->right) { Node* t = r->left;  free(r); return t; }\n        Node* s = r->right; while (s->left) s = s->left;   // ardıl\n        r->key = s->key;\n        r->right = removeKey(r->right, s->key);\n    }\n    return r;\n}",
+  "mn": "BST kuralı: 'Küçük sola, büyük sağa'. Inorder = sıralı liste. Silmede 2 çocuk varsa: yerine SAĞIN EN SOLU (ardıl) gelir. Sıralı ekleme = çubuk ağaç (O(n)).",
+  "calc": [
+   {
+    "q": "Boş BST'ye 50, 30, 70, 20, 40, 60, 80 ekleniyor. 40'ı aramak kaç karşılaştırma alır? Sonra 50 silinince kök ne olur?",
+    "s": [
+     "Ağaç: kök 50; sol 30 (20, 40); sağ 70 (60, 80) → dengeli, yükseklik 2",
+     "40 arama: 50 (sol) → 30 (sağ) → 40 ✓ → 3 karşılaştırma",
+     "50 silme: 2 çocuklu → inorder ardılı = sağ alt ağacın en küçüğü = 60",
+     "60 köke taşınır; 70'in sol çocuğu boşalır"
+    ],
+    "r": "40 için 3 karşılaştırma; yeni kök 60"
+   }
+  ]
  },
  {
   "id": "ak_ds8",
@@ -527,7 +827,8 @@
      "Sol-sağ rotasyon, kök 30",
      "Rotasyon gerekmez, kök 10"
     ],
-    "e": "10'un BF'si −2, ekleme sağın sağına: RR durumu, 10 etrafında sol rotasyon."
+    "e": "10'un BF'si −2, ekleme sağın sağına: RR durumu, 10 etrafında sol rotasyon.",
+    "c": 1
    },
    {
     "q": "Bir düğümün sol çocuğunun sağ alt ağacına ekleme sonucu oluşan dengesizlik nasıl giderilir?",
@@ -548,6 +849,43 @@
      "Yükseklik O(log n)'dir"
     ],
     "e": "Art arda iki kırmızı düğüm bulunamaz."
+   },
+   {
+    "q": "Yüksekliği 4 olan (tek düğümlü ağaç yüksekliği 0) bir AVL ağacında en az kaç düğüm bulunur?",
+    "o": [
+     "12",
+     "7",
+     "15",
+     "20"
+    ],
+    "e": "N(h) = N(h−1) + N(h−2) + 1; N(0)=1, N(1)=2, N(2)=4, N(3)=7, N(4)=12.",
+    "c": 1
+   },
+   {
+    "q": "Boş AVL ağacına 50, 20, 30 eklenince hangi rotasyon yapılır ve kök ne olur?",
+    "o": [
+     "LR (çift) rotasyon, kök 30",
+     "LL (tek) rotasyon, kök 20",
+     "RR rotasyon, kök 50",
+     "Rotasyon gerekmez, kök 50"
+    ],
+    "e": "50 → sol 20 → sağ 30: zikzak (LR). 20'de sol, 50'de sağ rotasyon ⇒ 30 (20, 50).",
+    "c": 1
+   }
+  ],
+  "mn": "Denge faktörü = sol yükseklik − sağ yükseklik ∈ {−1, 0, 1}. Düz çizgi (LL/RR) → TEK dönüş; zikzak (LR/RL) → ÇİFT dönüş (önce düzelt, sonra döndür).",
+  "calc": [
+   {
+    "q": "Boş AVL ağacına sırasıyla 10, 20, 30, 40, 50, 25 ekleniyor. Her rotasyonu ve son ağacı bulun.",
+    "s": [
+     "10, 20, 30: 10'da bf = −2, düz sağ (RR) → sol rotasyon → kök 20 (10, 30)",
+     "40: 30'un sağına, denge bozulmaz",
+     "50: 30'da bf = −2, RR → 30'da sol rotasyon → 20 (10, 40 (30, 50))",
+     "25: 20 → 40 → 30 → 30'un soluna; 20'de bf = 1 − 3 = −2",
+     "Yol sağ-sol (RL) zikzak → önce 40'ta sağ, sonra 20'de sol rotasyon",
+     "Kök 30: sol 20 (10, 25), sağ 40 (–, 50)"
+    ],
+    "r": "Kök 30; sol alt ağaç 20 (10, 25); sağ alt ağaç 40 (sağ çocuk 50)"
    }
   ]
  },
@@ -609,7 +947,44 @@
      "5",
      "4"
     ],
-    "e": "⌈m/2⌉ = ⌈5/2⌉ = 3."
+    "e": "⌈m/2⌉ = ⌈5/2⌉ = 3.",
+    "c": 1
+   },
+   {
+    "q": "Derecesi m = 100 olan bir B-ağacında kök dahil 3 seviye varsa en fazla kaç anahtar saklanabilir?",
+    "o": [
+     "999.999",
+     "1.000.000",
+     "30.000",
+     "297"
+    ],
+    "e": "Düğüm sayısı 1 + 100 + 10.000 = 10.101; her düğümde 99 anahtar ⇒ 10.101 · 99 = 999.999 = m³ − 1.",
+    "c": 1
+   },
+   {
+    "q": "Derecesi 7 olan bir B-ağacında kök dışındaki bir düğümde en az kaç anahtar bulunur?",
+    "o": [
+     "3",
+     "4",
+     "6",
+     "2"
+    ],
+    "e": "En az ⌈7/2⌉ = 4 çocuk ⇒ 4 − 1 = 3 anahtar.",
+    "c": 1
+   }
+  ],
+  "mn": "B-ağacı = apartman: her kat (düğüm) bir disk sayfası, katta çok daire (anahtar). Taşan düğüm ortancayı yukarı yollar ⇒ ağaç YUKARI büyür, tüm yapraklar hep aynı katta.",
+  "calc": [
+   {
+    "q": "Derecesi m = 3 olan B-ağacına (düğümde en fazla 2 anahtar) sırasıyla 10, 20, 30, 40, 50, 60, 70 ekleniyor. Son ağacı bulun.",
+    "s": [
+     "10, 20 → [10 | 20]",
+     "30 → [10, 20, 30] taşar → ortanca 20 yukarı: kök [20], yapraklar [10] [30]",
+     "40 → [30 | 40]; 50 → [30, 40, 50] taşar → 40 yukarı: kök [20 | 40], yapraklar [10] [30] [50]",
+     "60 → [50 | 60]; 70 → [50, 60, 70] taşar → 60 yukarı: kök [20, 40, 60] taşar",
+     "Kök bölünür → 40 yeni kök: [40]; iç düğümler [20] [60]; yapraklar [10] [30] [50] [70]"
+    ],
+    "r": "3 seviye: kök 40 → (20, 60) → (10, 30, 50, 70)"
    }
   ]
  },
@@ -651,7 +1026,8 @@
      "2",
      "6"
     ],
-    "e": "⌊(7 − 1)/2⌋ = 3."
+    "e": "⌊(7 − 1)/2⌋ = 3.",
+    "c": 1
    },
    {
     "q": "n elemanlı sırasız bir diziden aşağıdan yukarıya heapify ile heap oluşturmanın zaman karmaşıklığı nedir?",
@@ -671,7 +1047,45 @@
      "[80, 60, 70, 40, 50]",
      "[60, 70, 80, 40, 50]"
     ],
-    "e": "60 köke gelir; büyük çocuk 80 ile yer değiştirir; 60'ın çocuğu yok (indeks 2'nin çocukları 5,6 boyut dışında)."
+    "e": "60 köke gelir; büyük çocuk 80 ile yer değiştirir; 60'ın çocuğu yok (indeks 2'nin çocukları 5,6 boyut dışında).",
+    "c": 1
+   },
+   {
+    "q": "Min-heap [2, 5, 8, 9, 10, 12]'ye 1 eklenince dizi ne olur?",
+    "o": [
+     "[1, 5, 2, 9, 10, 12, 8]",
+     "[1, 2, 5, 8, 9, 10, 12]",
+     "[2, 5, 8, 9, 10, 12, 1]",
+     "[1, 5, 8, 9, 10, 12, 2]"
+    ],
+    "e": "1 indeks 6'ya; ebeveyn 2 (8) ile takas; ebeveyn 0 (2) ile takas.",
+    "c": 1
+   },
+   {
+    "q": "1 tabanlı dizi ile gösterilen heap'te indeks 9'daki düğümün çocukları hangi indekslerdedir?",
+    "o": [
+     "18 ve 19",
+     "19 ve 20",
+     "17 ve 18",
+     "4 ve 5"
+    ],
+    "e": "1 tabanlı: çocuklar 2i ve 2i + 1; ebeveyn ⌊i/2⌋.",
+    "c": 1
+   }
+  ],
+  "mn": "Heap dizisi (0 tabanlı) = aile ağacı adresi: çocuklar 2i+1 ve 2i+2, ebeveyn ⌊(i−1)/2⌋. Max-heap: 'baba çocuğundan büyük'. Ekle → yukarı yüzdür; sil → sonu köke koy, aşağı batır.",
+  "calc": [
+   {
+    "q": "A = [4, 1, 3, 2, 16, 9, 10, 14, 8, 7] dizisinden aşağıdan yukarı (Floyd) max-heap oluşturun.",
+    "s": [
+     "Son iç düğüm: ⌊n/2⌋ − 1 = 4 → i = 4, 3, 2, 1, 0 için heapify",
+     "i=4 (16): çocuk 7 → değişmez",
+     "i=3 (2): çocuklar 14, 8 → 14 ile takas → [4,1,3,14,16,9,10,2,8,7]",
+     "i=2 (3): çocuklar 9, 10 → 10 ile takas → [4,1,10,14,16,9,3,2,8,7]",
+     "i=1 (1): çocuklar 14, 16 → 16 ile takas, sonra 7 ile → [4,16,10,14,7,9,3,2,8,1]",
+     "i=0 (4): 16 ile, sonra 14 ile, sonra 8 ile takas → [16,14,10,8,7,9,3,2,4,1]"
+    ],
+    "r": "[16, 14, 10, 8, 7, 9, 3, 2, 4, 1] — toplam maliyet O(n)"
    }
   ]
  },
@@ -719,7 +1133,8 @@
      "4",
      "6"
     ],
-    "e": "12 → 2, 22 → 3, 32 → 4; 13 → 3 dolu, 4 dolu → 5. Birincil kümelenmeye iyi bir örnek."
+    "e": "12 → 2, 22 → 3, 32 → 4; 13 → 3 dolu, 4 dolu → 5. Birincil kümelenmeye iyi bir örnek.",
+    "c": 1
    },
    {
     "q": "Açık adreslemede bir anahtar silinirken göz neden doğrudan 'boş' yapılmaz?",
@@ -740,6 +1155,54 @@
      "Yük faktörünün 1'i aşması"
     ],
     "e": "Dolu gözler art arda blok oluşturur, bloğa düşen her anahtar bloğu büyütür."
+   },
+   {
+    "q": "m = 7, h(k) = k mod 7, karesel sondalama h(k, i) = (h(k) + i²) mod 7. Sırasıyla 10, 17, 24 eklenince 24 hangi göze yerleşir?",
+    "o": [
+     "0",
+     "5",
+     "4",
+     "3"
+    ],
+    "e": "10 → 3; 17 → 3 dolu, 3+1 = 4; 24 → 3, 4 dolu, 3+4 = 7 mod 7 = 0.",
+    "c": 1
+   },
+   {
+    "q": "Açık adreslemeli hash tablosunda yük faktörü α = 0,75 ise başarısız aramada beklenen sonda sayısı yaklaşık kaçtır?",
+    "o": [
+     "4",
+     "1,33",
+     "2",
+     "0,75"
+    ],
+    "e": "1 / (1 − α) = 1 / 0,25 = 4.",
+    "c": 1
+   }
+  ],
+  "mn": "Hash = postane: adres (h(k)) çakışırsa ya aynı kutuya üst üste koy (zincirleme) ya da sıradaki boş kutuyu ara (açık adresleme). Doğrusal → 'yığılma' (kümelenme), çift hash → en dağınık.",
+  "calc": [
+   {
+    "q": "m = 11, h(k) = k mod 11, doğrusal sondalama. Sırasıyla 22, 1, 13, 11, 24, 33 ekleniyor. Tablo ve her anahtarın sonda sayısı nedir?",
+    "s": [
+     "22 mod 11 = 0 → göz 0 (1 sonda)",
+     "1 → göz 1 (1)",
+     "13 mod 11 = 2 → göz 2 (1)",
+     "11 mod 11 = 0 dolu → 1, 2 dolu → göz 3 (4 sonda)",
+     "24 mod 11 = 2 dolu → 3 dolu → göz 4 (3 sonda)",
+     "33 mod 11 = 0 → 0, 1, 2, 3, 4 dolu → göz 5 (6 sonda)",
+     "Yük faktörü α = 6/11 ≈ 0,55; birincil kümelenme 0–5'te"
+    ],
+    "r": "[22, 1, 13, 11, 24, 33, –, –, –, –, –]; toplam 16 sonda"
+   },
+   {
+    "q": "Aynı anahtarlar çift hash ile: h₁(k) = k mod 11, h₂(k) = 7 − (k mod 7), göz = (h₁ + i·h₂) mod 11.",
+    "s": [
+     "22 → 0; 1 → 1; 13 → 2",
+     "11: h₁ = 0 dolu, h₂ = 7 − 4 = 3 → göz 3",
+     "24: h₁ = 2 dolu, h₂ = 7 − 3 = 4 → göz 6",
+     "33: h₁ = 0 dolu, h₂ = 7 − 5 = 2 → 2 dolu → 4 boş → göz 4"
+    ],
+    "r": "[22, 1, 13, 11, 33, –, 24, –, –, –, –] — kümelenme azaldı"
    }
   ]
  },
@@ -783,7 +1246,8 @@
      "100",
      "10"
     ],
-    "e": "n(n−1)/2 = 10·9/2 = 45."
+    "e": "n(n−1)/2 = 10·9/2 = 45.",
+    "c": 1
    },
    {
     "q": "Bağlı yönsüz bir grafta Euler çevrimi bulunması için gerek ve yeter koşul nedir?",
@@ -804,6 +1268,42 @@
      "İki boyutlu dizi"
     ],
     "e": "Komşuluk listesi O(V + E) yer kaplar."
+   },
+   {
+    "q": "5 düğümlü yönlü tam (complete) grafta kaç kenar vardır?",
+    "o": [
+     "20",
+     "10",
+     "25",
+     "15"
+    ],
+    "e": "Her sıralı çift için bir kenar: n(n−1) = 5·4 = 20.",
+    "c": 1
+   },
+   {
+    "q": "Düğüm dereceleri 3, 3, 3, 3, 2, 2 olan yönsüz bağlı bir graf için hangisi doğrudur?",
+    "o": [
+     "8 kenar vardır; Euler yolu yoktur (4 tek dereceli düğüm)",
+     "8 kenar vardır; Euler çevrimi vardır",
+     "16 kenar vardır",
+     "Böyle bir graf olamaz"
+    ],
+    "e": "Toplam 16 ⇒ 8 kenar. Euler yolu için tek dereceli düğüm sayısı 0 veya 2 olmalı; burada 4.",
+    "c": 1
+   }
+  ],
+  "mn": "El sıkışma lemması: dereceler toplamı = 2 × kenar (her el sıkışmada iki el var). Yönsüz tam graf n(n−1)/2, yönlü tam graf n(n−1). Seyrek → liste, yoğun → matris.",
+  "calc": [
+   {
+    "q": "Yönsüz bir grafta düğüm dereceleri 3, 3, 2, 2, 2, 4 ise kaç kenar vardır? Komşuluk matrisi ve listesi kaç giriş tutar?",
+    "s": [
+     "Dereceler toplamı = 3+3+2+2+2+4 = 16",
+     "El sıkışma: 2E = 16 ⇒ E = 8",
+     "Matris: V² = 6² = 36 hücre (16'sı 1)",
+     "Liste: V baş + 2E = 6 + 16 = 22 giriş",
+     "Bu graf için liste daha az yer kaplar"
+    ],
+    "r": "E = 8; matris 36 hücre, liste 22 giriş"
    }
   ]
  },
@@ -856,6 +1356,53 @@
      "Eleman silmeyi doğrudan destekler"
     ],
     "e": "Bit dizisinde tüm bitler 1 ise 'muhtemelen var' der; bir bit 0 ise kesinlikle yoktur."
+   },
+   {
+    "q": "6 × 6 matriste 8 sıfırdan farklı eleman var. Başlık satırı dahil üçlü gösterim kaç sayı tutar?",
+    "o": [
+     "27",
+     "36",
+     "24",
+     "18"
+    ],
+    "e": "(8 + 1) · 3 = 27 < 36.",
+    "c": 1
+   },
+   {
+    "q": "0–7 elemanlarında union(0,1), union(2,3), union(4,5), union(1,3), union(0,2) sonrasında kaç ayrık küme vardır?",
+    "o": [
+     "4",
+     "3",
+     "5",
+     "2"
+    ],
+    "e": "4 başarılı birleştirme (union(0,2) zaten aynı kümede, etkisiz): 8 − 4 = 4 ⇒ {0,1,2,3}, {4,5}, {6}, {7}.",
+    "c": 1
+   }
+  ],
+  "mn": "Union-Find = kulüpler: find = 'kulüp başkanın kim?', union = 'iki kulübü birleştir, küçük olan büyüğe katılsın'. Yol sıkıştırma: herkes başkanın numarasını doğrudan kaydeder.",
+  "calc": [
+   {
+    "q": "0–5 elemanları ayrı kümelerde. union(0,1), union(2,3), union(1,3), union(4,5) yapılıyor (rank ile birleştirme). Kaç küme kalır, find(0) = find(2) mi?",
+    "s": [
+     "Başlangıç: 6 küme {0} {1} {2} {3} {4} {5}",
+     "union(0,1) → {0,1}: 5 küme",
+     "union(2,3) → {2,3}: 4 küme",
+     "union(1,3) → find(1) ≠ find(3) → {0,1,2,3}: 3 küme",
+     "union(4,5) → {4,5}: 2 küme",
+     "find(0) ve find(2) aynı kökü verir → aynı kümede"
+    ],
+    "r": "2 küme: {0,1,2,3} ve {4,5}; find(0) = find(2) ✓"
+   },
+   {
+    "q": "100 × 100 boyutlu matriste 300 sıfırdan farklı eleman var. Üçlü (satır, sütun, değer) gösterim kaç sayı tutar?",
+    "s": [
+     "Normal: 100 · 100 = 10.000 sayı",
+     "Üçlü: her eleman 3 sayı → 300 · 3 = 900",
+     "+ başlık satırı (satır sayısı, sütun sayısı, eleman sayısı) = 3",
+     "Toplam 903 sayı ⇒ %91 tasarruf"
+    ],
+    "r": "903 sayı (10.000 yerine)"
    }
   ]
  }

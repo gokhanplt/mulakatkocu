@@ -5,7 +5,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Çoktan seçmeli soru. JSON'da ilk şık her zaman doğrudur; ekranda karıştırılır. */
-data class Mcq(val q: String, val options: List<String>, val explain: String)
+data class Mcq(val q: String, val options: List<String>, val explain: String, val calc: Boolean = false)
+
+/** Çözümlü hesap sorusu: soru, adımlar, sonuç. */
+data class CalcEx(val q: String, val steps: List<String>, val result: String)
 
 data class Question(
     val id: String,
@@ -30,6 +33,10 @@ data class Question(
     val track: String = "ozel",
     /** Konu anlatımı ekranındaki kısa konu başlığı. */
     val title: String? = null,
+    /** Akılda kalıcı kısa kodlama / benzetme. */
+    val mn: String? = null,
+    /** Adım adım çözümlü hesap soruları. */
+    val calc: List<CalcEx> = emptyList(),
 )
 
 private fun JSONArray?.strings(): List<String> =
@@ -52,11 +59,18 @@ private fun parseQuestion(o: JSONObject, defaultTrack: String): Question {
         life = o.optString("life").ifBlank { null },
         mcq = (0 until mcqArr.length()).map { i ->
             val m = mcqArr.getJSONObject(i)
-            Mcq(m.getString("q"), m.getJSONArray("o").strings(), m.optString("e"))
+            Mcq(m.getString("q"), m.getJSONArray("o").strings(), m.optString("e"), m.optInt("c", 0) == 1)
         },
         level = o.optString("level", "mid"),
         track = o.optString("track", defaultTrack),
         title = o.optString("t").ifBlank { null },
+        mn = o.optString("mn").ifBlank { null },
+        calc = o.optJSONArray("calc").let { arr ->
+            if (arr == null) emptyList() else (0 until arr.length()).map { i ->
+                val c = arr.getJSONObject(i)
+                CalcEx(c.getString("q"), c.getJSONArray("s").strings(), c.optString("r"))
+            }
+        },
         story = o.optJSONArray("story").let { arr ->
             if (arr == null) emptyList() else (0 until arr.length()).map { i ->
                 val sc = arr.getJSONObject(i)
