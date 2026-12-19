@@ -1,0 +1,1103 @@
+[
+ {
+  "id": "ak_hc1",
+  "cat": "Veri Yapıları",
+  "t": "Heap hesapları: ekleme, silme, build-heap",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Bir min-heap/max-heap'e eleman ekleme ve kökü silme işlemleri adım adım nasıl yapılır? Dizi gösteriminde ebeveyn/çocuk indisleri nasıl hesaplanır? Build-heap neden O(n)'dir?",
+  "a": "Heap, tam (complete) ikili ağaçtır ve dizide boşluksuz saklanır. 0 tabanlı dizide i. düğümün sol çocuğu 2i+1, sağ çocuğu 2i+2, ebeveyni ⌊(i−1)/2⌋'dir. 1 tabanlı dizide sol 2i, sağ 2i+1, ebeveyn ⌊i/2⌋. Sınavda ilk iş hangi tabanın kullanıldığını yazmaktır.\n\nEkleme (insert, sift-up): Yeni eleman dizinin sonuna (ağacın en alt-en sol boş yerine) konur. Sonra ebeveyniyle karşılaştırılır; max-heap'te ebeveynden büyükse, min-heap'te küçükse yer değiştirilir. Bu, heap özelliği sağlanana veya köke varılana kadar sürer. En fazla yükseklik kadar takas: O(log n).\n\nKökü silme (extract, sift-down): Kök çıkarılır, dizinin son elemanı köke taşınır, dizi boyu bir azalır. Kök, çocuklarından max-heap'te büyük olanıyla (min-heap'te küçük olanıyla) karşılaştırılır ve gerekirse takas edilir; yaprak olana veya özellik sağlanana kadar devam eder. O(log n). Sık hata: iki çocuktan rastgele birini seçmek; hep uygun olanı (max'ta büyük) seçmelisin, yoksa özellik bozulur.\n\nBuild-heap (Floyd): Diziyi olduğu gibi alıp son iç düğümden (0 tabanlıda ⌊n/2⌋−1) köke doğru her düğüme sift-down uygulanır. Yaprakların çoğu hiç hareket etmez; h yüksekliğindeki düğüm sayısı ≈ n/2^(h+1), toplam iş Σ h·n/2^(h+1) = O(n). Tek tek n ekleme yapmak ise O(n log n)'dir.\n\nHeapsort: build-heap O(n) + n kez extract O(n log n) = O(n log n), yerinde, kararsız (unstable). Max-heap ile artan sıralama elde edilir.\n\nYükseklik: n düğümlü heap'in yüksekliği ⌊log₂ n⌋. Yapraklar 0 tabanlıda ⌊n/2⌋ … n−1 indislerindedir.",
+  "points": [
+   "0 tabanlı: sol 2i+1, sağ 2i+2, ebeveyn ⌊(i−1)/2⌋",
+   "Ekleme: sona koy, yukarı taşı (sift-up), O(log n)",
+   "Silme: son elemanı köke al, aşağı it, uygun çocukla takas",
+   "Build-heap son iç düğümden geriye sift-down: O(n)",
+   "Heapsort O(n log n), yerinde, kararsız",
+   "Yükseklik ⌊log₂ n⌋"
+  ],
+  "kw": [
+   "heap",
+   "yığın ağacı",
+   "min-heap",
+   "max-heap",
+   "heapify",
+   "sift-up",
+   "sift-down",
+   "build-heap",
+   "heapsort",
+   "öncelik kuyruğu",
+   "priority queue",
+   "heap hesaplama"
+  ],
+  "life": "Şirketteki terfi sistemi: yeni çalışan en alttan girer, kendinden kıdemsiz müdürünü geçtikçe bir üst kata çıkar (sift-up). Genel müdür emekli olunca en alttaki kişi geçici olarak koltuğa oturur, ama yetkin alt kademeyle yer değiştire değiştire uygun kata iner (sift-down).",
+  "mn": "EKLE: sona koy → yukarı. SİL: sonu başa al → aşağı (büyük çocukla).",
+  "calc": [
+   {
+    "q": "Boş max-heap'e sırasıyla 10, 20, 15, 30, 40 ekleyin. Son dizi nedir?",
+    "s": [
+     "10 ekle: [10]",
+     "20 ekle: [10,20]; 20 > 10 → takas: [20,10]",
+     "15 ekle: [20,10,15]; ebeveyn 20 > 15, takas yok",
+     "30 ekle: indis 3, ebeveyn indis 1 (10); 30>10 takas → [20,30,15,10]; ebeveyn indis 0 (20); 30>20 takas → [30,20,15,10]",
+     "40 ekle: indis 4, ebeveyn indis 1 (20); takas → [30,40,15,10,20]; ebeveyn 30; takas → [40,30,15,10,20]"
+    ],
+    "r": "[40, 30, 15, 10, 20]"
+   },
+   {
+    "q": "Max-heap [40, 30, 15, 10, 20] üzerinde bir kez extract-max yapın.",
+    "s": [
+     "40 çıkarılır; son eleman 20 köke gelir: [20,30,15,10]",
+     "20'nin çocukları 30 ve 15; büyük olan 30 → takas: [30,20,15,10]",
+     "20'nin çocuğu indis 3: 10; 20 > 10, dur"
+    ],
+    "r": "Çıkan 40; yeni heap [30, 20, 15, 10]"
+   },
+   {
+    "q": "[4, 10, 3, 5, 1] dizisinden build-heap ile max-heap oluşturun (0 tabanlı).",
+    "s": [
+     "n=5, son iç düğüm ⌊5/2⌋−1 = 1",
+     "i=1 (10): çocuklar 5, 1; 10 büyük, değişmez",
+     "i=0 (4): çocuklar 10, 3; büyük 10 → takas: [10,4,3,5,1]",
+     "4 indis 1'e indi: çocuklar 5, 1; 5 büyük → takas: [10,5,3,4,1]"
+    ],
+    "r": "[10, 5, 3, 4, 1]"
+   },
+   {
+    "q": "1 tabanlı heap dizisinde 13. elemanın ebeveyni ve çocukları hangi indislerdedir?",
+    "s": [
+     "Ebeveyn ⌊13/2⌋ = 6",
+     "Sol çocuk 2·13 = 26",
+     "Sağ çocuk 2·13+1 = 27"
+    ],
+    "r": "Ebeveyn 6, çocuklar 26 ve 27"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "0 tabanlı heap dizisinde indis 7'deki düğümün ebeveyninin indisi kaçtır?",
+    "o": [
+     "3",
+     "4",
+     "2",
+     "6"
+    ],
+    "e": "⌊(7−1)/2⌋ = 3.",
+    "c": 1
+   },
+   {
+    "q": "n elemanlı diziden Floyd yöntemiyle heap oluşturmanın zaman karmaşıklığı nedir?",
+    "o": [
+     "O(n)",
+     "O(n log n)",
+     "O(log n)",
+     "O(n²)"
+    ],
+    "e": "Düğümlerin çoğu alçak seviyede olduğu için toplam iş doğrusal kalır.",
+    "c": 1
+   },
+   {
+    "q": "Max-heap [50, 30, 40, 10, 20] dizisine 45 eklenince son dizi hangisidir?",
+    "o": [
+     "[50, 30, 45, 10, 20, 40]",
+     "[50, 45, 40, 10, 20, 30]",
+     "[45, 30, 50, 10, 20, 40]",
+     "[50, 30, 40, 10, 20, 45]"
+    ],
+    "e": "45 indis 5'e konur, ebeveyni indis 2 (40): 45>40 takas; ebeveyni 50 > 45, dur.",
+    "c": 1
+   },
+   {
+    "q": "31 düğümlü bir heap'in yüksekliği kaçtır (kök seviye 0)?",
+    "o": [
+     "4",
+     "5",
+     "3",
+     "31"
+    ],
+    "e": "⌊log₂ 31⌋ = 4.",
+    "c": 1
+   }
+  ],
+  "fu": "Heapsort neden kararsızdır?",
+  "fa": "Kökü sona taşıyan takaslar eşit anahtarların göreli sırasını bozabilir; örn. [5a, 5b, 3] max-heap'inde 5a sona gider, 5b önce kalır."
+ },
+ {
+  "id": "ak_hc2",
+  "cat": "Veri Yapıları",
+  "t": "Hash tablosu hesapları: probing ve yük faktörü",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "h(k) = k mod m ile bir hash tablosuna anahtarlar doğrusal sondalama, karesel sondalama, çift hash ve zincirleme ile nasıl yerleştirilir? Yük faktörü ve ortalama arama maliyeti nasıl hesaplanır?",
+  "a": "Hash fonksiyonu anahtarı tablo indisine çevirir; en yaygını bölme yöntemi h(k) = k mod m. m'nin asal ve 2'nin kuvvetlerinden uzak seçilmesi dağılımı iyileştirir.\n\nÇakışma çözümleri (açık adresleme, i = 0,1,2,… deneme sayısı):\nDoğrusal sondalama (linear probing): h(k,i) = (h(k) + i) mod m. Basit ama birincil kümelenme (primary clustering) oluşur.\nKaresel sondalama (quadratic): h(k,i) = (h(k) + i²) mod m (bazı kitaplarda c₁i + c₂i²). Birincil kümelenmeyi azaltır, ikincil kümelenme kalır; m asal ve α ≤ 0,5 ise boş yer bulma garanti.\nÇift hash (double hashing): h(k,i) = (h₁(k) + i·h₂(k)) mod m, h₂(k) asla 0 olmamalı; tipik h₂(k) = R − (k mod R), R < m asal. Kümelenme en az.\nZincirleme (separate chaining): her hücre bir bağlı liste tutar; çakışan eleman listeye eklenir.\n\nYük faktörü α = n/m (eleman sayısı / tablo boyu). Zincirlemede α > 1 olabilir; açık adreslemede α ≤ 1 zorunlu. Ortalama deneme (düzgün hash varsayımı): zincirlemede başarısız arama 1+α, başarılı ≈ 1+α/2. Doğrusal sondalamada (Knuth) başarılı ≈ ½(1 + 1/(1−α)), başarısız ≈ ½(1 + 1/(1−α)²). α = 0,5 için başarılı 1,5, başarısız 2,5 deneme.\n\nAçık adreslemede silme: hücre doğrudan boşaltılmaz, 'silindi' (tombstone) işareti konur; yoksa arama zinciri kopar ve sonraki anahtarlar bulunamaz.\n\nSınav ipuçları: her adımda i'yi ve hesaplanan indisi yaz; mod alırken taşmayı (wrap-around) unutma; karesel sondalamada i² ekleneceğini (i değil) karıştırma; yeniden boyutlandırmada (rehash) tüm anahtarlar yeni m ile tekrar hesaplanır.",
+  "points": [
+   "h(k)=k mod m; m asal seçilir",
+   "Doğrusal: +i, birincil kümelenme",
+   "Karesel: +i², ikincil kümelenme",
+   "Çift hash: +i·h₂(k), h₂≠0",
+   "α = n/m; zincirlemede başarısız arama 1+α",
+   "Silmede tombstone kullan"
+  ],
+  "kw": [
+   "hash",
+   "hash tablosu",
+   "hash map",
+   "hashmap",
+   "linear probing",
+   "doğrusal sondalama",
+   "quadratic probing",
+   "karesel sondalama",
+   "double hashing",
+   "çift hash",
+   "zincirleme",
+   "chaining",
+   "yük faktörü",
+   "load factor",
+   "tombstone",
+   "hash hesaplama"
+  ],
+  "life": "Sinema salonunda biletinde 5 numaralı koltuk yazıyor ama dolu: doğrusal sondalama yanındaki koltuğa, karesel sondalama 1, 4, 9 koltuk ötesine bakmaktır. Zincirleme ise aynı koltuğa ek tabure koymaktır.",
+  "mn": "Doğrusal +1, karesel +i², çift +i·h₂; silince mezar taşı (tombstone) bırak.",
+  "calc": [
+   {
+    "q": "m=10, h(k)=k mod 10, doğrusal sondalama. Sırayla 23, 43, 13, 27, 37 ekleyin.",
+    "s": [
+     "23 → 3 boş → [3]=23",
+     "43 → 3 dolu; i=1: 4 boş → [4]=43",
+     "13 → 3 dolu, 4 dolu, 5 boş → [5]=13 (3 deneme)",
+     "27 → 7 boş → [7]=27",
+     "37 → 7 dolu; 8 boş → [8]=37"
+    ],
+    "r": "3:23, 4:43, 5:13, 7:27, 8:37"
+   },
+   {
+    "q": "m=7, h(k)=k mod 7, karesel sondalama (h+i²). Sırayla 10, 17, 24 ekleyin.",
+    "s": [
+     "10 mod 7 = 3 → [3]=10",
+     "17 mod 7 = 3 dolu; i=1: 3+1=4 boş → [4]=17",
+     "24 mod 7 = 3 dolu; i=1: 4 dolu; i=2: 3+4=7 mod 7 = 0 boş → [0]=24"
+    ],
+    "r": "0:24, 3:10, 4:17"
+   },
+   {
+    "q": "m=11, h₁(k)=k mod 11, h₂(k)=7 − (k mod 7), çift hash. Sırayla 14, 25, 36 ekleyin.",
+    "s": [
+     "14 → 14 mod 11 = 3 → [3]=14",
+     "25 → 3 dolu; h₂ = 7 − 4 = 3; i=1: 3+3 = 6 → [6]=25",
+     "36 → 3 dolu; h₂ = 7 − 1 = 6; i=1: 3+6 = 9 boş → [9]=36"
+    ],
+    "r": "3:14, 6:25, 9:36"
+   },
+   {
+    "q": "Zincirlemeli 8 hücrelik tabloya 12 anahtar yerleşti. α ve başarısız aramada ortalama inceleme sayısı?",
+    "s": [
+     "α = n/m = 12/8 = 1,5",
+     "Başarısız arama ≈ 1 + α = 2,5"
+    ],
+    "r": "α = 1,5; ≈ 2,5 inceleme"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "m=13, h(k)=k mod 13, doğrusal sondalama; 18, 31, 44 sırayla eklenince 44 hangi indise yerleşir?",
+    "o": [
+     "7",
+     "5",
+     "6",
+     "8"
+    ],
+    "e": "Hepsi 5'e düşer: 18→5, 31→6, 44→7.",
+    "c": 1
+   },
+   {
+    "q": "Açık adresli tabloda bir anahtarı silerken hücreyi tamamen boşaltmak neden hatalıdır?",
+    "o": [
+     "Sonraki anahtarların arama zinciri kopar",
+     "Yük faktörü 1'i geçer",
+     "Hash fonksiyonu değişir",
+     "Tablo otomatik küçülür"
+    ],
+    "e": "Arama boş hücrede durur; arada boşluk oluşursa ötedeki anahtar bulunamaz, bu yüzden tombstone kullanılır.",
+    "c": 1
+   },
+   {
+    "q": "Doğrusal sondalamanın başlıca sorunu hangisidir?",
+    "o": [
+     "Birincil kümelenme",
+     "İkincil kümelenme",
+     "h₂(k)=0 olabilmesi",
+     "α>1 olabilmesi"
+    ],
+    "e": "Dolu hücreler ardışık bloklar oluşturur ve büyür.",
+    "c": 1
+   },
+   {
+    "q": "100 hücreli zincirlemeli tabloya 250 eleman konursa yük faktörü kaçtır?",
+    "o": [
+     "2,5",
+     "0,4",
+     "250",
+     "1"
+    ],
+    "e": "α = 250/100.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc3",
+  "cat": "Algoritmalar",
+  "t": "Sırt çantası (knapsack) problemi hesaplama",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "0/1 sırt çantası problemi dinamik programlama tablosuyla nasıl çözülür? Kesirli (fractional) sırt çantası açgözlü yöntemle nasıl çözülür? İkisi arasındaki fark nedir?",
+  "a": "Problem: kapasitesi W olan çantaya ağırlığı wᵢ, değeri vᵢ olan n eşyadan toplam değeri en büyük olacak şekilde yerleştirmek.\n\nKesirli sırt çantası (açgözlü): eşyalar bölünebilir. Her eşya için birim değer vᵢ/wᵢ hesaplanır, büyükten küçüğe sıralanır; sığdığı kadar tam alınır, son eşyanın sığan kesri alınır. Sıralama nedeniyle O(n log n). Açgözlü seçim burada optimaldir.\n\n0/1 sırt çantası (dinamik programlama): eşya ya tamamen alınır ya hiç alınmaz. Açgözlü yöntem optimal sonucu garanti etmez. Tablo: K[i][w] = ilk i eşya ve w kapasiteyle elde edilebilecek en büyük değer.\nK[0][w] = 0, K[i][0] = 0.\nwᵢ > w ise K[i][w] = K[i−1][w] (eşya sığmaz).\nAksi hâlde K[i][w] = max(K[i−1][w], vᵢ + K[i−1][w − wᵢ]) (almamak ya da almak).\nCevap K[n][W]. Zaman ve bellek O(n·W); tek boyutlu dizi kullanıp w'yi büyükten küçüğe dolaşarak bellek O(W)'ye iner. O(nW) polinom görünse de W'nin bit uzunluğuna göre üsteldir: sözde-polinom (pseudo-polynomial); problem NP-zordur.\n\nHangi eşyaların seçildiğini bulma (geri izleme): K[n][W]'den başla; K[i][w] ≠ K[i−1][w] ise i. eşya alınmıştır, w −= wᵢ; i'yi bir azalt.\n\nSınavda dikkat: tabloyu satır = eşya, sütun = kapasite olarak çiz; her hücrede 'üstteki' ile 'üstteki satırda w−wᵢ sütunu + vᵢ' karşılaştır. Sınırsız (unbounded) versiyonda aynı satıra bakılır: K[i][w−wᵢ] + vᵢ.",
+  "points": [
+   "Kesirli: vᵢ/wᵢ'ye göre sırala, açgözlü optimal",
+   "0/1: K[i][w] = max(K[i−1][w], vᵢ + K[i−1][w−wᵢ])",
+   "Sığmazsa üst hücreyi kopyala",
+   "O(nW), sözde-polinom, NP-zor",
+   "Geri izleme: değer değiştiyse eşya alındı",
+   "Sınırsızda aynı satıra bakılır"
+  ],
+  "kw": [
+   "sırt çantası",
+   "knapsack",
+   "0/1 knapsack",
+   "kesirli sırt çantası",
+   "fractional knapsack",
+   "dinamik programlama",
+   "açgözlü",
+   "greedy",
+   "DP tablosu",
+   "sözde polinom"
+  ],
+  "life": "Tatile valiz hazırlamak: un, şeker gibi bölünebilir şeyleri (kesirli) kilo başına değerine göre doldurursun; ama dizüstü bilgisayarı yarım alamazsın (0/1). Orada her kombinasyonu bir tabloya yazıp 'bunu alırsam geriye ne kadar yer kalır' diye düşünürsün.",
+  "mn": "Al ya da alma: max(üst, değer + üst[w−ağırlık]).",
+  "calc": [
+   {
+    "q": "W=5; eşyalar (w,v): A(1,1), B(2,6), C(3,10), D(5,16). 0/1 knapsack çözün.",
+    "s": [
+     "Satır A (w=1,v=1): w=1..5 → 1 1 1 1 1",
+     "Satır B (2,6): w=1:1, w=2:max(1,6)=6, w=3:max(1,6+1)=7, w=4:7, w=5:7",
+     "Satır C (3,10): w=1:1, w=2:6, w=3:max(7,10)=10, w=4:max(7,10+1)=11, w=5:max(7,10+6)=16",
+     "Satır D (5,16): w=1..4 aynı (1,6,10,11), w=5:max(16,16+0)=16",
+     "Geri izleme: K[4][5]=K[3][5]=16 → D alınmadı; K[3][5]=16≠K[2][5]=7 → C alındı, w=2; K[2][2]=6≠K[1][2]=1 → B alındı, w=0"
+    ],
+    "r": "En büyük değer 16: {B, C} (veya eşit değerli {D})"
+   },
+   {
+    "q": "W=50; (w,v): 1:(10,60), 2:(20,100), 3:(30,120). Kesirli knapsack.",
+    "s": [
+     "Birim değerler: 6, 5, 4 → sıra 1,2,3",
+     "1'i tamamen al: kapasite 40 kalır, değer 60",
+     "2'yi tamamen al: kapasite 20, değer 160",
+     "3'ün 20/30'unu al: 120·2/3 = 80"
+    ],
+    "r": "Toplam 240"
+   },
+   {
+    "q": "Aynı veriyle (W=50) 0/1 knapsack sonucu ve açgözlünün neden başarısız olduğu.",
+    "s": [
+     "Açgözlü (birim değer): 1 ve 2 → 30 kg, değer 160; 3 sığmaz",
+     "Alternatif {2,3}: 50 kg, değer 220",
+     "{1,3}: 40 kg, 180"
+    ],
+    "r": "Optimal 220 ({2,3}); açgözlü 160 bulur"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "0/1 sırt çantası DP çözümünün zaman karmaşıklığı nedir?",
+    "o": [
+     "O(nW)",
+     "O(n log n)",
+     "O(2ⁿ) her zaman",
+     "O(n²)"
+    ],
+    "e": "n×W boyutlu tablo, hücre başına O(1).",
+    "c": 1
+   },
+   {
+    "q": "Hangi sırt çantası türünde açgözlü (birim değer) yöntem optimal sonuç verir?",
+    "o": [
+     "Kesirli",
+     "0/1",
+     "Sınırlı adetli 0/1",
+     "Hiçbiri"
+    ],
+    "e": "Eşya bölünebildiğinde en yüksek birim değeri önce doldurmak optimaldir.",
+    "c": 1
+   },
+   {
+    "q": "K[i][w] hesaplanırken i. eşyanın ağırlığı w'den büyükse hücreye ne yazılır?",
+    "o": [
+     "K[i−1][w]",
+     "0",
+     "vᵢ",
+     "K[i][w−1]"
+    ],
+    "e": "Eşya sığmaz, bir önceki satırdaki değer aynen alınır.",
+    "c": 1
+   },
+   {
+    "q": "W=4; (w,v): (1,15), (3,20), (4,30). 0/1 knapsack en büyük değer?",
+    "o": [
+     "35",
+     "30",
+     "45",
+     "20"
+    ],
+    "e": "(1)+(3): 4 kg, 35 > 30.",
+    "c": 1
+   }
+  ],
+  "fu": "O(nW) neden polinom sayılmaz?",
+  "fa": "Girdi boyu W'nin değeri değil bit sayısıdır (log W). W = 2^b olduğundan O(n·2^b) üsteldir; buna sözde-polinom denir."
+ },
+ {
+  "id": "ak_hc4",
+  "cat": "Algoritmalar",
+  "t": "DP hesapları: LCS, para üstü, matris zinciri",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "En uzun ortak alt dizi (LCS), para üstü (coin change) ve matris zinciri çarpımı problemleri dinamik programlama tablosuyla nasıl hesaplanır?",
+  "a": "Dinamik programlamanın iki şartı vardır: optimal alt yapı (optimal çözüm alt problemlerin optimal çözümlerinden kurulur) ve örtüşen alt problemler. Yukarıdan aşağı (memoization) ya da aşağıdan yukarı (tablo/tabulation) uygulanır.\n\nLCS: c[i][j] = X'in ilk i, Y'nin ilk j karakterinin LCS uzunluğu. xᵢ = yⱼ ise c[i][j] = c[i−1][j−1] + 1 (çapraz); değilse max(c[i−1][j], c[i][j−1]) (üst veya sol). O(mn). Alt dizi (subsequence) ardışık olmak zorunda değildir; ardışık olan alt dizgi (substring) başka problemdir.\n\nPara üstü (en az madeni para): dp[0] = 0, dp[x] = min(dp[x − c] + 1) tüm c ≤ x için. O(n·tutar). Kaç farklı yolla verilir sorusunda dp[x] += dp[x − c], dış döngü paralar üzerinde olmalı (kombinasyon); dış döngü tutar olursa permütasyon sayılır. Açgözlü (en büyük para) yöntem {1,3,4} ve 6 için 4+1+1 = 3 para verir, optimal 3+3 = 2 paradır.\n\nMatris zinciri: Aᵢ boyutu p(i−1)×p(i). m[i][j] = min over k (m[i][k] + m[k+1][j] + p(i−1)·p(k)·p(j)), m[i][i] = 0. O(n³). İki matrisin (a×b)(b×c) çarpımı a·b·c skaler çarpım ister.\n\nEdit distance (Levenshtein): d[i][j] = eşitse d[i−1][j−1], değilse 1 + min(sil, ekle, değiştir).",
+  "points": [
+   "DP: optimal alt yapı + örtüşen alt problemler",
+   "LCS: eşitse çapraz+1, değilse max(üst, sol), O(mn)",
+   "Para üstü: dp[x]=min(dp[x−c]+1)",
+   "Kombinasyon sayımında dış döngü paralar",
+   "Matris zinciri: p(i−1)·p(k)·p(j) maliyet, O(n³)",
+   "(a×b)(b×c) çarpım a·b·c işlem"
+  ],
+  "kw": [
+   "dinamik programlama",
+   "LCS",
+   "en uzun ortak alt dizi",
+   "para üstü",
+   "coin change",
+   "matris zinciri",
+   "matrix chain",
+   "edit distance",
+   "levenshtein",
+   "memoization",
+   "tabulation"
+  ],
+  "life": "DP, okulda çözdüğün soruları deftere yazıp benzerini görünce defterden bakmak gibidir: aynı alt soruyu ikinci kez hesaplamazsın.",
+  "mn": "LCS: eşit → çapraz+1; farklı → büyük komşu.",
+  "calc": [
+   {
+    "q": "X = ABCB, Y = BDCAB için LCS uzunluğu.",
+    "s": [
+     "Satırlar A,B,C,B; sütunlar B,D,C,A,B",
+     "A satırı: 0 0 0 1 1",
+     "B satırı: 1 1 1 1 2",
+     "C satırı: 1 1 2 2 2",
+     "B satırı: 1 1 2 2 3"
+    ],
+    "r": "LCS uzunluğu 3 (ör. BCB)"
+   },
+   {
+    "q": "Paralar {1,3,4}, tutar 6: en az kaç para?",
+    "s": [
+     "dp[0]=0, dp[1]=1, dp[2]=2, dp[3]=1, dp[4]=1",
+     "dp[5]=min(dp[4]+1, dp[2]+1, dp[1]+1)=2",
+     "dp[6]=min(dp[5]+1, dp[3]+1, dp[2]+1)=2"
+    ],
+    "r": "2 para (3+3)"
+   },
+   {
+    "q": "A₁ 10×30, A₂ 30×5, A₃ 5×60. En iyi parantezleme?",
+    "s": [
+     "(A₁A₂)A₃: 10·30·5 + 10·5·60 = 1500 + 3000 = 4500",
+     "A₁(A₂A₃): 30·5·60 + 10·30·60 = 9000 + 18000 = 27000"
+    ],
+    "r": "(A₁A₂)A₃, 4500 çarpım"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "LCS tablosunda xᵢ = yⱼ ise c[i][j] neye eşittir?",
+    "o": [
+     "c[i−1][j−1] + 1",
+     "max(c[i−1][j], c[i][j−1])",
+     "c[i−1][j] + 1",
+     "0"
+    ],
+    "e": "Eşleşen karakter ortak diziye eklenir.",
+    "c": 1
+   },
+   {
+    "q": "10×20 ve 20×5 boyutlu iki matrisin çarpımı kaç skaler çarpım gerektirir?",
+    "o": [
+     "1000",
+     "200",
+     "4000",
+     "35"
+    ],
+    "e": "10·20·5 = 1000.",
+    "c": 1
+   },
+   {
+    "q": "Paralar {1,5,6,9}, tutar 11 için en az para sayısı?",
+    "o": [
+     "2",
+     "3",
+     "4",
+     "1"
+    ],
+    "e": "5+6 = 11; açgözlü 9+1+1 ile 3 verir.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc5",
+  "cat": "Veri Yapıları",
+  "t": "Ağaç dolaşma: preorder, inorder, postorder tuzakları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "Preorder, inorder, postorder ve seviye sıralı (level-order) dolaşmalar nasıl yapılır? Dolaşma dizilerinden ağaç nasıl yeniden kurulur ve nelere dikkat edilmelidir?",
+  "a": "Kök K, sol alt ağaç L, sağ alt ağaç R olmak üzere:\nPreorder (önce kök): K-L-R.\nInorder (kök ortada): L-K-R.\nPostorder (kök sonda): L-R-K.\nLevel-order: seviye seviye soldan sağa, kuyruk (queue) ile; diğer üçü özyineleme ya da yığın (stack) ile yapılır. Hepsi O(n) zaman; bellek özyinelemede O(h).\n\nDikkat edilmesi gerekenler:\n1) Kural her alt ağaca özyinelemeli uygulanır. Sık hata: kökten sonra sol çocuğu yazıp sol çocuğun kendi alt ağacını bitirmeden sağa geçmek.\n2) Tek çocuklu düğümde çocuğun SOL mu SAĞ mı olduğu önemlidir; inorder'da sonucu değiştirir. Çizimde bunu açıkça göster.\n3) BST'de inorder dolaşma anahtarları artan sırada verir; sınavda 'BST mi?' sorusunun en hızlı kontrolü budur. Azalan sıra için R-K-L.\n4) Preorder'ın ilk elemanı ve postorder'ın son elemanı her zaman köktür.\n5) Ağacı tek başına bir dolaşma belirlemez (BST hariç: BST'de preorder veya postorder tek başına yeter, çünkü inorder sıralı dizidir). Genel ikili ağaçta inorder + preorder veya inorder + postorder ağacı tek türlü belirler. Preorder + postorder belirlemez (tam/full ikili ağaç değilse), çünkü tek çocuğun sol mu sağ mı olduğu anlaşılamaz.\n6) Kurma yöntemi: preorder'dan kökü al, inorder'da bul; solundakiler sol alt ağaç, sağındakiler sağ alt ağaç. Preorder'da kökten sonraki 'sol alt ağaç boyu' kadar eleman sola, kalanı sağa aittir. Postorder ile aynı mantık, kök sondan alınır ve önce SAĞ alt ağaç kurulur.\n7) İfade ağaçlarında preorder prefix (Polonya), inorder infix (parantez gerekir), postorder postfix (ters Polonya) gösterimi verir.\n8) Postorder ağaç silme/boşaltma için, preorder ağaç kopyalama için tercih edilir.\n9) Yinelemeli inorder: sola gidebildiğin kadar yığına it, çek-yaz, sağa geç.\n\nHatırlatma: isimler kökün KONUMUNU söyler: pre = önce, in = arada, post = sonra. Sol her zaman sağdan önce gelir.",
+  "points": [
+   "Pre: K-L-R, In: L-K-R, Post: L-R-K",
+   "Kural her alt ağaca özyinelemeli uygulanır",
+   "BST inorder = artan sıra",
+   "Preorder ilk / postorder son = kök",
+   "Inorder + (pre veya post) ağacı tek belirler; pre + post belirlemez",
+   "İfade ağacı: pre=prefix, in=infix, post=postfix",
+   "Level-order kuyruk, diğerleri yığın"
+  ],
+  "kw": [
+   "preorder",
+   "inorder",
+   "postorder",
+   "level order",
+   "ağaç dolaşma",
+   "tree traversal",
+   "önce kök",
+   "kök ortada",
+   "kök sonda",
+   "ağaç kurma",
+   "ifade ağacı",
+   "prefix",
+   "postfix",
+   "BST inorder"
+  ],
+  "life": "Bir binayı gezmek: preorder kat görevlisinin önce kendi odasına sonra alt birimlere uğraması; inorder kütüphaneci gibi rafları soldan sağa sıralı okuması; postorder ise taşınmadır: önce tüm odalar boşaltılır, kat ancak en son boşaltılmış sayılır (önce çocuklar, sonra ebeveyn).",
+  "mn": "PRE önce kök, IN arada, POST sonda; sol hep sağdan önce.",
+  "calc": [
+   {
+    "q": "Ağaç: kök 1; 1'in sol 2, sağ 3; 2'nin sol 4, sağ 5; 3'ün sağ 6. Üç dolaşmayı yazın.",
+    "s": [
+     "Preorder: 1, 2, 4, 5, 3, 6",
+     "Inorder: 4, 2, 5, 1, 3, 6 (3'ün solu boş olduğu için 3 önce yazılır)",
+     "Postorder: 4, 5, 2, 6, 3, 1",
+     "Level-order: 1, 2, 3, 4, 5, 6"
+    ],
+    "r": "Pre 124536, In 425136, Post 452631"
+   },
+   {
+    "q": "Preorder: A B D E C F, Inorder: D B E A F C. Ağacı kurup postorder bulun.",
+    "s": [
+     "Kök A (preorder ilk). Inorder'da A'nın solu D B E, sağı F C",
+     "Sol alt ağaç preorder B D E → kök B; inorder D B E → sol D, sağ E",
+     "Sağ alt ağaç preorder C F → kök C; inorder F C → F, C'nin SOL çocuğu",
+     "Postorder: D E B F C A"
+    ],
+    "r": "Postorder: D E B F C A"
+   },
+   {
+    "q": "Postorder: 8 9 4 5 2 6 7 3 1, Inorder: 8 4 9 2 5 1 6 3 7. Preorder?",
+    "s": [
+     "Kök 1 (postorder son). Inorder solu 8 4 9 2 5, sağı 6 3 7",
+     "Sağ alt ağaç postorder 6 7 3 → kök 3, sol 6, sağ 7",
+     "Sol alt ağaç postorder 8 9 4 5 2 → kök 2; inorder 8 4 9 | 5 → sol kök 4 (8, 9 çocukları), sağ 5",
+     "Preorder: 1 2 4 8 9 5 3 6 7"
+    ],
+    "r": "1 2 4 8 9 5 3 6 7"
+   },
+   {
+    "q": "İfade ağacı: kök *, sol (+: a, b), sağ (−: c, d). Üç gösterimi yazın.",
+    "s": [
+     "Preorder → prefix: * + a b − c d",
+     "Inorder → infix: (a + b) * (c − d)  (parantez şart)",
+     "Postorder → postfix: a b + c d − *"
+    ],
+    "r": "* + a b − c d | (a+b)*(c−d) | a b + c d − *"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "Bir ikili arama ağacında hangi dolaşma anahtarları artan sırada verir?",
+    "o": [
+     "Inorder",
+     "Preorder",
+     "Postorder",
+     "Level-order"
+    ],
+    "e": "BST'de sol < kök < sağ olduğundan L-K-R sıralıdır.",
+    "c": 1
+   },
+   {
+    "q": "Genel bir ikili ağacı tek türlü belirlemek için hangi dolaşma çifti YETERSİZDİR?",
+    "o": [
+     "Preorder + postorder",
+     "Inorder + preorder",
+     "Inorder + postorder",
+     "Inorder + level-order"
+    ],
+    "e": "Tek çocuklu düğümde çocuğun sol mu sağ mı olduğu anlaşılamaz.",
+    "c": 1
+   },
+   {
+    "q": "Preorder'ı 50 30 20 40 70 60 80 olan BST'nin postorder dolaşması?",
+    "o": [
+     "20 40 30 60 80 70 50",
+     "20 30 40 50 60 70 80",
+     "50 30 70 20 40 60 80",
+     "40 20 30 80 60 70 50"
+    ],
+    "e": "Kök 50; sol {30,20,40}, sağ {70,60,80}; postorder L-R-K.",
+    "c": 1
+   },
+   {
+    "q": "Postfix 'a b c * +' ifadesinin infix karşılığı hangisidir?",
+    "o": [
+     "a + b * c",
+     "(a + b) * c",
+     "a * b + c",
+     "a b + c *"
+    ],
+    "e": "Önce b*c, sonra a ile toplanır.",
+    "c": 1
+   },
+   {
+    "q": "Seviye sıralı (level-order) dolaşmada hangi yardımcı yapı kullanılır?",
+    "o": [
+     "Kuyruk",
+     "Yığın",
+     "Heap",
+     "Hash tablosu"
+    ],
+    "e": "Önce gelen düğümün çocukları sona eklenir: FIFO.",
+    "c": 1
+   }
+  ],
+  "fu": "BST'de neden yalnızca preorder yeterlidir?",
+  "fa": "BST'nin inorder'ı anahtarların sıralanmış hâlidir; preorder'ı sıralayarak inorder bulunur, böylece inorder + preorder ikilisi elde edilmiş olur."
+ },
+ {
+  "id": "ak_hc6",
+  "cat": "Veri Yapıları",
+  "t": "BST ve AVL ekleme-silme hesapları",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 2,
+  "q": "Bir ikili arama ağacına (BST) ve AVL ağacına sırayla anahtar ekleme, silme ve rotasyonlar adım adım nasıl yapılır? Denge faktörü nasıl hesaplanır?",
+  "a": "BST ekleme: kökten başla, küçükse sola büyükse sağa in; boş yere yaprak olarak ekle. Silme üç durum: yaprak → doğrudan sil; tek çocuk → çocuğu düğümün yerine bağla; iki çocuk → inorder ardılı (sağ alt ağacın en küçüğü) veya inorder öncülü (sol alt ağacın en büyüğü) ile değeri değiştir, sonra o düğümü sil. Sınavda hangisinin kullanılacağı belirtilmemişse 'ardıl kullandım' diye yaz.\n\nAVL: her düğümde denge faktörü BF = yükseklik(sol) − yükseklik(sağ) ∈ {−1, 0, 1}. Boş ağacın yüksekliği −1 (bazı kaynaklarda 0) kabul edilir; tutarlı ol. Ekleme sonrası yukarı doğru ilk |BF| = 2 olan düğüm (z) bulunur ve dört durumdan biriyle düzeltilir:\nLL (sol çocuğun soluna eklendi): sağa tek rotasyon.\nRR: sola tek rotasyon.\nLR: önce sol çocukta sola, sonra z'de sağa (çift rotasyon).\nRL: önce sağ çocukta sağa, sonra z'de sola.\nEklemede tek düzeltme yeterlidir; silmede köke kadar birden çok rotasyon gerekebilir.\n\nYükseklik: AVL'de h ≤ 1,44 log₂(n+2); bu yüzden arama, ekleme, silme O(log n). Dengesiz BST'de sıralı ekleme (1,2,3,…) bağlı listeye dönüşür, O(n).\n\nn düğümlü minimum yükseklik ⌊log₂ n⌋; h yükseklikli AVL'deki en az düğüm N(h) = N(h−1) + N(h−2) + 1, N(0)=1, N(1)=2.",
+  "points": [
+   "BST silme: yaprak / tek çocuk / iki çocuk (ardıl veya öncül)",
+   "BF = h(sol) − h(sağ), ∈ {−1,0,1}",
+   "LL→sağ, RR→sol, LR→sol+sağ, RL→sağ+sol",
+   "Eklemede tek düzeltme yeter, silmede birden çok",
+   "N(h)=N(h−1)+N(h−2)+1",
+   "Sıralı ekleme dengesiz BST'yi listeye çevirir"
+  ],
+  "kw": [
+   "BST",
+   "ikili arama ağacı",
+   "AVL",
+   "rotasyon",
+   "denge faktörü",
+   "balance factor",
+   "LL",
+   "RR",
+   "LR",
+   "RL",
+   "inorder ardılı",
+   "successor"
+  ],
+  "life": "Terazi: bir kefeye çok yük binerse (|BF|=2) ortadaki askıyı kaydırırsın (rotasyon). Zikzak yüklenmişse (LR/RL) önce yükü düzeltip sonra askıyı kaydırırsın.",
+  "mn": "Düz çizgi → tek rotasyon, zikzak → çift rotasyon.",
+  "calc": [
+   {
+    "q": "Boş AVL'ye 10, 20, 30 ekleyin.",
+    "s": [
+     "10 kök, 20 sağına, 30 20'nin sağına",
+     "10'da BF = −1 − 1 = −2, RR durumu",
+     "10'da sola rotasyon: 20 kök, 10 sol, 30 sağ"
+    ],
+    "r": "Kök 20; sol 10, sağ 30"
+   },
+   {
+    "q": "Boş AVL'ye 30, 10, 20 ekleyin.",
+    "s": [
+     "30 kök, 10 sola, 20 10'un sağına",
+     "30'da BF = +2, sol çocuk 10'da BF = −1 → LR",
+     "10'da sola: 30 → 20 → 10 (LL hâli)",
+     "30'da sağa: 20 kök, 10 sol, 30 sağ"
+    ],
+    "r": "Kök 20; sol 10, sağ 30"
+   },
+   {
+    "q": "BST: 50 (sol 30 [20, 40], sağ 70 [60, 80]). 50'yi ardıl ile silin.",
+    "s": [
+     "50'nin iki çocuğu var",
+     "Ardıl: sağ alt ağacın en küçüğü 60",
+     "50 yerine 60 yaz, eski 60 yaprağını sil"
+    ],
+    "r": "Kök 60; sağ 70'in yalnız sağ çocuğu 80"
+   },
+   {
+    "q": "Yüksekliği 3 olan AVL ağacında en az kaç düğüm vardır?",
+    "s": [
+     "N(0)=1, N(1)=2",
+     "N(2)=2+1+1=4",
+     "N(3)=4+2+1=7"
+    ],
+    "r": "7"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "Boş BST'ye 1, 2, 3, 4, 5 sırayla eklenirse yükseklik (kök 0) kaç olur?",
+    "o": [
+     "4",
+     "2",
+     "3",
+     "5"
+    ],
+    "e": "Her eleman sağa eklenir, zincir oluşur.",
+    "c": 1
+   },
+   {
+    "q": "AVL'de bir düğümün BF'si +2, sol çocuğununki −1 ise hangi düzeltme yapılır?",
+    "o": [
+     "LR: sol çocukta sola, düğümde sağa rotasyon",
+     "Sağa tek rotasyon",
+     "Sola tek rotasyon",
+     "RL çift rotasyon"
+    ],
+    "e": "Sol-sağ zikzak çift rotasyon ister.",
+    "c": 1
+   },
+   {
+    "q": "İki çocuklu düğüm silinirken inorder ardılı nerede bulunur?",
+    "o": [
+     "Sağ alt ağacın en solunda",
+     "Sol alt ağacın en sağında",
+     "Ebeveyninde",
+     "Kökte"
+    ],
+    "e": "Sağ alt ağacın en küçük elemanı.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc7",
+  "cat": "Algoritmalar",
+  "t": "Karmaşıklık hesabı: Master teoremi ve döngü sayma",
+  "track": "akademik",
+  "level": "mid",
+  "prio": 3,
+  "q": "İç içe döngülerin ve özyinelemeli algoritmaların zaman karmaşıklığı nasıl hesaplanır? Master teoremi nasıl uygulanır?",
+  "a": "Döngü sayma: bağımsız iç içe döngüler çarpılır, ardışık bloklar toplanır ve en büyüğü kalır. for i=1..n, for j=1..n → n². for j=1..i → Σi = n(n+1)/2 = O(n²). i *= 2 veya i /= 2 → log n adım. for i=1..n, for j=i; j<n; j*=2 → O(n log n). Dış döngü i*=2, iç döngü 1..i → 1+2+4+…+n ≈ 2n = O(n) (sık yapılan hata: n log n demek).\n\nMaster teoremi: T(n) = aT(n/b) + f(n), a ≥ 1, b > 1. Kritik üs c = log_b a, karşılaştırılan n^c.\nDurum 1: f(n) = O(n^(c−ε)) → T(n) = Θ(n^c).\nDurum 2: f(n) = Θ(n^c) → Θ(n^c log n). (Genel: f = Θ(n^c logᵏ n) → Θ(n^c log^(k+1) n).)\nDurum 3: f(n) = Ω(n^(c+ε)) ve düzenlilik koşulu a·f(n/b) ≤ k·f(n), k<1 → Θ(f(n)).\nMaster teoremi T(n) = T(n−1) + … gibi çıkarmalı ifadelere ve a'nın sabit olmadığı durumlara uygulanmaz; o zaman yerine koyma veya özyineleme ağacı kullanılır: T(n)=T(n−1)+n → O(n²); T(n)=2T(n−1)+1 → O(2ⁿ).\n\nBilinenler: ikili arama T=T(n/2)+1 → log n; merge sort 2T(n/2)+n → n log n; Strassen 7T(n/2)+n² → n^2,81; Karatsuba 3T(n/2)+n → n^1,58; ağaç dolaşma 2T(n/2)+1 → n.\n\nAsimptotik notasyon: O üst sınır, Ω alt sınır, Θ sıkı sınır. Büyüme sırası: 1 < log n < √n < n < n log n < n² < n³ < 2ⁿ < n! < nⁿ.",
+  "points": [
+   "İç içe çarp, ardışık topla",
+   "i*=2 → log n adım",
+   "Dış i*=2, iç 1..i → O(n)",
+   "c = log_b a; f ile n^c'yi karşılaştır",
+   "Durum 2: Θ(n^c log n)",
+   "Çıkarmalı yinelemede Master uygulanmaz"
+  ],
+  "kw": [
+   "karmaşıklık",
+   "big o",
+   "master teoremi",
+   "master theorem",
+   "özyineleme bağıntısı",
+   "recurrence",
+   "döngü analizi",
+   "asimptotik",
+   "theta",
+   "omega"
+  ],
+  "life": "Merdiven çıkmak: her basamağı tek tek çıkmak O(n), her seferinde kalan yolun yarısını asansörle geçmek O(log n), her katta tüm odaları dolaşmak O(n²).",
+  "mn": "a, b, f: log_b a'yı bul, f ile yarıştır; kazanan belirler, berabere ise log n ekle.",
+  "calc": [
+   {
+    "q": "T(n) = 4T(n/2) + n",
+    "s": [
+     "a=4, b=2, c=log₂4=2",
+     "f(n)=n = O(n^(2−ε)) → Durum 1"
+    ],
+    "r": "Θ(n²)"
+   },
+   {
+    "q": "T(n) = 2T(n/2) + n log n",
+    "s": [
+     "c = 1; f = n log n = Θ(n¹ log¹ n)",
+     "Genişletilmiş durum 2, k=1"
+    ],
+    "r": "Θ(n log² n)"
+   },
+   {
+    "q": "T(n) = 3T(n/4) + n²",
+    "s": [
+     "c = log₄3 ≈ 0,79",
+     "f = n² büyük; düzenlilik: 3(n/4)² = 3n²/16 ≤ k·n² ✓ → Durum 3"
+    ],
+    "r": "Θ(n²)"
+   },
+   {
+    "q": "for(i=n; i>0; i/=2) for(j=0; j<i; j++) x++; kaç işlem?",
+    "s": [
+     "İç döngü n + n/2 + n/4 + … kez",
+     "Geometrik seri ≈ 2n"
+    ],
+    "r": "O(n)"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "T(n) = 8T(n/2) + n² bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(n³)",
+     "Θ(n² log n)",
+     "Θ(n²)",
+     "Θ(n log n)"
+    ],
+    "e": "log₂8 = 3 > 2, Durum 1.",
+    "c": 1
+   },
+   {
+    "q": "T(n) = T(n/2) + 1 bağıntısı hangi algoritmaya aittir ve çözümü nedir?",
+    "o": [
+     "İkili arama, Θ(log n)",
+     "Merge sort, Θ(n log n)",
+     "Doğrusal arama, Θ(n)",
+     "Quick sort, Θ(n²)"
+    ],
+    "e": "c = 0, f = Θ(1) = Θ(n⁰) → Durum 2.",
+    "c": 1
+   },
+   {
+    "q": "for(i=1;i<=n;i++) for(j=1;j<=n;j*=2) iç gövde kaç kez çalışır?",
+    "o": [
+     "O(n log n)",
+     "O(n²)",
+     "O(n)",
+     "O(log n)"
+    ],
+    "e": "Dış n, iç log n.",
+    "c": 1
+   },
+   {
+    "q": "T(n) = T(n−1) + n bağıntısının çözümü nedir?",
+    "o": [
+     "Θ(n²)",
+     "Θ(n log n)",
+     "Θ(n)",
+     "Θ(2ⁿ)"
+    ],
+    "e": "n + (n−1) + … + 1 = n(n+1)/2.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc8",
+  "cat": "Algoritmalar",
+  "t": "Graf algoritmaları hesabı: Dijkstra, Prim, Kruskal",
+  "track": "akademik",
+  "level": "senior",
+  "prio": 2,
+  "q": "Dijkstra en kısa yol, Prim ve Kruskal en küçük kapsayan ağaç (MST) algoritmaları bir graf üzerinde adım adım nasıl çalıştırılır?",
+  "a": "Dijkstra: tek kaynaktan, NEGATİF OLMAYAN ağırlıklı graflarda en kısa yollar. Kaynak 0, diğerleri ∞. Her adımda ziyaret edilmemiş en küçük mesafeli düğüm seçilir, kalıcılaşır; komşuları gevşetilir: d[v] = min(d[v], d[u] + w(u,v)). Binary heap ile O((V+E) log V). Negatif kenarda Bellman-Ford (O(VE), negatif döngü de bulur) kullanılır. Tüm çiftler için Floyd-Warshall O(V³).\n\nPrim: bir düğümden başlar, ağaca bağlı olmayan düğümlere giden EN UCUZ kenarı ekleyerek büyür. Heap ile O(E log V). Yoğun graflarda iyi.\nKruskal: tüm kenarları ağırlığa göre sırala; döngü oluşturmayan en küçük kenarı ekle (Union-Find ile kontrol). O(E log E). Seyrek graflarda iyi. MST V−1 kenar içerir. Kenar ağırlıkları farklıysa MST tektir.\n\nSınavda: Dijkstra için her adımı tablo olarak yaz (seçilen düğüm, tüm d değerleri, önceki düğüm). Prim ve Kruskal'ın aynı toplam ağırlığı vermesi gerekir; bu bir kontroldür. Dijkstra'nın ağacı MST değildir, karıştırma.\n\nBFS ağırlıksız grafta en kısa yolu verir, O(V+E). Topolojik sıralama yalnızca DAG'de mümkündür.",
+  "points": [
+   "Dijkstra: en küçük d'yi seç, komşuları gevşet; negatif kenar yok",
+   "Bellman-Ford O(VE), negatif döngü tespiti",
+   "Prim: ağaçtan çıkan en ucuz kenar",
+   "Kruskal: sıralı kenar, döngü yoksa ekle (Union-Find)",
+   "MST: V−1 kenar",
+   "Dijkstra ağacı ≠ MST"
+  ],
+  "kw": [
+   "dijkstra",
+   "en kısa yol",
+   "prim",
+   "kruskal",
+   "mst",
+   "minimum spanning tree",
+   "en küçük kapsayan ağaç",
+   "bellman-ford",
+   "floyd-warshall",
+   "gevşetme",
+   "relaxation"
+  ],
+  "life": "Dijkstra, şehirdeki her kavşağa en hızlı nasıl gidileceğini yakından uzağa doğru kesinleştiren bir navigasyondur. Kruskal, köyleri elektrikle bağlarken en ucuz hatları önce çeken ama zaten bağlı iki köye ikinci hat çekmeyen mühendistir.",
+  "mn": "Dijkstra: seç-kesinleştir-gevşet. Kruskal: sırala-ekle-döngü yok.",
+  "calc": [
+   {
+    "q": "Kenarlar: A-B 4, A-C 1, C-B 2, B-D 1, C-D 5. A'dan Dijkstra.",
+    "s": [
+     "Başlangıç: A0, B∞, C∞, D∞",
+     "A seç: B=4, C=1",
+     "C seç (1): B=min(4, 1+2)=3, D=min(∞, 1+5)=6",
+     "B seç (3): D=min(6, 3+1)=4",
+     "D seç (4)"
+    ],
+    "r": "A0, C1, B3 (A-C-B), D4 (A-C-B-D)"
+   },
+   {
+    "q": "Aynı graf için Kruskal ile MST.",
+    "s": [
+     "Sıralı: A-C1, B-D1, C-B2, A-B4, C-D5",
+     "A-C ekle, B-D ekle, C-B ekle (3 kenar = V−1)",
+     "Toplam 1+1+2"
+    ],
+    "r": "MST ağırlığı 4: {A-C, B-D, C-B}"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "Dijkstra algoritması hangi durumda doğru sonuç vermeyebilir?",
+    "o": [
+     "Negatif ağırlıklı kenar varsa",
+     "Graf yönsüzse",
+     "Graf seyrekse",
+     "Ağırlıklar eşitse"
+    ],
+    "e": "Kalıcılaşan düğüme sonradan negatif kenarla daha kısa yol bulunabilir.",
+    "c": 1
+   },
+   {
+    "q": "10 düğümlü bağlı bir grafın MST'sinde kaç kenar vardır?",
+    "o": [
+     "9",
+     "10",
+     "45",
+     "11"
+    ],
+    "e": "V − 1.",
+    "c": 1
+   },
+   {
+    "q": "Kruskal algoritmasında döngü kontrolü için tipik olarak hangi yapı kullanılır?",
+    "o": [
+     "Union-Find (ayrık kümeler)",
+     "Yığın",
+     "Trie",
+     "Kuyruk"
+    ],
+    "e": "İki uç aynı kümedeyse kenar döngü oluşturur.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc9",
+  "cat": "Algoritmalar",
+  "t": "Sıralama algoritmaları: adım adım iz sürme",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 3,
+  "q": "Kabarcık, seçmeli, eklemeli, hızlı (quick) ve birleştirmeli (merge) sıralamanın bir dizi üzerinde ilk geçişleri nasıl izlenir? Hangi sorularda nelere dikkat edilir?",
+  "a": "Sınavlarda sıkça 'k. geçişten sonra dizi ne olur?' sorulur. Kural: algoritmanın değişmezini (invariant) bil.\nKabarcık (bubble): her geçişte komşular karşılaştırılır, en büyük sona 'kabarır'. k geçiş sonunda son k eleman yerindedir. Takas olmayan geçişte erken durma → en iyi durum O(n). Kararlı.\nSeçmeli (selection): her geçişte kalan kısmın en küçüğü bulunup başa konur; k geçiş sonunda ilk k eleman sıralı ve en küçüklerdir. Her durumda O(n²), en fazla n−1 takas. Kararsız.\nEklemeli (insertion): k geçiş sonunda ilk k+1 eleman kendi aralarında sıralıdır (ama en küçükler olmak zorunda değil). Neredeyse sıralı dizide O(n). Kararlı.\nQuick sort: pivot seçilir (Lomuto'da son eleman, Hoare'de ilk); bölümleme sonunda pivot kesin yerindedir, solundakiler ≤, sağındakiler ≥. Ortalama O(n log n), sıralı dizide son eleman pivotsa O(n²). Kararsız.\nMerge sort: böl, sırala, birleştir; her zaman O(n log n), O(n) ek bellek, kararlı.\nAlt sınır: karşılaştırmalı sıralama Ω(n log n). Counting/radix sort karşılaştırmasız, O(n+k).\n\nİpucu: soruda 'geçiş' tanımını kontrol et; bazı kitaplar ilk geçişi 0'dan sayar. Bir ara durum verilip 'hangi algoritma?' sorulursa: sonda büyükler yerleşmişse bubble, başta en küçükler yerleşmişse selection, baş kısım sıralı ama küçükler sonda olabiliyorsa insertion.",
+  "points": [
+   "Bubble: k geçişte son k eleman yerinde",
+   "Selection: ilk k eleman en küçükler, kararsız",
+   "Insertion: ilk k+1 eleman kendi arasında sıralı",
+   "Quick: bölümlemeden sonra pivot yerinde",
+   "Merge: her zaman n log n, kararlı, O(n) bellek",
+   "Karşılaştırmalı alt sınır Ω(n log n)"
+  ],
+  "kw": [
+   "sıralama",
+   "bubble sort",
+   "kabarcık",
+   "selection sort",
+   "seçmeli",
+   "insertion sort",
+   "eklemeli",
+   "quick sort",
+   "hızlı sıralama",
+   "merge sort",
+   "birleştirmeli",
+   "pivot",
+   "kararlı",
+   "stable"
+  ],
+  "life": "Kart oyununda elindeki kartları dizerken eklemeli sıralama yaparsın: yeni gelen kartı uygun yere sokarsın. Sınıfta boy sırasına dizerken en kısayı bulup öne çağırmak seçmeli sıralamadır.",
+  "mn": "Bubble sonu, selection başı kesinleştirir; insertion başı kendi içinde dizer.",
+  "calc": [
+   {
+    "q": "[5, 1, 4, 2, 8] için kabarcık sıralamanın 1. geçişi.",
+    "s": [
+     "(5,1) takas → [1,5,4,2,8]",
+     "(5,4) takas → [1,4,5,2,8]",
+     "(5,2) takas → [1,4,2,5,8]",
+     "(5,8) takas yok"
+    ],
+    "r": "[1, 4, 2, 5, 8]"
+   },
+   {
+    "q": "[29, 10, 14, 37, 13] için seçmeli sıralamanın 2 geçişi.",
+    "s": [
+     "1. geçiş: min 10, 29 ile takas → [10,29,14,37,13]",
+     "2. geçiş: kalan [29,14,37,13] min 13, 29 ile takas → [10,13,14,37,29]"
+    ],
+    "r": "[10, 13, 14, 37, 29]"
+   },
+   {
+    "q": "[3, 8, 2, 5, 1, 4, 7, 6] Lomuto bölümleme, pivot 6 (son eleman).",
+    "s": [
+     "≤6 olanlar sırayla öne: 3, 2, 5, 1, 4",
+     "Ardından pivot: … 6",
+     "Son takasla pivot 6, indis 5'teki 8 ile yer değiştirir; sağda 7, 8 kalır"
+    ],
+    "r": "[3, 2, 5, 1, 4, 6, 7, 8]; pivot indis 5'te kesin yerinde"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "[7, 3, 9, 1] dizisinde eklemeli sıralamanın 2. geçişi sonunda dizi nedir?",
+    "o": [
+     "[3, 7, 9, 1]",
+     "[1, 3, 7, 9]",
+     "[3, 7, 1, 9]",
+     "[1, 7, 9, 3]"
+    ],
+    "e": "1. geçiş: 3 eklenir [3,7,9,1]; 2. geçiş: 9 yerinde.",
+    "c": 1
+   },
+   {
+    "q": "Aşağıdakilerden hangisi kararlı (stable) bir sıralama algoritmasıdır?",
+    "o": [
+     "Merge sort",
+     "Quick sort",
+     "Heap sort",
+     "Selection sort"
+    ],
+    "e": "Merge sort birleştirirken eşitlerde soldakini önce alır.",
+    "c": 1
+   },
+   {
+    "q": "Zaten sıralı bir dizide son elemanı pivot seçen quick sort'un karmaşıklığı nedir?",
+    "o": [
+     "O(n²)",
+     "O(n log n)",
+     "O(n)",
+     "O(log n)"
+    ],
+    "e": "Her bölümleme bir tarafı boş bırakır.",
+    "c": 1
+   }
+  ]
+ },
+ {
+  "id": "ak_hc10",
+  "cat": "Veri Yapıları",
+  "t": "Yığın ile ifade dönüşümü ve değerlendirme hesabı",
+  "track": "akademik",
+  "level": "junior",
+  "prio": 2,
+  "q": "Infix bir ifade yığın kullanılarak postfix'e nasıl çevrilir ve postfix ifade nasıl değerlendirilir? Öncelik ve birleşme (associativity) kurallarında nelere dikkat edilir?",
+  "a": "Infix → postfix (Shunting-yard, Dijkstra): soldan sağa oku. İşlenen (operand) doğrudan çıktıya. '(' yığına. ')' gelince '(' görene kadar yığından çıkar, çıktıya yaz; parantezleri at. İşleç gelince yığının tepesindeki işlecin önceliği büyük ya da eşitse (sol birleşmeli için) onu çıkar; sonra yeni işleci it. Sonda yığını boşalt.\nÖncelik: ^ > * / > + −. Üs (^) SAĞDAN birleşir: a^b^c = a^(b^c), postfix a b c ^ ^. Bu yüzden ^ için eşit öncelikte çıkarma yapılmaz; sık yapılan hata budur.\n\nPostfix değerlendirme: işlenen yığına; işleç gelince iki eleman çek. İLK çekilen sağ işlenen, ikinci çekilen sol işlenendir (5 3 − = 2, 3 − 5 değil). Sonuç yığına. Sonda yığında tek eleman kalmalı.\nPrefix değerlendirme sağdan sola okunarak yapılır; ilk çekilen sol işlenendir.",
+  "points": [
+   "İşlenen çıktıya, işleç yığına",
+   "')' gelince '(' bulana kadar boşalt",
+   "Tepe ≥ öncelikte ise çıkar (sol birleşmeli)",
+   "^ sağdan birleşir",
+   "Değerlendirmede ilk çekilen sağ işlenen",
+   "Sonda yığında tek değer"
+  ],
+  "kw": [
+   "infix",
+   "postfix",
+   "prefix",
+   "ifade dönüşümü",
+   "shunting yard",
+   "yığın",
+   "stack",
+   "ters polonya",
+   "postfix değerlendirme"
+  ],
+  "life": "Hesap makinesindeki eski HP modelleri postfix kullanırdı: önce sayıları girer, sonra işlem tuşuna basarsın; parantez derdi yoktur.",
+  "mn": "Sayı çıktıya, işaret yığına; kapanan parantez yığını boşaltır.",
+  "calc": [
+   {
+    "q": "A + B * C − D'yi postfix'e çevirin.",
+    "s": [
+     "A çıktı; + yığın",
+     "B çıktı; * (öncelik büyük) yığın: + *",
+     "C çıktı",
+     "− gelince * ve + çıkar (≥ öncelik): çıktı A B C * +; − yığın",
+     "D çıktı; boşalt"
+    ],
+    "r": "A B C * + D −"
+   },
+   {
+    "q": "(A + B) * (C − D) / E'yi postfix'e çevirin.",
+    "s": [
+     "A B + (parantez kapanınca +)",
+     "* yığın; C D − ",
+     "/ gelince * çıkar (eşit öncelik, sol birleşme)",
+     "E ve /"
+    ],
+    "r": "A B + C D − * E /"
+   },
+   {
+    "q": "Postfix 6 2 3 + − 3 8 2 / + * değerlendirin.",
+    "s": [
+     "6 2 3 → + : 5 → 6 5 − : 1",
+     "3 8 2 → / : 4 → 3 4 + : 7",
+     "1 7 * : 7"
+    ],
+    "r": "7"
+   }
+  ],
+  "mcq": [
+   {
+    "q": "'2 3 4 * +' postfix ifadesinin değeri nedir?",
+    "o": [
+     "14",
+     "20",
+     "24",
+     "9"
+    ],
+    "e": "3*4=12, 2+12=14.",
+    "c": 1
+   },
+   {
+    "q": "A ^ B ^ C infix ifadesinin postfix karşılığı hangisidir?",
+    "o": [
+     "A B C ^ ^",
+     "A B ^ C ^",
+     "^ ^ A B C",
+     "A ^ B C ^"
+    ],
+    "e": "Üs sağdan birleşir: A^(B^C).",
+    "c": 1
+   },
+   {
+    "q": "Postfix değerlendirmede '8 2 /' için yığından ilk çekilen değer hangi rolü alır?",
+    "o": [
+     "Sağ işlenen (bölen)",
+     "Sol işlenen (bölünen)",
+     "Sonuç",
+     "Hiçbiri"
+    ],
+    "e": "İlk çekilen 2'dir: 8/2 = 4.",
+    "c": 1
+   }
+  ]
+ }
+]

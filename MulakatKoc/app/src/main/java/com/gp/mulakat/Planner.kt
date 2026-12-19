@@ -65,7 +65,7 @@ private val DEFAULT_TARGET = 30
  * Her sorunun "sağlam" (kutu 4) olması için kalan adım sayısı + bakım tekrarları,
  * son günler hafif tekrar için ayrılarak kalan günlere bölünür.
  */
-fun buildPlan(qs: List<Question>, p: Progress, examDay: Long?): DailyPlan {
+fun buildPlan(qs: List<Question>, p: Progress, examDay: Long?, mul: Float = 1f): DailyPlan {
     val d = today()
     val daysLeft = examDay?.let { (it - d).toInt() }
     val phase = when {
@@ -80,7 +80,7 @@ fun buildPlan(qs: List<Question>, p: Progress, examDay: Long?): DailyPlan {
     val remainingSteps = qs.sumOf { 4 - p.box(it.id) }
     val unseen = qs.count { p.seen(it.id) == 0 }
     val maintenance = qs.size * 0.3 // sağlam kartların unutulmaması için
-    val target = when (phase) {
+    val baseTarget = when (phase) {
         Phase.Free, Phase.Past -> DEFAULT_TARGET
         Phase.Exam -> 0
         Phase.Final -> (p.weakest(qs, 999).count { p.box(it.id) <= 2 }).coerceIn(10, 40)
@@ -89,14 +89,17 @@ fun buildPlan(qs: List<Question>, p: Progress, examDay: Long?): DailyPlan {
             ceil((remainingSteps * 1.3 + maintenance) / studyDays).toInt().coerceIn(10, 150)
         }
     }
-    val newTarget = when (phase) {
+    // Kullanıcının seçtiği tempo çarpanı (Hafif ×0,6 … Çok yoğun ×1,6)
+    val target = if (baseTarget == 0) 0 else (baseTarget * mul).toInt().coerceIn(5, 250)
+    val baseNew = when (phase) {
         Phase.Learn, Phase.Build -> ceil(unseen / (daysLeft!! - 14).coerceAtLeast(1).toDouble()).toInt()
         Phase.Free -> minOf(unseen, 8)
         Phase.Drill -> if (unseen > 0) ceil(unseen / (daysLeft!! - 3).coerceAtLeast(1).toDouble()).toInt() else 0
         else -> 0
     }
+    val newTarget = if (baseNew == 0) 0 else ceil(baseNew * mul).toInt().coerceAtLeast(1)
     val tempo = when {
-        phase == Phase.Exam || phase == Phase.Final -> Tempo("🧘 Hafif", Color(0xFF8CC4FF))
+        phase == Phase.Exam || (phase == Phase.Final && mul <= 1f) -> Tempo("🧘 Hafif", Color(0xFF8CC4FF))
         target <= 30 -> Tempo("🟢 Rahat", Color(0xFF4FD1A5))
         target <= 60 -> Tempo("🟡 Normal", Color(0xFFFFC857))
         target <= 100 -> Tempo("🟠 Yoğun", Color(0xFFFF9F43))
@@ -204,8 +207,11 @@ fun ExamDateDialog(current: Long?, onPick: (Long?) -> Unit, onDismiss: () -> Uni
         }) { DatePicker(state, title = { Text("Sınav tarihi", Modifier.padding(start = 24.dp, top = 16.dp)) }) }
 }
 
+val TEMPO_CHOICES = listOf(0.6f to "🐢 Hafif", 0.8f to "🙂 Rahat", 1f to "⚖️ Önerilen", 1.3f to "🔥 Yoğun", 1.6f to "🚀 Çok yoğun")
+
 @Composable
-fun PlanCard(plan: DailyPlan, examDay: Long?, academic: Boolean, onSetDate: () -> Unit, onTask: (PlanTask) -> Unit) {
+fun PlanCard(plan: DailyPlan, examDay: Long?, academic: Boolean, onSetDate: () -> Unit, onTask: (PlanTask) -> Unit,
+             tempoMul: Float = 1f, onTempo: (Float) -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -230,6 +236,15 @@ fun PlanCard(plan: DailyPlan, examDay: Long?, academic: Boolean, onSetDate: () -
                 if (plan.newTarget > 0) AssistChip({}, { Text("Günde ${plan.newTarget} yeni") })
             }
             Text(plan.phase.desc, fontSize = 13.sp, lineHeight = 18.sp)
+            Text("Çalışma temposu", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TEMPO_CHOICES.forEach { (m, label) ->
+                    FilterChip(tempoMul == m, { onTempo(m) }, { Text(label) })
+                }
+            }
+            Text(if (tempoMul == 1f) "Hedefler sınav tarihine göre otomatik hesaplanıyor."
+                else "Önerilen hedefin ×${"%.1f".format(tempoMul)} katı uygulanıyor.",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
             if (plan.target > 0) {
                 val f = (plan.doneToday / plan.target.toFloat()).coerceIn(0f, 1f)
                 Text("Bugün: ${plan.doneToday} / ${plan.target}", fontWeight = FontWeight.Medium)

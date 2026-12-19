@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.horizontalScroll
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -120,6 +121,8 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
     var studyFocus by remember { mutableStateOf<String?>(null) }
     var examDay by remember(track) { mutableStateOf(settings.examDay(track)) }
     val chat = remember { mutableStateListOf<ChatMsg>() }
+    // Asistan yalnız seçili moddaki (özel sektör / öğretim görevliliği) sorularda arar
+    val chatEngine = remember(track) { SearchEngine(allQs.filter { inTrack(it, track) }) }
     val onGraded: () -> Unit = { tick++; progress.snapshot(progress.mastery(qs)) }
     // Asistan ayrı sekme değil, üstte açılan katman: alttaki ekran (test, kart…) durumunu korur
     var chatOpen by rememberSaveable { mutableStateOf(false) }
@@ -133,7 +136,10 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
     val drillMistakes: (List<Question>) -> Unit = { l ->
         if (l.isNotEmpty()) { cardsCat = null; cardsFocus = null; cardsPool = l.take(15).map { it.id }.toSet(); tab = Tab.Cards }
     }
-    val plan = remember(qs, tick, examDay) { buildPlan(qs, progress, examDay) }
+    var tempoMul by remember { mutableStateOf(settings.tempoMul) }
+    // Geri tuşu: alt sekmelerden önce Plan'a döner, uygulamadan çıkıp test ilerlemesini kaybettirmez
+    BackHandler(enabled = !chatOpen && tab != Tab.Home) { stopSpeak(); cardsPool = null; studyFocus = null; tab = Tab.Home }
+    val plan = remember(qs, tick, examDay, tempoMul) { buildPlan(qs, progress, examDay, tempoMul) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -159,6 +165,7 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
             when (tab) {
                 Tab.Home -> HomeScreen(qs, progress, settings, tick, levels, track, plan, examDay,
                     onExamDay = { examDay = it; settings.setExamDay(track, it) },
+                    tempoMul = tempoMul, onTempo = { tempoMul = it; settings.tempoMul = it },
                     onTask = { t -> when (t.kind) {
                         TaskKind.Study -> (plan.reread.firstOrNull()
                             ?: progress.smartOrder(qs.filter { q -> progress.seen(q.id) == 0 && STUDY_SUBJECTS.any { it.first == q.cat } }).firstOrNull())
@@ -171,7 +178,7 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
                     } },
                     openStudy = openStudy, drillMistakes = { drillMistakes(plan.mistakes) },
                     askCoach = { askAssistant("Bugün ne çalışayım?") },
-                    onTrack = { track = it; settings.track = it; cardsCat = null; cardsFocus = null },
+                    onTrack = { track = it; settings.track = it; cardsCat = null; cardsFocus = null; chat.clear() },
                     onLevels = { levels = it; settings.levels = it; cardsCat = null },
                     goCards = { cardsCat = it; cardsFocus = null; tab = Tab.Cards }, goQuiz = { tab = Tab.Quiz }, goMock = { tab = Tab.Mock })
                 Tab.Study -> StudyScreen(qs, studyFocus)
@@ -179,28 +186,38 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
                     progress, cardsCat, cardsFocus, speak, askAssistant, onGraded, mistakeMode = cardsPool != null,
                     openStudy = openStudy)
                 Tab.Quiz -> QuizScreen(qs, progress, onGraded, roundSize = if (track == TRACK_AKD) 20 else 10,
-                    openStudy = openStudy, drill = drillMistakes)
+                    openStudy = openStudy, drill = drillMistakes, askAssistant = askAssistant)
                 Tab.Mock -> MockScreen(qs, engine, progress, speak, askAssistant, onGraded, academic = track == TRACK_AKD)
                 Tab.Chat -> {}
             }
         }
         if (chatOpen) {
+            // Tam ekran katman: alt sayfa (bottom sheet) klavye/kenar boşluklarıyla kayıyordu.
+            // Alt menü görünür kalır; geri tuşu veya ✕ kapatır, alttaki ekranın durumu korunur.
             val closeChat = { stopSpeak(); chatOpen = false }
-            ModalBottomSheet(onDismissRequest = closeChat,
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxHeight(0.92f)) {
-                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Image(painterResource(R.drawable.ic_mascot), null, Modifier.size(28.dp))
+            BackHandler(onBack = closeChat)
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                        .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.ic_mascot), null, Modifier.size(32.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Asistan", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-                        TextButton(onClick = closeChat) { Text("Kapat ✕") }
+                        Column(Modifier.weight(1f)) {
+                            Text("Asistan", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            Text(if (track == TRACK_AKD) "🎓 Öğretim görevliliği" else "💼 Özel sektör", maxLines = 1,
+                                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
+                        }
+                        IconButton(onClick = stopSpeak) { Icon(Icons.Default.VolumeOff, "Sesi durdur") }
+                        IconButton(onClick = { chat.clear() }) { Icon(Icons.Default.DeleteSweep, "Temizle") }
+                        val backTo = when (tab) { Tab.Quiz -> "Teste dön"; Tab.Cards -> "Kartlara dön"
+                            Tab.Mock -> if (track == TRACK_AKD) "Sözlüye dön" else "Mülakata dön"; Tab.Study -> "Konuya dön"; else -> null }
+                        if (backTo != null) Button(onClick = closeChat, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("◀ $backTo") }
+                        else IconButton(onClick = closeChat) { Icon(Icons.Default.Close, "Kapat") }
                     }
-                    Box(Modifier.weight(1f).imePadding()) {
-                        ChatScreen(qs, engine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak,
-                            { q -> chatOpen = false; openCard(q) }, progress, plan,
-                            { q -> chatOpen = false; openStudy(q) }, { l -> chatOpen = false; drillMistakes(l) })
-                    }
+                    ChatScreen(qs, chatEngine, settings, chat, chatSeed, { chatSeed = null }, speak, stopSpeak,
+                        { q -> chatOpen = false; openCard(q) }, progress, plan,
+                        { q -> chatOpen = false; openStudy(q) }, { l -> chatOpen = false; drillMistakes(l) },
+                        academic = track == TRACK_AKD)
                 }
             }
         }
@@ -212,7 +229,7 @@ fun App(allQs: List<Question>, engine: SearchEngine, progress: Progress, setting
 @Composable
 fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick: Int,
                levels: Set<String>, track: String, plan: DailyPlan, examDay: Long?,
-               onExamDay: (Long?) -> Unit, onTask: (PlanTask) -> Unit, openStudy: (Question) -> Unit,
+               onExamDay: (Long?) -> Unit, tempoMul: Float, onTempo: (Float) -> Unit, onTask: (PlanTask) -> Unit, openStudy: (Question) -> Unit,
                drillMistakes: () -> Unit, askCoach: () -> Unit,
                onTrack: (String) -> Unit, onLevels: (Set<String>) -> Unit,
                goCards: (String?) -> Unit, goQuiz: () -> Unit, goMock: () -> Unit) {
@@ -235,7 +252,7 @@ fun HomeScreen(qs: List<Question>, progress: Progress, settings: Settings, tick:
             FilterChip(akd, { onTrack(TRACK_AKD) }, { Text("🎓 Öğretim görevliliği") }, Modifier.weight(1f))
         }
         CoachCard(coachMessage(plan, progress), askCoach)
-        PlanCard(plan, examDay, akd, onSetDate = { pickDate = true }, onTask = onTask)
+        PlanCard(plan, examDay, akd, onSetDate = { pickDate = true }, onTask = onTask, tempoMul = tempoMul, onTempo = onTempo)
         MistakesCard(plan, progress, onReread = openStudy, onDrill = drillMistakes)
         ProgressHistory(progress, progress.mastery(qs))
         Text("Seviye", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
@@ -527,7 +544,8 @@ private data class QuizItem(val q: Question, val mcq: Mcq, val options: List<Str
 
 @Composable
 fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, roundSize: Int = 10,
-               openStudy: (Question) -> Unit = {}, drill: (List<Question>) -> Unit = {}) {
+               openStudy: (Question) -> Unit = {}, drill: (List<Question>) -> Unit = {},
+               askAssistant: (String) -> Unit = {}) {
     var cat by remember { mutableStateOf<String?>(null) }
     var round by remember { mutableIntStateOf(0) }
     var calcOnly by rememberSaveable { mutableStateOf(false) }
@@ -580,6 +598,9 @@ fun QuizScreen(qs: List<Question>, progress: Progress, onGraded: () -> Unit, rou
             Text("Soru ${idx + 1}/${items.size} · Puan $score · ${it.q.cat}", fontSize = 13.sp)
             if (it.mcq.calc) Text("🧮 Hesaplamalı soru: kâğıt kalemle çöz", fontSize = 12.sp, color = Color(0xFFFFD54F))
             Text(it.mcq.q, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            // Soruyu çözerken takılırsan: asistan açılır, cevabı okuyunca "Teste dön" ile aynı soruya dönülür
+            TextButton(onClick = { askAssistant(it.q.title ?: it.q.kw.firstOrNull() ?: it.q.q) },
+                contentPadding = PaddingValues(0.dp)) { Text("🦉 Bu konuyu asistana sor") }
             it.options.forEachIndexed { i, o ->
                 val bg = when {
                     picked == null -> MaterialTheme.colorScheme.surface
@@ -755,8 +776,14 @@ data class ChatMsg(val fromUser: Boolean, val text: String, val hits: List<Hit> 
 fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, chat: MutableList<ChatMsg>,
                seed: String?, clearSeed: () -> Unit, speak: (String) -> Unit, stopSpeak: () -> Unit,
                openCard: (Question) -> Unit, progress: Progress, plan: DailyPlan,
-               openStudy: (Question) -> Unit, drill: (List<Question>) -> Unit) {
+               openStudy: (Question) -> Unit, drill: (List<Question>) -> Unit, academic: Boolean = false) {
     var input by remember { mutableStateOf("") }
+    val suggestions = if (academic) listOf("Bugün ne çalışayım?", "Hatalarım", "Zayıf konularım",
+        "Heap ekleme silme", "Hash doğrusal sondalama", "Sırt çantası problemi", "Preorder inorder ağaç kurma",
+        "Master teoremi", "Dijkstra", "AVL rotasyon", "Normalizasyon", "Postfix dönüşümü")
+    else listOf("Bugün ne çalışayım?", "Hatalarım", "Zayıf konularım", "Gelişimim nasıl?", "Saga pattern nedir",
+        "IQueryable ile IEnumerable farkı", "Hash table çakışma nasıl çözülür", "Process ile thread farkı",
+        "TCP ile UDP", "Singleton içine scoped servis")
     val listState = rememberLazyListState()
 
     fun send(text: String) {
@@ -784,21 +811,12 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
     LaunchedEffect(chat.size) { if (chat.isNotEmpty()) listState.animateScrollToItem(chat.size - 1) }
 
     Column(Modifier.fillMaxSize()) {
-        // Başlık ("Asistan") üstteki katman satırında; burada sadece açıklama + araçlar
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Soru bankasında arar · internet gerekmez", fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), modifier = Modifier.weight(1f))
-            IconButton(onClick = stopSpeak) { Icon(Icons.Default.VolumeOff, "Sesi durdur") }
-            IconButton(onClick = { chat.clear() }) { Icon(Icons.Default.DeleteSweep, "Temizle") }
-        }
         if (chat.isEmpty()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Bir kavram ya da soru yaz; en uygun cevabı ve ilgili konuları getiririm. Mikrofonla sesli de sorabilirsin.")
-                listOf("Bugün ne çalışayım?", "Hatalarım", "Zayıf konularım", "Gelişimim nasıl?", "Saga pattern nedir", "IQueryable ile IEnumerable farkı",
-                    "Hash table çakışma nasıl çözülür", "Process ile thread farkı",
-                    "TCP ile UDP", "Singleton içine scoped servis").forEach { s ->
-                    SuggestionChip({ send(s) }, { Text(s) })
-                }
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Bir kavram ya da soru yaz veya mikrofona konuş; soru bankasından cevabı, hesaplı örnekleri ve ilgili konuları getiririm. İnternet gerekmez.",
+                    fontSize = 15.sp, lineHeight = 21.sp)
+                Text("Aşağıdaki hazır sorulara dokunarak da başlayabilirsin.", fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f))
             }
         }
         LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -829,12 +847,20 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
                             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(14.dp)).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("${top.cat} · ${top.q}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                            top.a.split("\n\n").forEach { Text(it, fontSize = 15.sp, lineHeight = 21.sp) }
+                            var full by remember(m) { mutableStateOf(false) }
+                            val paras = top.a.split("\n\n")
+                            (if (full) paras else paras.take(2)).forEach { Text(it, fontSize = 15.sp, lineHeight = 21.sp) }
+                            if (paras.size > 2) TextButton(onClick = { full = !full }, contentPadding = PaddingValues(0.dp)) {
+                                Text(if (full) "Daha az göster ▲" else "Devamını oku (${paras.size - 2} paragraf) ▼") }
                             if (top.points.isNotEmpty()) {
                                 Text("Anahtar noktalar", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.secondary)
                                 top.points.forEach { Text("• $it", fontSize = 14.sp) }
                             }
                             top.code?.let { CodeBox(it) }
+                            if (top.calc.isNotEmpty()) {
+                                Text("Adım adım hesap örnekleri", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.secondary)
+                                top.calc.forEachIndexed { i, c -> CalcBox(c, i + 1) }
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { speak(top.a) }) { Icon(Icons.Default.VolumeUp, null); Text(" Dinle") }
                                 OutlinedButton(onClick = { openCard(top) }) { Text("Kartta aç") }
@@ -850,8 +876,14 @@ fun ChatScreen(qs: List<Question>, engine: SearchEngine, settings: Settings, cha
                 }
             }
         }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            suggestions.forEach { sg -> SuggestionChip({ send(sg) }, { Text(sg, fontSize = 13.sp) }) }
+        }
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(input, { input = it }, Modifier.weight(1f), placeholder = { Text("Kavram ya da soru yaz…") }, maxLines = 4)
+            OutlinedTextField(input, { v -> if (v.endsWith("\n")) send(v.trim()) else input = v }, Modifier.weight(1f), placeholder = { Text("Kavram ya da soru yaz…") }, maxLines = 4,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Send),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { send(input) }))
             IconButton(onClick = { send(input) }, enabled = input.isNotBlank()) { Icon(Icons.Default.Send, "Ara") }
             FilledIconButton(onClick = voice, Modifier.size(52.dp)) { Icon(Icons.Default.Mic, "Sesli sor") }
         }

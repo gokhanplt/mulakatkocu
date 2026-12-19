@@ -172,6 +172,11 @@ class Progress(ctx: Context) {
 
 class Settings(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    /** Tempo çarpanı: 0 = otomatik (1.0). Kullanıcı Plan ekranından seçer. */
+    var tempoMul: Float
+        get() = prefs.getFloat("tempo_mul", 1f)
+        set(v) = prefs.edit().putFloat("tempo_mul", v).apply()
+
     var autoSpeak: Boolean
         get() = prefs.getBoolean("auto_speak", false)
         set(v) = prefs.edit().putBoolean("auto_speak", v).apply()
